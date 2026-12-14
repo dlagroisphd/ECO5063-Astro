@@ -1,4 +1,11 @@
-import {syncStudentPresence,stopStudentPresence} from './portal-presence.js?v=3417';
+let presenceModule=null, presenceLoading=null, desiredPresence=null;
+function syncStudentPresence(uid){
+ desiredPresence=uid||null;
+ if(!desiredPresence&&!presenceModule)return;
+ if(presenceModule){try{presenceModule.syncStudentPresence(desiredPresence);}catch(e){console.warn('Présence portail :',e);}return;}
+ if(!presenceLoading)presenceLoading=import('./portal-presence.js?v=34171').then(m=>{presenceModule=m;syncStudentPresence(desiredPresence);}).catch(e=>console.warn('Présence portail indisponible :',e)).finally(()=>{presenceLoading=null;});
+}
+async function stopStudentPresence(){desiredPresence=null;try{await presenceModule?.stopStudentPresence();}catch(e){console.warn('Présence portail :',e);}}
 import {syncSummary} from './shared-summary.js?v=3162';
 import {syncStudentTurn} from "./diagram-turn.js?v=3163";
 import {assignment,validAssignment,locked,panel,label,ids} from './assignments.js?v=66bis-revised2';

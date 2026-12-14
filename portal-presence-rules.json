@@ -1,0 +1,17 @@
+{
+  "portalPresence": {
+    ".read": "auth != null && root.child('presenceAdmins').child(auth.uid).val() === true",
+    "$uid": {
+      "connections": {
+        "$connection": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.val() === true"
+        }
+      },
+      "lastSeen": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.isNumber() && newData.val() >= now - 10000 && newData.val() <= now + 1000"
+      }
+    }
+  }
+}

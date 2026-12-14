@@ -1,6 +1,6 @@
 import {app} from './firebase-config.js';
 import {getDatabase,ref,onValue,set,remove,onDisconnect,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js';
-const db=getDatabase(app), colors=['#56c6a9','#79aaff','#df91df','#efb56b'];
+const db=getDatabase(app,'https://eco5063-app-default-rtdb.firebaseio.com/'), colors=['#56c6a9','#79aaff','#df91df','#efb56b'];
 let active=null;
 const digest=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),x=>x.toString(16).padStart(2,'0')).join('');
 function position(el){const s=getSelection();if(!s?.focusNode||!el.contains(s.focusNode))return null;const r=document.createRange();r.selectNodeContents(el);r.setEnd(s.focusNode,s.focusOffset);return r.toString().length;}

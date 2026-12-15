@@ -1,5 +1,5 @@
 import {watchPortalPresence} from './portal-presence.js?v=3417';
-import {syncSummary} from './shared-summary.js?v=3162';
+import {syncSummary} from './shared-summary.js?v=3418';
 import {syncTutorTurn,stopTutorTurn} from "./diagram-turn.js?v=3163";
 import {diagramSession,clearDiagrams,diagramHasDraft} from './diagram-admin.js?v=3163';
 import {assignment,validAssignment,locked,panel,label,ids} from './assignments.js?v=66bis-revised2';

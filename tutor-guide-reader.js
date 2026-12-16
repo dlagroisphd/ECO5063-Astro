@@ -1,28 +1,23 @@
 import {$} from './common.js';
 import {appendGuideInline,appendGuideLatex} from './tutor-guide-latex.js?v=34204';
-import {makeProgressCheck,updateProgressGuide,resetProgressGuides} from './tutor-progress.js?v=34204';
+import {makeProgressCheck,updateProgressGuide,resetProgressGuides} from './tutor-progress.js?v=342041';
 import {typeset} from './rich-editor.js?v=57quater';
 
 // Only server-verified guides passed by the admin-only import module are held here.
 // No persistence, shared/student data, or export of the reference text.
 const records=new Map();
-const details=$('guideReaderDetails'), selector=$('guideReaderSession'), panels=$('guideReaderPanels'),
- questions=$('guideReaderQuestions'), title=$('guideReaderTitle'), content=$('guideReaderContent'),
+const questions=$('guideReaderQuestions'), title=$('guideReaderTitle'), content=$('guideReaderContent'),
  status=$('guideReaderStatus'), tools=$('guideReaderTools'), expand=$('guideExpandAll'), collapse=$('guideCollapseAll');
-let activeSession=1,sessionMode='active',panelNumber=null,uid=null,renderKey=null,bound=null;
+let uid=null,renderKey=null,bound=null;
 const element=(tag,cls,label)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(label!==undefined)e.textContent=label;return e;};
-const selectedSession=()=>bound?bound.session:(sessionMode==='active'?activeSession:Number(sessionMode));
-const ensurePanel=g=>{
- const list=g.sections.filter(s=>s.kind==='panel');
- return bound?list.find(p=>p.panel===bound.panel):(list.find(p=>p.panel===panelNumber)||list[0]);
-};
+const selectedSession=()=>bound?.session;
+const ensurePanel=g=>g.sections.find(s=>s.kind==='panel'&&s.panel===bound?.panel);
 function clearView(){
- renderKey=null;panels.replaceChildren();questions.replaceChildren();title.replaceChildren();content.replaceChildren();
+ renderKey=null;questions.replaceChildren();title.replaceChildren();content.replaceChildren();
  tools.hidden=true;status.textContent='';
 }
 export function resetGuideReader(){
- resetProgressGuides();uid=null;records.clear();activeSession=1;sessionMode='active';panelNumber=null;bound=null;
- details.open=false;selector.value='active';clearView();
+ resetProgressGuides();uid=null;records.clear();bound=null;clearView();
 }
 export function beginGuideReader(userId){resetGuideReader();uid=userId;}
 export function updateGuideReader(n,record,problem=''){
@@ -39,16 +34,12 @@ export function bindGuideReaderPanel(session,panel){
  const next=uid&&[1,2,3].includes(n)&&Number.isInteger(p)&&p>=3*(n-1)+1&&p<=3*n?{session:n,panel:p}:null;
  if(!next){
   if(!bound)return;
-  bound=null;sessionMode='active';selector.value='active';panelNumber=null;details.open=false;clearView();return;
+  bound=null;clearView();return;
  }
- if(bound?.session===next.session&&bound?.panel===next.panel&&details.open)return;
- bound=next;details.open=true;renderGuideReader();
+ if(bound?.session===next.session&&bound?.panel===next.panel)return;
+ bound=next;renderGuideReader();
 }
-export function syncGuideReaderSession(n){
- if(![1,2,3].includes(Number(n))||Number(n)===activeSession)return;
- activeSession=Number(n);
- if(sessionMode==='active'&&!bound){panelNumber=null;renderGuideReader();}
-}
+
 function button(label,pressed,handler){
  const b=element('button','guideNavButton',label);b.type='button';b.setAttribute('aria-pressed',String(pressed));b.onclick=handler;return b;
 }
@@ -98,21 +89,17 @@ function goQuestion(id){
  content.scrollTo({top:Math.max(0,y),behavior:'auto'});
 }
 function renderGuideReader(){
- if(!details.open||!uid){clearView();return;}
+ if(!bound||!uid){clearView();return;}
  const n=selectedSession(),state=records.get(n);
  if(!state?.record){
   clearView();status.textContent=state?.problem||'Vérification du guide sur le serveur…';return;
  }
  const record=state.record,g=record.guide,p=ensurePanel(g);
  if(!p){clearView();status.textContent='Le panneau attribué est absent de ce guide.';return;}
- if(!bound)panelNumber=p.panel;
- const key=n+':'+p.panel+':'+record.revision+':'+record.sourceSha256+':'+(bound?'bound':'free');
+ const key=n+':'+p.panel+':'+record.revision+':'+record.sourceSha256;
  if(key===renderKey)return;
  clearView();renderKey=key;tools.hidden=false;
- if(!bound)for(const section of g.sections.filter(s=>s.kind==='panel')){
-  const b=button('Panneau '+section.panel,section.panel===panelNumber,()=>{panelNumber=section.panel;renderGuideReader();});
-  b.title=section.titleLatex;panels.append(b);
- }
+
  appendGuideInline(title,p.titleLatex);
  const answers=p.blocks.filter(b=>b.type==='answer').sort((a,b)=>Number(a.id.slice(1))-Number(b.id.slice(1)));
  for(const a of answers)questions.append(button(a.id,false,()=>goQuestion(a.id)));
@@ -122,8 +109,6 @@ function renderGuideReader(){
  typeset(title);typeset(content);
  expand.disabled=collapse.disabled=!content.querySelector('details');
 }
-selector.onchange=()=>{if(bound)return;sessionMode=selector.value;panelNumber=null;renderGuideReader();};
-details.addEventListener('toggle',()=>{if(bound&&!details.open){details.open=true;return;}if(details.open)renderGuideReader();else clearView();});
 expand.onclick=()=>{for(const d of content.querySelectorAll('details.guideDeep'))d.open=true;};
 collapse.onclick=()=>{for(const d of content.querySelectorAll('details.guideDeep'))d.open=false;};
 resetGuideReader();

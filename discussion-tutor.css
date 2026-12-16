@@ -1,4 +1,4 @@
-/* Tutor-only layout. The projection root and the reference guide are siblings. */
+/* Tutor-only layout. Student contributions and the reference guide are siblings. */
 #discussionWorkspace{--discussion-left-track:1fr;--discussion-right-track:1fr;min-width:0}
 #discussionPanes>section,#discussionModes{background-color:rgba(27,43,60,.88)}
 #discussionModes{padding:12px 16px;margin-bottom:8px}
@@ -10,7 +10,7 @@
 #discussionResize{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:0;color:#c5d2df;font-size:.79rem}
 #discussionResize input{width:125px;padding:0;accent-color:#e4c68b}
 #discussionResize output{min-width:66px;font-variant-numeric:tabular-nums}
-#guideReaderBoundHeading{display:none}
+#guideReaderSetup[hidden]{display:none!important}
 #discussionWorkspace[data-mode=guided] #discussionPanes{display:grid;gap:12px;align-items:start;grid-template-columns:minmax(0,var(--discussion-left-track,1fr)) minmax(0,var(--discussion-right-track,1fr))}
 #discussionWorkspace[data-mode=guided] #discussionPanes>section{min-width:0;margin-top:0;padding:14px;overflow-wrap:anywhere}
 #discussionWorkspace[data-mode=guided] #summaryGrid{grid-template-columns:minmax(0,1fr);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;max-height:68vh;padding:2px 8px 6px 2px}
@@ -18,14 +18,8 @@
 #discussionWorkspace[data-mode=guided] #summaryGrid .summaryText{font-size:16px}
 #discussionWorkspace[data-mode=guided] #summaryTitle,#guideReaderBoundHeading{font-size:1.12rem;margin:0 0 10px}
 #discussionWorkspace[data-mode=guided] #guideReaderContent{max-height:68vh}
-#discussionWorkspace[data-mode=guided] #guideReaderDetails>summary,
-#discussionWorkspace[data-mode=solution] #guideReaderDetails>summary,
-#discussionWorkspace:not([data-mode=collective]) #guideReaderControls{display:none}
-#discussionWorkspace:not([data-mode=collective]) #guideReaderBoundHeading{display:block}
 #discussionWorkspace[data-mode=solution] #summarySetup{display:none!important}
 #discussionWorkspace[data-mode=solution] #guideReaderSetup{margin-top:0}
-#discussionWorkspace[data-mode=guided] #summarySetup:fullscreen{height:auto;width:auto;margin:0;padding:20px;overflow:auto}
-#discussionWorkspace[data-mode=guided] #summarySetup:fullscreen #summaryGrid{max-height:none;overflow:visible}
 @media(max-width:900px){
  #discussionWorkspace[data-mode=guided] #discussionPanes{grid-template-columns:minmax(0,1fr)}
  #discussionResize{display:none}
@@ -37,8 +31,7 @@
  #discussionWorkspace #summaryGrid{max-height:none!important;overflow:visible!important}
 }
 
-/* The work fullscreen contains the entire discussion workspace, never the
-   student portal. The separate projection action still targets summarySetup. */
+/* The work fullscreen contains the entire discussion workspace. */
 #discussionFull{margin-left:auto;background:#49657d;border-color:#8295a8}
 #discussionFull[aria-pressed=true]{background:#e4c68b;color:#17263a}
 #discussionFullStatus{margin:7px 0 0;color:#ffcfac;font-size:.85rem}
@@ -54,7 +47,6 @@
 }
 #discussionWorkspace:fullscreen #discussionPanes{flex:1 1 auto;min-height:0;overflow:auto;padding:0 2px 2px}
 #discussionWorkspace:fullscreen #discussionPanes>section{margin-top:0}
-#discussionWorkspace:fullscreen #summaryFull{display:none}
 #discussionWorkspace:fullscreen[data-mode=guided] #discussionPanes{
  align-items:start;
 }
@@ -74,9 +66,7 @@
  #discussionWorkspace:fullscreen[data-mode=guided] #guideReaderContent{max-height:60vh}
 }
 
-/* Phase 7: confidential pedagogical checklist, never in the summary projection. */
-#discussionWorkspace[data-mode=closure] #summarySetup,
-#discussionWorkspace[data-mode=closure] #guideReaderSetup{display:none!important}
+/* Phase 7: confidential pedagogical checklist. */
 #progressBar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-top:9px;color:#d6e1ed;font-size:.85rem}
 #progressReset{margin:0;padding:3px 8px;font-size:.78rem;background:#293e53;color:#e6edf5;border-color:#64778b}
 #progressStatus{margin:5px 0 0;color:#ffcfac;font-size:.82rem}
@@ -85,12 +75,3 @@
 .guideAnswerTitle{flex-wrap:wrap;align-items:center}
 .guideAnswerTitle .guideQuestionTitle{flex:1;min-width:0}
 .guideAnswer:has(.progressCheck input:checked){border-left-color:#41834f}
-.closureCard{border:1px solid #4c6379;border-radius:9px;padding:13px 16px;margin:0 0 12px;background:#213247}
-.closureTitle{display:flex;align-items:center;gap:10px;margin-bottom:6px}
-.closureCard:has(>.closureTitle input:checked){border-left:4px solid #79b58b}
-.closureText{line-height:1.55}
-.closureReference{border-top:1px solid #455970;margin-top:8px;padding-top:7px}
-.closureReference>summary{cursor:pointer;color:#ecd39d;font-size:.9rem}
-.closureReference .guideAnswer{margin:8px 0 2px}
-#closureSetup h2{margin:0 0 12px}
-@media print{#closureSetup{display:none!important}}

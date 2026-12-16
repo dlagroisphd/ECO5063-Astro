@@ -14,13 +14,12 @@ function show(slot,d){
 function setBusy(value){busy=value;for(const s of slots){s.button.disabled=value;s.publish.disabled=value||!s.current||!s.verified;}}
 
 for(let session=1;session<=3;session++) {
- const group=document.createElement('div'), heading=document.createElement('h3'), columns=document.createElement('div');
- group.className='teaching-session'; heading.textContent=`Séance ${session}`; columns.className='teaching-columns';
- group.append(heading,columns); root.append(group);
+ const heading=document.createElement('strong');
+ heading.className='documentImportSession';heading.textContent=`Séance ${session}`;
  for(const kind of ['pdf']) {
  const id=`s${session}-${kind}`, box=document.createElement('div'), input=document.createElement('input'), button=document.createElement('button'), info=document.createElement('p');
- box.className='teaching-slot'; input.type='file';input.accept='.pdf';input.setAttribute('aria-label',`Choisir le PDF de la séance ${session}`);button.textContent='Importer / remplacer';button.type='button';info.textContent='État non vérifié';
- const publish=document.createElement('input'), label=document.createElement('label');publish.type='checkbox';publish.disabled=true;publish.setAttribute('aria-label',`Rendre disponible le PDF de la séance ${session}`);label.className='publish-check';label.append(publish,' Rendre disponible');box.append(input,button,label,info);columns.append(box);
+ box.className='documentImportRow'; input.type='file';input.accept='.pdf';input.setAttribute('aria-label',`Choisir le PDF de la séance ${session}`);button.textContent='Importer / remplacer';button.type='button';info.textContent='État non vérifié';
+ const publish=document.createElement('input'), label=document.createElement('label');publish.type='checkbox';publish.disabled=true;publish.setAttribute('aria-label',`Rendre disponible le PDF de la séance ${session}`);label.className='publish-check';label.append(publish,' Rendre disponible');info.className='documentImportInfo';box.append(heading,label,input,button,info);root.append(box);
  const slot={id,info,button,publish,current:null,verified:false};slots.push(slot);
  publish.onchange=async()=>{publish.checked=slot.current?.published===true;if(busy||!slot.current||!slot.verified)return;
   const expected=slot.current, next=expected.published!==true;

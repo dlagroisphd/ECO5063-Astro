@@ -1,5 +1,5 @@
 import {auth,db,$} from './common.js';
-import {beginGuideReader,resetGuideReader,updateGuideReader} from './tutor-guide-reader.js?v=34204';
+import {beginGuideReader,resetGuideReader,updateGuideReader} from './tutor-guide-reader.js?v=342041';
 import {doc,onSnapshot,getDocFromServer,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 import {parseTutorGuide,validateGuide,GUIDE_SCHEMA,MAX_GUIDE_BYTES} from './tutor-guide-parser.js?v=34201';
 
@@ -20,7 +20,7 @@ function paint(s,d){
   const {counts,guide}=readData(d,s.n);
   updateGuideReader(s.n,{guide,revision:d.revision,payload:d.payload,sourceSha256:d.sourceSha256});
   const date=d.uploadedAt?.toDate?.();
-  s.info.textContent=counts.questionCount+' réponses · '+counts.closingCount+' questions de fermeture · v'+d.revision+(date?' · '+date.toLocaleString('fr-CA',{timeZone:'America/Toronto'}):'')+' — '+d.sourceName;
+  s.info.textContent=counts.questionCount+' réponses · v'+d.revision+(date?' · '+date.toLocaleString('fr-CA',{timeZone:'America/Toronto'}):'')+' — '+d.sourceName;
   s.ready=true;
  }catch(e){s.info.textContent='Guide incompatible : '+e.message;s.ready=true;updateGuideReader(s.n,null,'Guide incompatible. Vérifier son importation.');}
 }
@@ -80,16 +80,16 @@ async function upload(s){
   const d=check.data();
   if(!d||d.sourceSha256!==digest||d.payload!==payload||d.revision!==revision)throw Error('La version serveur diffère de la version importée. Veuillez vérifier.');
   readData(d,s.n);paint(s,d);s.input.value='';
-  message('Séance '+s.n+' : '+counts.questionCount+' réponses et '+counts.closingCount+' questions de fermeture importées et vérifiées.');
+  message('Séance '+s.n+' : '+counts.questionCount+' réponses importées et vérifiées.');
  }catch(e){if(valid(token,uid))message('Séance '+s.n+' — '+(e.message||String(e)));}
  finally{if(valid(token,uid)){busy=false;refreshButtons();}}
 }
 for(const n of [1,2,3]){
- const row=element('div');row.className='tutorGuideRow';
- const label=element('strong','Séance '+n);
+ const row=element('div');row.className='documentImportRow';
+ const label=element('strong','Séance '+n);label.className='documentImportSession';
  const input=element('input');input.type='file';input.accept='.tex';input.setAttribute('aria-label','Guide LaTeX du tuteur — séance '+n);
  const button=element('button','Importer / remplacer');button.type='button';
- const info=element('small','État non vérifié');info.setAttribute('aria-live','polite');info.className='tutorGuideInfo';
+ const info=element('small','État non vérifié');info.setAttribute('aria-live','polite');info.className='documentImportInfo';
  row.append(label,input,button,info);root.append(row);
  const s={n,input,button,info,ready:false};slots.push(s);
  input.onchange=refreshButtons;button.onclick=()=>upload(s);

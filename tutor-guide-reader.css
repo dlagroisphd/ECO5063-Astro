@@ -1,7 +1,3 @@
-#guideReaderDetails>summary{font-weight:650;cursor:pointer}
-#guideReaderControls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0 8px}
-#guideReaderControls label{display:flex;align-items:center;gap:7px;margin:0}
-#guideReaderSession{max-width:200px;margin:0}
 .guideNav{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 #guideReaderQuestions{margin:6px 0}
 .guideNavButton,#guideReaderTools button{margin:0;padding:5px 10px;min-height:32px;font-size:.87rem;border:1px solid #64758c;background:#25384d;color:#e9f1fb}
@@ -32,5 +28,5 @@
 .guideTable th{background:#344860}
 .guideAnswer .guideTable th{background:#e9d89a}
 .guideRaw{white-space:pre-wrap;overflow-wrap:anywhere}
-@media(max-width:650px){#guideReaderContent{max-height:65vh;padding-right:4px}.guideAnswer{padding:10px}#guideReaderControls{align-items:flex-start;flex-direction:column}}
+@media(max-width:650px){#guideReaderContent{max-height:65vh;padding-right:4px}.guideAnswer{padding:10px}}
 @media print{#guideReaderSetup{display:none!important}}

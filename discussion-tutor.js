@@ -1,17 +1,17 @@
 // Display modes do not change the classroom phase. Private checklist persists independently.
 import {auth,$} from './common.js';
 import {locked,panel,ids} from './assignments.js?v=66bis-revised2';
-import {setSummaryTeam} from './shared-summary.js?v=34203';
-import {bindGuideReaderPanel} from './tutor-guide-reader.js?v=34204';
+import {setSummaryTeam} from './shared-summary.js?v=342041';
+import {bindGuideReaderPanel} from './tutor-guide-reader.js?v=342041';
 
-import {syncTutorProgress} from './tutor-progress.js?v=34204';
+import {syncTutorProgress} from './tutor-progress.js?v=342041';
 
 const workspace=$('discussionWorkspace'), controls=$('discussionModes'), teamRow=$('discussionTeamRow'),
  teamButtons=$('discussionTeams'), resize=$('discussionResize'), width=$('discussionWidth'),
  widthValue=$('discussionWidthValue'), grid=$('summaryGrid'),
- full=$('discussionFull'), fullStatus=$('discussionFullStatus'), projection=$('summaryFull'), projectionRoot=$('summarySetup');
+ full=$('discussionFull'), fullStatus=$('discussionFullStatus'), reader=$('guideReaderSetup');
 let config=null, user=null, contextKey='', mode='collective', team=null, buttonKey='';
-const modes=['collective','guided','solution','closure'];
+const modes=['collective','guided','solution'];
 let fullBusy=false;
 function showFullStatus(message){
  fullStatus.textContent=message;fullStatus.hidden=!message;
@@ -20,7 +20,6 @@ function fullscreenState(checkAvailability=true){
  const working=document.fullscreenElement===workspace;
  full.textContent=working?'Quitter le plein écran':'Plein écran — tuteur';
  full.setAttribute('aria-pressed',String(working));
- projection.textContent=document.fullscreenElement===projectionRoot?'Quitter la projection':'Projection — étudiants';
  // An async request may complete just after a session/phase change.
  if(checkAvailability!==false&&working&&!available())leaveWorkFullscreen();
 }
@@ -81,9 +80,8 @@ function render(){
  workspace.dataset.mode=enabled?mode:'collective';
  for(const b of controls.querySelectorAll('[data-discussion-mode]'))b.setAttribute('aria-pressed',String(b.dataset.discussionMode===mode));
  syncTutorProgress(enabled?user:null,enabled?Number(config.session):null);
- $('closureSetup').hidden=!enabled||mode!=='closure';
  const focused=enabled&&(mode==='guided'||mode==='solution');
- teamRow.hidden=!focused;resize.hidden=!enabled||mode!=='guided';
+ reader.hidden=!focused;teamRow.hidden=!focused;resize.hidden=!enabled||mode!=='guided';
  if(focused){
   const list=orderedTeams();if(!list.includes(team))team=list[0];
   renderTeamButtons();

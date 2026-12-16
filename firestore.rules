@@ -6,6 +6,27 @@ service cloud.firestore {
   function student(){return signed() && exists(/databases/$(database)/documents/allowed/$(request.auth.uid));}
   function memberPath(){return /databases/$(database)/documents/members/$(request.auth.uid);}
   function teamPath(id){return /databases/$(database)/documents/teams/$(id);}
+  // V3.4.20.1 : solutionnaires privés, indépendants des documents étudiants.
+  match /tutorGuides/{guideId} {
+   function validGuide() {
+    let d = request.resource.data;
+    return admin()
+      && guideId in ['s1','s2','s3']
+      && d.keys().hasAll(['schemaVersion','session','sourceName','sourceSha256','payload','revision','uploadedBy','uploadedAt'])
+      && d.keys().hasOnly(['schemaVersion','session','sourceName','sourceSha256','payload','revision','uploadedBy','uploadedAt'])
+      && d.schemaVersion == 1 && d.session is int && d.session in [1,2,3]
+      && guideId == 's'+string(d.session)
+      && d.sourceName is string && d.sourceName.size() > 0 && d.sourceName.size() <= 200
+      && d.sourceSha256 is string && d.sourceSha256.matches('^[a-f0-9]{64}$')
+      && d.payload is string && d.payload.size() > 0 && d.payload.size() <= 200000
+      && d.revision is int && d.revision > 0
+      && d.uploadedBy == request.auth.uid && d.uploadedAt == request.time;
+   }
+   allow read: if admin() && guideId in ['s1','s2','s3'];
+   allow create: if validGuide() && request.resource.data.revision == 1;
+   allow update: if validGuide() && request.resource.data.revision == resource.data.revision + 1;
+   allow delete: if admin() && guideId in ['s1','s2','s3'];
+  }
   // V3.0 étape 50 : seuls les documents publiés et leur version active.
   function registeredStudent(){return student() && exists(memberPath());}
   function activeTeachingVersion(slot, version){

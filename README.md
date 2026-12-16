@@ -1,6 +1,6 @@
 # ECO5063 — Astrophysique
 
-**Version actuelle : V3.4.20.4.5**
+**Version actuelle : V3.4.20.4.6**
 
 Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l'Université du Québec en Outaouais : trois séances, trois équipes, neuf panneaux de recherche et une carte conceptuelle cumulative. Le site est hébergé sur GitHub Pages et utilise Firebase pour l'authentification, les documents, les échanges collaboratifs et les présences.
 
@@ -13,7 +13,7 @@ Le dépôt `ECO5063-Astro` contient les fichiers du site, à sa racine, ainsi qu
 
 Pour une mise à jour incrémentale, ajouter/remplacer uniquement les fichiers livrés dans le ZIP, sans effacer les autres fichiers de l'application. Faire un commit, attendre la fin du déploiement GitHub Pages, puis actualiser le portail avec Ctrl+F5. Les règles Firebase doivent être publiées séparément lorsqu'une version les modifie ; un commit GitHub ne les publie pas.
 
-**V3.4.20.4.5 :** un seul bloc de synthèse côté tuteur, replié par défaut. Aucun changement Firebase par rapport à V3.4.20.4.4, aucune réimportation de document. Cette livraison est un correctif incrémental et ne remplace pas à elle seule toutes les versions antérieures.
+**V3.4.20.4.6 :** le bloc de synthèse repliable côté tuteur reprend exactement le titre, le bouton et les espacements du bloc de suivi de la rédaction collective. Aucun changement Firebase par rapport à V3.4.20.4.5, aucune réimportation de document. Cette livraison est un correctif incrémental et ne remplace pas à elle seule toutes les versions antérieures.
 
 ### Installation initiale (nouveau projet uniquement)
 

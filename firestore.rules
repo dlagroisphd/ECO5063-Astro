@@ -45,6 +45,49 @@ service cloud.firestore {
    allow read, delete: if admin() && slot in ['s1','s2','s3'];
    allow create, update: if admin() && validProgress();
   }
+  // V3.4.21 — carnet pédagogique privé, jamais lisible par les étudiants.
+  match /tutorNotes/{slot} {
+   function validNotes(){
+    let d=request.resource.data;
+    let c=get(/databases/$(database)/documents/settings/current).data;
+    return slot in ['s1','s2','s3'] && d.session is int && slot=='s'+string(d.session)
+      && c.get('resetting',false)==false
+      && d.keys().hasAll(['session','general','team1','team2','team3','revision','updatedAt','updatedBy'])
+      && d.keys().hasOnly(['session','general','team1','team2','team3','revision','updatedAt','updatedBy'])
+      && d.general is string && d.general.size()<=10000
+      && d.team1 is string && d.team1.size()<=10000
+      && d.team2 is string && d.team2.size()<=10000
+      && d.team3 is string && d.team3.size()<=10000
+      && d.revision is int && d.updatedAt==request.time && d.updatedBy==request.auth.uid;
+   }
+   allow get, delete: if admin() && slot in ['s1','s2','s3'];
+   allow create: if admin() && validNotes() && request.resource.data.revision==1;
+   allow update: if admin() && validNotes() && request.resource.data.revision==resource.data.revision+1;
+  }
+  // Une demande par équipe et par séance ; l'époque distingue les retours en phase 6.
+  match /helpRequests/{slot} {
+   function conf(){return get(/databases/$(database)/documents/settings/current).data;}
+   function inResearch(c){return assignmentLocked(c) && c.phase==6 && c.phaseSession==c.session;}
+   function own(c){return registeredStudent() && inResearch(c) && get(memberPath()).data.team in ['1','2','3']
+     && slot=='s'+string(c.session)+'-t'+get(memberPath()).data.team;}
+   function validRequest(c){
+    let d=request.resource.data;
+    return inResearch(c) && d.keys().hasAll(['session','team','epoch','state','requestedAt','resolvedAt'])
+      && d.keys().hasOnly(['session','team','epoch','state','requestedAt','resolvedAt'])
+      && d.session==c.session && d.team in ['1','2','3'] && slot=='s'+string(d.session)+'-t'+d.team
+      && d.epoch==c.get('helpEpoch',null) && d.requestedAt is timestamp;
+   }
+   function opening(c){return own(c) && validRequest(c) && request.resource.data.state=='pending'
+     && request.resource.data.requestedAt==request.time && request.resource.data.resolvedAt==null;}
+   function closing(c){return (admin() || own(c)) && validRequest(c)
+     && resource.data.state=='pending' && resource.data.epoch==c.get('helpEpoch',null)
+     && request.resource.data.state=='closed' && request.resource.data.resolvedAt==request.time
+     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state','resolvedAt']);}
+   allow get: if admin() || own(conf());
+   allow create: if opening(conf());
+   allow update: if (opening(conf()) && (resource.data.state!='pending' || resource.data.epoch!=conf().get('helpEpoch',null))) || closing(conf());
+   allow delete: if admin();
+  }
   // V3.0 étape 50 : seuls les documents publiés et leur version active.
   function registeredStudent(){return student() && exists(memberPath());}
   function activeTeachingVersion(slot, version){

@@ -1,0 +1,25 @@
+/* Disclosures preserve the existing global section, title and button styles. */
+#preparationGroup{margin:16px 0}
+#preparationGroup>summary{padding:14px 20px;background:rgba(27,43,60,.88);border:1px solid #40536b;border-radius:12px}
+#preparationGroup>section{background-color:rgba(27,43,60,.88)}
+#preparationGroup>section:first-of-type{margin-top:10px}
+#preparationGroup[open]>summary{margin-bottom:8px}
+.helpTeams,.notesGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.notesGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.notesGrid label{margin:0}
+.notesGrid textarea{display:block;width:100%;font:inherit;color:inherit;background:#101c2c;border:1px solid #60748a;padding:10px;border-radius:6px;resize:vertical;margin-top:6px;min-height:100px}
+#notesBody{margin-top:12px}
+#notesCompactStatus,#helpStudentStatus{margin-left:12px;font-size:.9rem}
+.helpCard{padding:12px;border:1px solid #40536b;border-radius:8px;background:#142337;min-width:0}
+.helpCard.pending{border-color:#e4c68b;background:#3c3425}
+.helpCard strong{display:block;margin-bottom:6px}
+.helpCard p{margin:5px 0}
+.helpCard button{padding:6px 10px;font-size:.9rem}
+.helpCount{font-size:.85rem;color:#e4c68b;margin-left:8px}
+#studentHelp{padding:10px 20px}
+#studentHelp button{margin-top:0}
+@media(max-width:700px){.helpTeams,.notesGrid{grid-template-columns:1fr}#helpStudentStatus{display:block;margin:8px 0 0}}
+
+#preparationPresence{font-weight:400;font-size:.85rem;margin-left:12px}
+.notesSessionLabel{display:flex;align-items:center;gap:8px;font-size:.9rem}
+.notesSessionLabel select{width:auto;padding:6px 10px}

@@ -1,6 +1,6 @@
 # ECO5063 — Astrophysique
 
-**Version actuelle : V3.4.20.4.6**
+**Version actuelle : V3.4.21**
 
 Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l'Université du Québec en Outaouais : trois séances, trois équipes, neuf panneaux de recherche et une carte conceptuelle cumulative. Le site est hébergé sur GitHub Pages et utilise Firebase pour l'authentification, les documents, les échanges collaboratifs et les présences.
 
@@ -13,7 +13,13 @@ Le dépôt `ECO5063-Astro` contient les fichiers du site, à sa racine, ainsi qu
 
 Pour une mise à jour incrémentale, ajouter/remplacer uniquement les fichiers livrés dans le ZIP, sans effacer les autres fichiers de l'application. Faire un commit, attendre la fin du déploiement GitHub Pages, puis actualiser le portail avec Ctrl+F5. Les règles Firebase doivent être publiées séparément lorsqu'une version les modifie ; un commit GitHub ne les publie pas.
 
-**V3.4.20.4.6 :** le bloc de synthèse repliable côté tuteur reprend exactement le titre, le bouton et les espacements du bloc de suivi de la rédaction collective. Aucun changement Firebase par rapport à V3.4.20.4.5, aucune réimportation de document. Cette livraison est un correctif incrémental et ne remplace pas à elle seule toutes les versions antérieures.
+**V3.4.21 :** carnet pédagogique privé, assistance par équipe en phase 6, interface de conduite de séance et archivage ZIP de fin de séance. Correctif incrémental depuis V3.4.20.4.6 ; conserver les autres fichiers et les données existantes.
+
+**Mise à jour V3.4.21 (projet existant) :**
+1. Firebase Console → Firestore Database → Rules : remplacer les règles par le contenu de `firestore.rules` livré, puis **Publish** (fusionner d'éventuelles règles personnalisées avant publication). Les nouvelles collections `tutorNotes` et `helpRequests` sont créées à la première écriture ; aucun document à créer manuellement.
+2. Aucune modification des règles Realtime Database, aucun changement d'Authentication, aucune réimportation de PDF ni de guide.
+3. Décompresser le ZIP de mise à jour et remplacer/ajouter à la racine de GitHub les fichiers livrés, dont le README unique. Commit : `V3.4.21 - Carnet, assistance, mode séance et archivage`. Attendre GitHub Pages, puis Ctrl+F5 sur les deux portails.
+4. Exécuter les validations ci-dessous avec deux profils de navigateur ; le simulateur de règles Firebase ou un projet Firebase de validation est recommandé avant la première utilisation en classe.
 
 ### Installation initiale (nouveau projet uniquement)
 
@@ -69,11 +75,18 @@ Le tuteur pilote la séance et son chronomètre, les documents disponibles et le
   Le bouton **Exporter PDF** du tuteur prépare le PDF confidentiel des contributions individuelles de toute la séance active ; le portail étudiant propose son propre PDF de synthèse ordinaire, sans attribution individuelle ni guide. L'analyse de la démarche rédactionnelle est actuellement désactivée dans l'interface.
 - **Phase 8 — Carte conceptuelle :** éditeur Draw.io intégré, carte cumulative d'une séance à l'autre et transfert de la main entre le tuteur et les capitaines. Les portions des séances antérieures sont protégées pour les capitaines ; le tuteur conserve la possibilité de les corriger. Vérifier le journal des dernières sauvegardes et utiliser l'export PDF de la carte lorsqu'il est disponible.
 
+### Outils de conduite et de suivi (V3.4.21)
+
+- **Mode séance :** à l'entrée dans les phases 1 à 8, le repli local « Préparation et configuration » masque les panneaux administratifs (préparation, configuration, équipes, capitaines, attributions et importations) ; le compteur de présences reste visible. La maintenance est aussi repliée. Un clic permet de rouvrir les blocs, sans changer la phase partagée. Retour de la préparation dépliée à l'attente ou à la fin de séance. Les contrôles de travail, le suivi, la synthèse et la carte restent disponibles selon leurs règles habituelles.
+- **Carnet de notes pédagogiques :** bloc repliable avec notes générales et trois zones par équipe, limitées à 10 000 caractères chacune. Le sélecteur du carnet permet de consulter/modifier les notes d'une autre séance sans modifier la séance du cours. Sauvegarde après environ une seconde sans saisie, avec état de la sauvegarde et bouton de reprise. Le changement de séance via Configuration attend les notes en attente. Les brouillons locaux restent en mémoire tant que la connexion est ouverte ; en cas de conflit avec un autre onglet, copier le brouillon avant de recharger la version serveur. Les notes sont uniquement accessibles au tuteur via `tutorNotes/s1…s3`.
+- **Assistance :** lors de la phase 6, un étudiant d'une équipe verrouillée peut appeler le tuteur. L'état est partagé uniquement avec son équipe et le tuteur ; un seul appel par équipe. Tout membre de l'équipe peut annuler son appel ; le tuteur peut le marquer comme traité. Délai indicatif depuis la demande, basé sur l'heure serveur enregistrée. Les demandes n'empêchent pas le travail. En quittant la phase 6 elles cessent d'être affichées ; un retour en phase 6 crée une nouvelle époque, sans réactiver les anciens appels. Aucun nom ni UID étudiant n'est enregistré dans la demande. Les données sont dans `helpRequests/sN-tT`.
+- **Archivage de fin de séance :** en phase 9 (après « Terminer la séance »), un clic télécharge un ZIP confidentiel pour la séance active. Attendre la fin des sauvegardes, demander au capitaine de terminer son tour si nécessaire, puis utiliser le bouton. Le portail vérifie les notes et les brouillons locaux avant de lire les versions serveur, et annule si la séance change. Contenu : synthèse ordinaire PDF/TXT et réponses source JSON, synthèse avec attribution PDF/TXT et historique des sauvegardes TXT, carte cumulative au format .drawio et PDF, questions abordées et carnet privé au format PDF/TXT, LISEZ-MOI de l'archive. Les PDF générés par cet archivage utilisent des pages image (non sélectionnables) avec les équations en notation source ; les TXT/JSON permettent de récupérer le texte. Les boutons PDF interactifs existants conservent leur format actuel. Le PDF de la carte utilise l'export PNG de Draw.io (https://www.drawio.com/docs/reference/embed-mode/). Si Draw.io est indisponible ou si aucune carte n'a été sauvegardée, le ZIP est néanmoins livré avec un avertissement explicite dans l'interface et son LISEZ-MOI, et le .drawio si disponible. Ce n'est pas une sauvegarde complète de Firebase. Conserver le ZIP dans un emplacement privé. Aucun solutionnaire n'est exporté, seulement les titres et états de suivi des questions.
+
 ## 4. Confidentialité
 
 Le dépôt GitHub Pages contient uniquement le code et les ressources publiques nécessaires au site. Ne pas y placer les fichiers .tex ou PDF de solutionnaires, le catalogue privé des archives, les données étudiantes, les exports confidentiels ou les identifiants personnels. Importer les documents privés depuis le portail tuteur dans Firebase.
 
-Les règles Firestore distinguent les UID tuteurs et étudiants. Les guides, le suivi Qn et les journaux de contributions sont réservés au tuteur. Les documents pédagogiques étudiants sont accessibles selon leur publication et les droits configurés. Vérifier les règles avec les deux types de comptes avant emploi réel ; l'absence d'un bouton dans une interface ne suffit pas à assurer la confidentialité. Le suivi des contributions reconstruit les attributions à partir des sauvegardes, et non de chaque frappe ; ce n'est pas une preuve indépendante d'utilisation d'une IA. Informer les étudiants des données collectées et respecter les exigences institutionnelles de conservation et de confidentialité.
+Les règles Firestore distinguent les UID tuteurs et étudiants. Les guides, le suivi Qn, le carnet pédagogique et les journaux de contributions sont réservés au tuteur. Les demandes d’assistance sont accessibles au tuteur et uniquement à l’équipe concernée pendant la phase 6. Les documents pédagogiques étudiants sont accessibles selon leur publication et les droits configurés. Vérifier les règles avec les deux types de comptes avant emploi réel ; l'absence d'un bouton dans une interface ne suffit pas à assurer la confidentialité. Le suivi des contributions reconstruit les attributions à partir des sauvegardes, et non de chaque frappe ; ce n'est pas une preuve indépendante d'utilisation d'une IA. Informer les étudiants des données collectées et respecter les exigences institutionnelles de conservation et de confidentialité.
 
 Le plein écran tuteur peut montrer des réponses privées : ne pas projeter ni partager ce mode à toute la classe. Les exports PDF du tuteur comportant les contributions sont également confidentiels.
 
@@ -81,7 +94,7 @@ Le plein écran tuteur peut montrer des réponses privées : ne pas projeter ni 
 
 Le bouton **Sauvegarder les réponses des 3 séances (JSON)** télécharge les réponses collectives enregistrées, par équipe, panneau et champ (faits, hypothèses, résultats), même hors phase 7. Il ne constitue pas une sauvegarde intégrale de Firebase : aucun compte, solutionnaire, historique individuel ou fichier Draw.io n'est inclus. Attendre la fin des sauvegardes avant de télécharger l'archive. Conserver aussi les PDF confidentiels et cartes nécessaires avant toute réinitialisation.
 
-**Réinitialisation pédagogique complète** : opération volontaire et destructive sur le travail des trois séances (équipes, capitaines, attributions, réponses, cartes, journaux, coches pédagogiques et révélations). Les comptes, gabarits et ressources importées sont conservés, et les PDF étudiants sont dépubliés. Fermer les portails étudiants, sauvegarder le travail utile et confirmer uniquement si une remise à zéro complète est souhaitée.
+**Réinitialisation pédagogique complète** : opération volontaire et destructive sur le travail des trois séances (équipes, capitaines, attributions, réponses, cartes, journaux, coches pédagogiques, notes, demandes d’assistance et révélations). Les comptes, gabarits et ressources importées sont conservés, et les PDF étudiants sont dépubliés. Fermer les portails étudiants, sauvegarder le travail utile et confirmer uniquement si une remise à zéro complète est souhaitée.
 
 Ne pas recréer `settings/current` ou `teams/*` lors d'une simple mise à jour du code.
 
@@ -93,6 +106,13 @@ Ne pas recréer `settings/current` ou `teams/*` lors d'une simple mise à jour d
 - Phase 6, sauvegarde et réouverture du travail ; phase 7, synchronisation des corrections, trois modes tuteur, plein écran, coches et réouverture.
 - PDF étudiant sans guide ni attribution ; PDF tuteur confidentiel avec contributions ; export JSON des trois séances.
 - Phase 8, transmission et reprise de la main, centrage de l'éditeur, protection des portions précédentes, continuité de la carte, sauvegardes et export.
+
+**Validations spécifiques V3.4.21 :**
+- Carnet : écrire dans les quatre zones, attendre « Notes enregistrées », actualiser, changer la séance consultée dans le carnet et revenir ; vérifier que les notes restent privées. Tester hors connexion, reprise et conflit de deux fenêtres (aucune écriture ne doit écraser une révision concurrente).
+- Assistance : trois étudiants de deux équipes, phase 6. Demander avec un étudiant et vérifier l'état avec l'autre membre de la même équipe ; l'autre équipe conserve son propre état. Traiter côté tuteur, demander de nouveau, annuler côté étudiant. Passer en phase 7 puis revenir en 6 ; anciennes demandes non réactivées. Les droits Firestore doivent refuser les lectures/écritures sur `tutorNotes/s1` pour un UID étudiant, sur `helpRequests/s1-t2` pour un membre de l'équipe 1 et les écritures sur les demandes hors de la phase 6 ; un UID non authentifié doit être refusé. Tester la création et résolution légitime dans le simulateur avec les données de configuration/équipe présentes.
+- Mode séance : démarrer, vérifier que la préparation est réduite, rouvrir manuellement, changer de phase, vérifier qu'elle reste ouverte si choisie ; vérifier le compteur de présence et les commandes de phase. Terminer et vérifier que la préparation se rouvre.
+- Archivage : terminer une séance de démonstration contenant réponses, notes, coches et carte ; ouvrir le ZIP, vérifier chaque PDF et chaque compagnon texte, la révision de carte et les noms/horaires des contributions. Vérifier que les réponses ne comportent ni solutionnaire ni données de l'autre séance. Si Draw.io ne répond pas, vérifier l'avertissement et la présence du .drawio. Vérifier le blocage ou l'annulation en cas de changement de session ou notes non enregistrées.
+- Sur des données de démonstration uniquement, effectuer la réinitialisation pédagogique complète et confirmer que les notes et demandes des trois séances sont supprimées avec les autres données de travail. Ne jamais utiliser ce test en présence de données étudiantes à conserver.
 
 Les correctifs sont vérifiés localement par des contrôles de syntaxe et des simulations lorsque cela est possible. Valider le fonctionnement dans Chrome avec le projet Firebase réel après chaque déploiement.
 

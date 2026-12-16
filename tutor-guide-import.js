@@ -1,5 +1,5 @@
 import {auth,db,$} from './common.js';
-import {beginGuideReader,resetGuideReader,updateGuideReader} from './tutor-guide-reader.js?v=34203';
+import {beginGuideReader,resetGuideReader,updateGuideReader} from './tutor-guide-reader.js?v=34204';
 import {doc,onSnapshot,getDocFromServer,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 import {parseTutorGuide,validateGuide,GUIDE_SCHEMA,MAX_GUIDE_BYTES} from './tutor-guide-parser.js?v=34201';
 
@@ -11,14 +11,14 @@ function ref(n){return doc(db,'tutorGuides','s'+n);}
 function valid(token,uid){return token===generation && activeUid===uid && !!uid && auth.currentUser?.uid===uid && !$('dashboard').hidden;}
 function refreshButtons(){for(const s of slots){s.input.disabled=busy||!activeUid;s.button.disabled=busy||!activeUid||!s.ready||!s.input.files.length;}}
 function readData(d,n){
- if(!d||d.schemaVersion!==GUIDE_SCHEMA||d.session!==n||typeof d.payload!=='string'||d.payload.length>MAX_GUIDE_BYTES||!Number.isInteger(d.revision)||d.revision<1||typeof d.sourceName!=='string')throw Error('Format de guide non reconnu.');
+ if(!d||d.schemaVersion!==GUIDE_SCHEMA||d.session!==n||typeof d.payload!=='string'||d.payload.length>MAX_GUIDE_BYTES||!Number.isInteger(d.revision)||d.revision<1||typeof d.sourceName!=='string'||typeof d.sourceSha256!=='string'||! /^[a-f0-9]{64}$/.test(d.sourceSha256))throw Error('Format de guide non reconnu.');
  const guide=JSON.parse(d.payload);return {guide,counts:validateGuide(guide,n)};
 }
 function paint(s,d){
  if(!d){s.info.textContent='Aucun guide importé';s.ready=true;updateGuideReader(s.n,null,'Aucun guide importé pour cette séance. Utiliser la rubrique d’importation privée.');return;}
  try{
   const {counts,guide}=readData(d,s.n);
-  updateGuideReader(s.n,{guide,revision:d.revision,payload:d.payload});
+  updateGuideReader(s.n,{guide,revision:d.revision,payload:d.payload,sourceSha256:d.sourceSha256});
   const date=d.uploadedAt?.toDate?.();
   s.info.textContent=counts.questionCount+' réponses · '+counts.closingCount+' questions de fermeture · v'+d.revision+(date?' · '+date.toLocaleString('fr-CA',{timeZone:'America/Toronto'}):'')+' — '+d.sourceName;
   s.ready=true;
@@ -62,7 +62,7 @@ async function upload(s){
    // Never mistake an older/incompatible document for a verified import.
    try{readData(old.data(),s.n);if(old.data().payload===payload){message('Séance '+s.n+' : ce guide est déjà importé.');s.input.value='';return;}}catch{}
   }
-  if(old.exists()&&!confirm('Remplacer le guide confidentiel de la séance '+s.n+' ? La nouvelle version remplacera le contenu existant.')){message('Remplacement annulé.');return;}
+  if(old.exists()&&!confirm('Remplacer le guide confidentiel de la séance '+s.n+' ? La nouvelle version remplacera le contenu existant et remettra à zéro le suivi des questions de cette séance.')){message('Remplacement annulé.');return;}
   if(!valid(token,uid))return;
   const revision=old.exists()?old.data().revision+1:1;
   if(!Number.isInteger(revision)||revision<1)throw Error('Révision existante invalide.');

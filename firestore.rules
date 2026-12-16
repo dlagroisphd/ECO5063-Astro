@@ -27,6 +27,24 @@ service cloud.firestore {
    allow update: if validGuide() && request.resource.data.revision == resource.data.revision + 1;
    allow delete: if admin() && guideId in ['s1','s2','s3'];
   }
+  // V3.4.20.4 — suivi pédagogique strictement privé, attaché à la version du guide.
+  match /tutorProgress/{slot} {
+   function validProgress(){
+    let d=request.resource.data;
+    let g=get(/databases/$(database)/documents/tutorGuides/$(slot)).data;
+    let c=get(/databases/$(database)/documents/settings/current).data;
+    return slot in ['s1','s2','s3']
+      && d.keys().hasAll(['session','guideRevision','guideSha256','checked','updatedAt','updatedBy'])
+      && d.keys().hasOnly(['session','guideRevision','guideSha256','checked','updatedAt','updatedBy'])
+      && d.session is int && d.session in [1,2,3] && slot=='s'+string(d.session)
+      && d.guideRevision==g.revision && d.guideSha256==g.sourceSha256
+      && d.checked is list && d.checked.size()<=200
+      && c.session==d.session && c.phaseSession==d.session && c.phase==7 && c.get('resetting',false)==false
+      && d.updatedBy==request.auth.uid && d.updatedAt==request.time;
+   }
+   allow read, delete: if admin() && slot in ['s1','s2','s3'];
+   allow create, update: if admin() && validProgress();
+  }
   // V3.0 étape 50 : seuls les documents publiés et leur version active.
   function registeredStudent(){return student() && exists(memberPath());}
   function activeTeachingVersion(slot, version){

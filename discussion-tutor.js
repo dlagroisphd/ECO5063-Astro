@@ -1,15 +1,17 @@
-// Local display mode only: no writes, no change to the active classroom phase.
+// Display modes do not change the classroom phase. Private checklist persists independently.
 import {auth,$} from './common.js';
 import {locked,panel,ids} from './assignments.js?v=66bis-revised2';
 import {setSummaryTeam} from './shared-summary.js?v=34203';
-import {bindGuideReaderPanel} from './tutor-guide-reader.js?v=34203';
+import {bindGuideReaderPanel} from './tutor-guide-reader.js?v=34204';
+
+import {syncTutorProgress} from './tutor-progress.js?v=34204';
 
 const workspace=$('discussionWorkspace'), controls=$('discussionModes'), teamRow=$('discussionTeamRow'),
  teamButtons=$('discussionTeams'), resize=$('discussionResize'), width=$('discussionWidth'),
  widthValue=$('discussionWidthValue'), grid=$('summaryGrid'),
  full=$('discussionFull'), fullStatus=$('discussionFullStatus'), projection=$('summaryFull'), projectionRoot=$('summarySetup');
 let config=null, user=null, contextKey='', mode='collective', team=null, buttonKey='';
-const modes=['collective','guided','solution'];
+const modes=['collective','guided','solution','closure'];
 let fullBusy=false;
 function showFullStatus(message){
  fullStatus.textContent=message;fullStatus.hidden=!message;
@@ -45,7 +47,7 @@ document.addEventListener('fullscreenchange',fullscreenState);
 
 function available(){
  const n=Number(config?.session);
- return !!user&&auth.currentUser?.uid===user&&!$('dashboard').hidden&&[1,2,3].includes(n)&&Number(config.phaseSession)===n&&Number(config.phase)===7&&locked(config,n);
+ return !!user&&auth.currentUser?.uid===user&&!$('dashboard').hidden&&[1,2,3].includes(n)&&Number(config.phaseSession)===n&&Number(config.phase)===7&&config.resetting!==true&&locked(config,n);
 }
 function orderedTeams(){return [...ids].sort((a,b)=>panel(config,a)-panel(config,b));}
 function activate(next){
@@ -78,7 +80,9 @@ function render(){
  controls.hidden=!enabled;
  workspace.dataset.mode=enabled?mode:'collective';
  for(const b of controls.querySelectorAll('[data-discussion-mode]'))b.setAttribute('aria-pressed',String(b.dataset.discussionMode===mode));
- const focused=enabled&&mode!=='collective';
+ syncTutorProgress(enabled?user:null,enabled?Number(config.session):null);
+ $('closureSetup').hidden=!enabled||mode!=='closure';
+ const focused=enabled&&(mode==='guided'||mode==='solution');
  teamRow.hidden=!focused;resize.hidden=!enabled||mode!=='guided';
  if(focused){
   const list=orderedTeams();if(!list.includes(team))team=list[0];

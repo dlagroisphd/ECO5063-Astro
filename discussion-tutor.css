@@ -73,3 +73,24 @@
  #discussionWorkspace:fullscreen[data-mode=guided] #summaryGrid,
  #discussionWorkspace:fullscreen[data-mode=guided] #guideReaderContent{max-height:60vh}
 }
+
+/* Phase 7: confidential pedagogical checklist, never in the summary projection. */
+#discussionWorkspace[data-mode=closure] #summarySetup,
+#discussionWorkspace[data-mode=closure] #guideReaderSetup{display:none!important}
+#progressBar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-top:9px;color:#d6e1ed;font-size:.85rem}
+#progressReset{margin:0;padding:3px 8px;font-size:.78rem;background:#293e53;color:#e6edf5;border-color:#64778b}
+#progressStatus{margin:5px 0 0;color:#ffcfac;font-size:.82rem}
+.progressCheck{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:.81rem;font-weight:500;margin:0 0 0 auto;cursor:pointer}
+.progressCheck input{flex:none;width:17px;height:17px;margin:0;padding:0;accent-color:#337d4c;cursor:pointer}
+.guideAnswerTitle{flex-wrap:wrap;align-items:center}
+.guideAnswerTitle .guideQuestionTitle{flex:1;min-width:0}
+.guideAnswer:has(.progressCheck input:checked){border-left-color:#41834f}
+.closureCard{border:1px solid #4c6379;border-radius:9px;padding:13px 16px;margin:0 0 12px;background:#213247}
+.closureTitle{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.closureCard:has(>.closureTitle input:checked){border-left:4px solid #79b58b}
+.closureText{line-height:1.55}
+.closureReference{border-top:1px solid #455970;margin-top:8px;padding-top:7px}
+.closureReference>summary{cursor:pointer;color:#ecd39d;font-size:.9rem}
+.closureReference .guideAnswer{margin:8px 0 2px}
+#closureSetup h2{margin:0 0 12px}
+@media print{#closureSetup{display:none!important}}

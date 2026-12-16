@@ -1,5 +1,6 @@
 import {$} from './common.js';
-import {appendGuideInline,appendGuideLatex} from './tutor-guide-latex.js?v=34202';
+import {appendGuideInline,appendGuideLatex} from './tutor-guide-latex.js?v=34204';
+import {makeProgressCheck,updateProgressGuide,resetProgressGuides} from './tutor-progress.js?v=34204';
 import {typeset} from './rich-editor.js?v=57quater';
 
 // Only server-verified guides passed by the admin-only import module are held here.
@@ -20,7 +21,7 @@ function clearView(){
  tools.hidden=true;status.textContent='';
 }
 export function resetGuideReader(){
- uid=null;records.clear();activeSession=1;sessionMode='active';panelNumber=null;bound=null;
+ resetProgressGuides();uid=null;records.clear();activeSession=1;sessionMode='active';panelNumber=null;bound=null;
  details.open=false;selector.value='active';clearView();
 }
 export function beginGuideReader(userId){resetGuideReader();uid=userId;}
@@ -28,9 +29,9 @@ export function updateGuideReader(n,record,problem=''){
  if(!uid)return;
  const old=records.get(n);
  // Do not rerender the reader after unrelated snapshots or identical metadata changes.
- if(record&&old?.record?.revision===record.revision&&old.record.payload===record.payload)return;
+ if(record&&old?.record?.revision===record.revision&&old.record.payload===record.payload&&old.record.sourceSha256===record.sourceSha256)return;
  if(!record&&old&&!old.record&&old.problem===problem)return;
- records.set(n,{record,problem});
+ records.set(n,{record,problem});updateProgressGuide(n,record);
  if(n===selectedSession()){renderGuideReader();}
 }
 export function bindGuideReaderPanel(session,panel){
@@ -64,7 +65,7 @@ function addDetails(target,label,blocks){
 function addAnswer(target,b){
  const card=element('article','guideAnswer');card.dataset.guideQuestion=b.id;card.tabIndex=-1;
  const h=element('h4','guideAnswerTitle'),id=element('span','guideQuestionId',b.id);
- h.append(id);const t=element('span','guideQuestionTitle');appendGuideInline(t,b.titleLatex);h.append(t);
+ h.append(id);const t=element('span','guideQuestionTitle');appendGuideInline(t,b.titleLatex);h.append(t);h.append(makeProgressCheck('a:'+b.id,selectedSession(),records.get(selectedSession()).record));
  const body=element('div','guideAnswerBody');appendGuideLatex(body,b.latex);
  card.append(h,body);target.append(card);
 }
@@ -105,7 +106,7 @@ function renderGuideReader(){
  const record=state.record,g=record.guide,p=ensurePanel(g);
  if(!p){clearView();status.textContent='Le panneau attribué est absent de ce guide.';return;}
  if(!bound)panelNumber=p.panel;
- const key=n+':'+p.panel+':'+record.revision+':'+(bound?'bound':'free');
+ const key=n+':'+p.panel+':'+record.revision+':'+record.sourceSha256+':'+(bound?'bound':'free');
  if(key===renderKey)return;
  clearView();renderKey=key;tools.hidden=false;
  if(!bound)for(const section of g.sections.filter(s=>s.kind==='panel')){

@@ -16,7 +16,7 @@ function group(s,start){
 }
 function endAt(s,token,start){let i=s.indexOf(token,start);while(i>=0&&escaped(s,i))i=s.indexOf(token,i+token.length);return i;}
 const plain=s=>s.replace(/\s+/g,' ').replace(/---/g,'—').replace(/--/g,'–').replace(/~/g,'\u00a0').replace(/``/g,'« ').replace(/''/g,' »');
-const formatting={textbf:'strong',textit:'em',emph:'em',underline:'u',textsuperscript:'sup',textsubscript:'sub',texttt:'code',textnormal:'span',textrm:'span',textsf:'span'};
+const formatting={refQ:'strong',textbf:'strong',textit:'em',emph:'em',underline:'u',textsuperscript:'sup',textsubscript:'sub',texttt:'code',textnormal:'span',textrm:'span',textsf:'span'};
 const symbols={textmu:'µ',textdegree:'°',textendash:'–',textemdash:'—',ldots:'…',dots:'…',nbsp:'\u00a0',enspace:'\u2002',quad:'\u2003',qquad:'\u2003\u2003',LaTeX:'LaTeX',TeX:'TeX',ss:'ß',oe:'œ',OE:'Œ',ae:'æ',AE:'Æ',i:'ı'};
 function math(parent,source,display=false){
  const span=node(display?'div':'span',display?'guideMathDisplay':'guideMath');

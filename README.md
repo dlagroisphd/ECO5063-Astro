@@ -1,6 +1,6 @@
 # ECO5063 — Astrophysique
 
-**Version actuelle : V3.4.21.1**
+**Version actuelle : V3.4.21.2**
 
 Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l'Université du Québec en Outaouais : trois séances, trois équipes, neuf panneaux de recherche et une carte conceptuelle cumulative. Le site est hébergé sur GitHub Pages et utilise Firebase pour l'authentification, les documents, les échanges collaboratifs et les présences.
 
@@ -12,6 +12,8 @@ Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l
 Le dépôt `ECO5063-Astro` contient les fichiers du site, à sa racine, ainsi que le dossier `diagram-templates`. Dans GitHub, **Settings → Pages**, sélectionner le déploiement depuis la branche `main`, dossier `/ (root)` (si ce mode est utilisé). Aucun serveur applicatif, compilation ou installation Node.js n'est nécessaire.
 
 Pour une mise à jour incrémentale, ajouter/remplacer uniquement les fichiers livrés dans le ZIP, sans effacer les autres fichiers de l'application. Faire un commit, attendre la fin du déploiement GitHub Pages, puis actualiser le portail avec Ctrl+F5. Les règles Firebase doivent être publiées séparément lorsqu'une version les modifie ; un commit GitHub ne les publie pas.
+
+**V3.4.21.2 :** chronomètre étudiant compact et bandeau d’assistance visible pendant le défilement, horaires détaillés repliables, titre « Synthèse collective » sur les deux portails. Mise à jour incrémentale depuis V3.4.21.1 : remplacer/ajouter les fichiers livrés à la racine du dépôt. Commit : `V3.4.21.2 - Bandeau étudiant et synthèse simplifiée`. Attendre le déploiement GitHub Pages puis Ctrl+F5. Aucune modification Firebase si V3.4.21.1 est déjà installée.
 
 **V3.4.21.1 :** intégration des demandes d'assistance au panneau fixe de déroulement (y compris en mode réduit), identification de l'étudiant pour le tuteur et journal automatique privé dans le carnet. Correctif incrémental depuis V3.4.21 ; conserver les autres fichiers et les données existantes.
 
@@ -62,7 +64,7 @@ Le guide importé est interprété en blocs et formules ; ce n'est pas une compi
 
 ## 3. Déroulement pédagogique
 
-Le tuteur pilote la séance et son chronomètre, les documents disponibles et les différentes phases. Le portail étudiant suit la phase active.
+Le tuteur pilote la séance et son chronomètre, les documents disponibles et les différentes phases. Le portail étudiant suit la phase active. Un bandeau compact reste en haut de la fenêtre pendant le défilement : phase active et chronomètre synchronisé (lecture seule), et bouton d’assistance en phase 6 pour l’équipe autorisée. Le détail des horaires est replié par défaut, accessible sous le bandeau. Le bandeau reste également dans les pleins écrans internes de la synthèse et de la carte ; un plein écran lancé directement dans un contenu externe (iframe) peut le masquer.
 
 - **Phase 6 — Recherche en équipe :** document de travail interactif, rédaction collaborative, archives scientifiques et sauvegarde automatique. Le tuteur dispose d'un suivi de la rédaction collective.
 - **Phase 7 — Mise en commun :** synthèse affichée automatiquement sur le portail étudiant et accessible côté tuteur. Le tuteur peut autoriser les corrections du document de travail ; les changements sauvegardés se répercutent dans la synthèse. Sur le portail tuteur, cliquer sur **Ouvrir la synthèse collective** pour déplier le bloc unique (replié par défaut à chaque nouvelle séance ou connexion). Les modes, le suivi et le contenu sont réunis dans ce bloc ; le bouton **Réduire la synthèse collective** le replie sans arrêter les mises à jour. Trois modes :

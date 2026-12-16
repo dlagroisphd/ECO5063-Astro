@@ -19,7 +19,7 @@ const fresh=(session,phase,running=true)=>({session,phase,remainingMs:phases[pha
 const phaseOf=c=>c?.phaseSession===c?.session && Number.isInteger(c?.phase) && c.phase>=0 && c.phase<=9?c.phase:0;
 const clock=m=>`${Math.floor(m/60)}h${String(m%60).padStart(2,'0')}`;
 export function renderPhases(config,visible,admin=false){
- const root=$('phasePanel');root.hidden=!visible;if(!visible){latest=null;tick();return;}latest=config;tick();
+ const root=$('phasePanel'),schedule=$('phaseSchedule');root.hidden=!visible;if(schedule){schedule.hidden=!visible;if(!visible)schedule.open=false;}if(!visible){latest=null;tick();return;}latest=config;tick();
  const n=phaseOf(config);$('phaseHeading').textContent=!config?'Chargement…':`Séance ${config.session} — ${n===0?'En attente du démarrage':n===9?'Séance terminée':`Phase ${n}/8 : ${phases[n-1][0]}`}`;
  $('phaseInstruction').textContent=n>=1&&n<=8?phases[n-1][2]:n===9?'La séance est terminée.':'Le tuteur donnera le signal de départ.';
  const list=$('phaseList');list.replaceChildren();let minute=750;

@@ -1,0 +1,86 @@
+/* Student-only compact pilot. The existing phase and help widgets stay live. */
+#phasePanel.studentPilot {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: #19283b;
+  border-color: #60748a;
+  box-shadow: 0 4px 14px #080e1880;
+  padding: 9px 16px;
+  margin: 12px 0;
+}
+.studentPilotRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+#phasePanel #phaseHeading {
+  flex: 1 1 260px;
+  min-width: 0;
+  margin: 0;
+  color: #e4c68b;
+  font-size: .95rem;
+}
+#phasePanel #timerBox {
+  flex: 0 0 auto;
+  min-width: 98px;
+  padding: 0 14px;
+  text-align: center;
+  border-left: 1px solid #51647b;
+}
+#phasePanel #timerDisplay {
+  font-size: 1.65rem;
+  line-height: 1.1;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+#phasePanel #timerState {
+  margin: 2px 0 0;
+  font-size: .73rem;
+  max-width: 170px;
+}
+#phasePanel #studentHelp {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 0 0 0 12px;
+  border-left: 1px solid #51647b;
+}
+#phasePanel #helpRequest {
+  padding: 7px 10px;
+  font-size: .88rem;
+  margin: 0;
+}
+#phasePanel #helpStudentStatus {
+  display: inline;
+  margin: 0 0 0 7px;
+  font-size: .78rem;
+  overflow-wrap: anywhere;
+}
+#phasePanel #helpStudentStatus:empty { display: none; }
+#phasePanel .helpPrivacy { margin-top: 3px; font-size: .7rem; }
+#phaseSchedule {
+  margin: 10px 0 16px;
+  border: 1px solid #40536b;
+  border-radius: 10px;
+  padding: 10px 16px;
+  background: rgba(27,43,60,.88);
+}
+#phaseSchedule > summary { color: #e4c68b; cursor: pointer; font-size: .9rem; }
+#phaseSchedule p { margin: 8px 0; }
+#diagramHost:fullscreen > #phasePanel,
+#summarySetup:fullscreen > #phasePanel {
+  flex: none;
+  margin: 0 0 8px;
+}
+@media (max-width: 800px) {
+  #phasePanel.studentPilot { padding: 8px 10px; }
+  .studentPilotRow { gap: 6px 10px; }
+  #phasePanel #phaseHeading { flex-basis: 100%; font-size: .86rem; }
+  #phasePanel #timerBox { padding: 0 8px 0 0; border: 0; min-width: 75px; }
+  #phasePanel #timerDisplay { font-size: 1.4rem; }
+  #phasePanel #studentHelp { flex: 1 1 130px; min-width: 0; padding-left: 10px; }
+  #phasePanel #helpRequest { font-size: .8rem; padding: 6px 8px; }
+  #phasePanel #helpStudentStatus { display: block; margin: 3px 0 0; }
+  #phasePanel .helpPrivacy { font-size: .67rem; }
+}

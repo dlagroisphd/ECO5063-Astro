@@ -23,3 +23,21 @@
 #preparationPresence{font-weight:400;font-size:.85rem;margin-left:12px}
 .notesSessionLabel{display:flex;align-items:center;gap:8px;font-size:.9rem}
 .notesSessionLabel select{width:auto;padding:6px 10px}
+
+/* Phase-6 calls remain visible within the sticky pilot, also in compact mode. */
+#phasePanel #helpSetup{border-top:1px solid #40536b;margin-top:7px;padding-top:6px}
+#phasePanel #helpHeading{font-size:.92rem;margin:0 0 5px;color:#e4c68b}
+#phasePanel .helpTeams{gap:6px}
+#phasePanel .helpCard{padding:6px 9px;border-radius:6px;font-size:.85rem;display:flex;flex-wrap:wrap;align-items:center;gap:3px 7px}
+#phasePanel .helpCard strong{margin:0;white-space:nowrap}
+#phasePanel .helpCard p{flex:1;min-width:0;margin:0;overflow-wrap:anywhere}
+#phasePanel .helpCard.pending p{color:#ffe1a4;font-weight:500}
+#phasePanel .helpCard button{margin:0;padding:4px 7px;font-size:.78rem;white-space:normal}
+#phasePanel #helpTutorStatus{font-size:.8rem;margin:4px 0 0}
+#notesHelpJournal{border-top:1px solid #40536b;margin-top:14px;padding-top:8px}
+#notesHelpJournal h3{margin:4px 0 8px;font-size:1.05rem}
+#notesHelpCount{font-size:.82rem;font-weight:400;margin-left:8px}
+#notesHelpRows{padding-left:1.4em;margin:6px 0;max-height:260px;overflow:auto}
+#notesHelpRows li{padding:4px 0;overflow-wrap:anywhere}
+.helpPrivacy{display:block;margin-top:6px;font-size:.78rem}
+@media(max-width:700px){#phasePanel .helpTeams{grid-template-columns:1fr;gap:4px}#phasePanel .helpCard{padding:4px 7px}}

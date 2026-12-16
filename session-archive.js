@@ -5,8 +5,9 @@ import {sessions} from './session-map.js?v=65bis';
 import {doc,getDocFromServer} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 import {inspect,plain} from './contributions.js?v=3418';
 import {makeZip,textPdf,mapPdf} from './archive-formats.js?v=3421';
-import {flushTutorNotes,notesHaveDraft} from './tutor-notes.js?v=3421';
+import {flushTutorNotes,notesHaveDraft} from './tutor-notes.js?v=34211';
 import {diagramHasDraft} from './diagram-admin.js?v=3163';
+import {readHelpJournal,formatHelpEntry} from './help-journal.js?v=34211';
 const root=$('sessionArchiveSetup'),button=$('sessionArchiveDownload'),message=$('sessionArchiveStatus');
 let ctx=null,busy=false,epoch=0;
 const eligible=c=>locked(c)&&c.phase===9&&c.phaseSession===c.session;
@@ -93,10 +94,11 @@ button.onclick=async()=>{
   await addPdf('02_Contributions_confidentielles.pdf','Contributions individuelles',confidential);
   add('01_Synthese_collective.txt',flatten(ordinary));add('02_Contributions_confidentielles.txt',flatten(confidential));add('02_Historique_sauvegardes_confidentiel.txt',history.join('\n\n'));
   add('01_Reponses_source.json',JSON.stringify({session:n,exportedAt:stamp.toISOString(),panels},null,2));
-  const [notes,guide,progress,map]=await Promise.all([get('tutorNotes','s'+n),get('tutorGuides','s'+n),get('tutorProgress','s'+n),get('conceptMaps','s'+n)]);check();
+  const [notes,guide,progress,map,journal]=await Promise.all([get('tutorNotes','s'+n),get('tutorGuides','s'+n),get('tutorProgress','s'+n),get('conceptMaps','s'+n),readHelpJournal(n)]);check();
   const summary=progressReport(guide,progress);
   add('04_Questions_abordees.txt',summary);await addPdf('04_Questions_abordees.pdf','Questions abordées',[{text:summary}]);
   const noteBlocks=[];for(const [k,title] of Object.entries({general:'Notes générales',team1:'Équipe 1',team2:'Équipe 2',team3:'Équipe 3'})){addText(noteBlocks,title,true);addText(noteBlocks,notes?.[k]||'Aucune note.');}
+  addText(noteBlocks,'Journal des demandes d’assistance',true);addText(noteBlocks,journal.length?journal.map(formatHelpEntry).join('\n'):'Aucune demande enregistrée.');
   add('05_Notes_pedagogiques_privees.txt',flatten(noteBlocks));await addPdf('05_Notes_pedagogiques_privees.pdf','Carnet pédagogique',noteBlocks);
   if(map?.xml){
    add('03_Carte_conceptuelle.drawio',map.xml);

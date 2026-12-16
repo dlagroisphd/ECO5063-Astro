@@ -1,4 +1,4 @@
-import {syncAssistance} from './assistance.js?v=3421';
+import {syncAssistance} from './assistance.js?v=34211';
 let presenceModule=null, presenceLoading=null, desiredPresence=null;
 function syncStudentPresence(uid){
  desiredPresence=uid||null;

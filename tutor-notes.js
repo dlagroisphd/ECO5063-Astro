@@ -1,11 +1,12 @@
 import {auth,db,$} from './common.js';
 import {doc,onSnapshot,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+import {helpJournalRef,journalEntries,formatHelpEntry} from './help-journal.js?v=34211';
 const root=$('notesSetup'),body=$('notesBody'),toggle=$('notesToggle'),fields={general:'notesGeneral',team1:'notesTeam1',team2:'notesTeam2',team3:'notesTeam3'};
 const blank=()=>Object.fromEntries(Object.keys(fields).map(k=>[k,'']));
 const read=d=>Object.fromEntries(Object.keys(fields).map(k=>[k,typeof d?.[k]==='string'?d[k]:'']));
 const same=(a,b)=>Object.keys(fields).every(k=>a[k]===b[k]);
 const records=new Map();
-let uid=null,active=null,stop=null,expanded=false,courseSession=0;
+let uid=null,active=null,stop=null,journalStop=null,expanded=false,courseSession=0;
 const path=n=>doc(db,'tutorNotes','s'+n);
 const dirty=r=>!same(r.draft,r.saved);
 const valid=r=>!!r&&uid===r.uid&&auth.currentUser?.uid===r.uid&&records.get(r.n)===r;
@@ -19,6 +20,20 @@ function paint(update=false){
  $('notesStatus').textContent=message;$('notesCompactStatus').textContent=message;
  $('notesSave').disabled=!r.ready||!!r.job||!dirty(r)||r.conflict;
  $('notesReload').hidden=!r.conflict;
+}
+function clearJournal(){
+ if(journalStop)journalStop();journalStop=null;$('notesHelpRows').replaceChildren();$('notesHelpCount').textContent='';$('notesHelpStatus').textContent='';
+}
+function bindJournal(r){
+ clearJournal();$('notesHelpStatus').textContent='Lecture du journal…';
+ journalStop=onSnapshot(helpJournalRef(r.n),{includeMetadataChanges:true},s=>{
+  if(!valid(r)||active!==r)return;
+  if(s.metadata.fromCache||s.metadata.hasPendingWrites){$('notesHelpStatus').textContent='Journal : confirmation serveur en attente.';return;}
+  const entries=journalEntries(s),host=$('notesHelpRows');host.replaceChildren();
+  $('notesHelpCount').textContent=entries.length+' demande'+(entries.length===1?'':'s');
+  $('notesHelpStatus').textContent=entries.length?'':'Aucune demande enregistrée.';
+  for(const e of entries){const li=document.createElement('li');li.textContent=formatHelpEntry(e);host.append(li);}
+ },e=>{if(valid(r)&&active===r){$('notesHelpRows').replaceChildren();$('notesHelpCount').textContent='';$('notesHelpStatus').textContent='Journal indisponible : '+(e.message||e);}});
 }
 function schedule(r){clearTimeout(r.timer);r.timer=setTimeout(()=>void save(r),1000);}
 async function save(r){
@@ -46,7 +61,7 @@ export async function flushTutorNotes(){
  return !notesHaveDraft();
 }
 export function clearTutorNotes(){
- if(stop)stop();stop=null;for(const r of records.values())clearTimeout(r.timer);records.clear();uid=null;active=null;courseSession=0;expanded=false;paint(true);
+ if(stop)stop();stop=null;clearJournal();for(const r of records.values())clearTimeout(r.timer);records.clear();uid=null;active=null;courseSession=0;expanded=false;paint(true);
 }
 export function syncTutorNotes(user,c){
  if(!user||c?.resetting){clearTutorNotes();return;}
@@ -62,7 +77,7 @@ function selectSession(n,keepOpen=true){
  if(active&&dirty(active))void save(active);
  let r=records.get(n);
  if(!r){r={uid:user,n,saved:blank(),draft:blank(),revision:0,ready:false,conflict:false,error:'',job:null,timer:null};records.set(n,r);}
- active=r;expanded=keepOpen;paint(true);
+ active=r;expanded=keepOpen;paint(true);bindJournal(r);
  stop=onSnapshot(path(n),{includeMetadataChanges:true},s=>{
   if(!valid(r)||active!==r||s.metadata.fromCache||s.metadata.hasPendingWrites)return;
   const d=s.data(),rev=d?.revision||0;

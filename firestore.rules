@@ -64,21 +64,32 @@ service cloud.firestore {
    allow create: if admin() && validNotes() && request.resource.data.revision==1;
    allow update: if admin() && validNotes() && request.resource.data.revision==resource.data.revision+1;
   }
-  // Une demande par équipe et par séance ; l'époque distingue les retours en phase 6.
+  // V3.4.21.1 — appel collectif anonyme pour les coéquipiers, journal d'identité privé.
+  function helpJournalPath(session,eventId){return /databases/$(database)/documents/helpJournal/$(session)/entries/$(eventId);}
+  function helpRequestPath(session,team){return /databases/$(database)/documents/helpRequests/$(session+'-t'+team);}
+  function helpResearch(c){return assignmentLocked(c) && c.phase==6 && c.phaseSession==c.session;}
+  function helpEventId(id){return id is string && id.matches('^[A-Za-z0-9]{20}$');}
   match /helpRequests/{slot} {
    function conf(){return get(/databases/$(database)/documents/settings/current).data;}
-   function inResearch(c){return assignmentLocked(c) && c.phase==6 && c.phaseSession==c.session;}
-   function own(c){return registeredStudent() && inResearch(c) && get(memberPath()).data.team in ['1','2','3']
+   function own(c){return registeredStudent() && helpResearch(c) && get(memberPath()).data.team in ['1','2','3']
      && slot=='s'+string(c.session)+'-t'+get(memberPath()).data.team;}
    function validRequest(c){
     let d=request.resource.data;
-    return inResearch(c) && d.keys().hasAll(['session','team','epoch','state','requestedAt','resolvedAt'])
-      && d.keys().hasOnly(['session','team','epoch','state','requestedAt','resolvedAt'])
+    return helpResearch(c) && d.keys().hasAll(['session','team','epoch','state','requestedAt','resolvedAt'])
+      && d.keys().hasOnly(['session','team','epoch','state','requestedAt','resolvedAt','eventId'])
       && d.session==c.session && d.team in ['1','2','3'] && slot=='s'+string(d.session)+'-t'+d.team
       && d.epoch==c.get('helpEpoch',null) && d.requestedAt is timestamp;
    }
+   function matchingJournal(d){
+    let p=helpJournalPath('s'+string(d.session),d.eventId);
+    let e=getAfter(p).data;
+    return !exists(p) && e.session==d.session && e.team==d.team && e.epoch==d.epoch
+      && e.at==request.time && e.uid==request.auth.uid && e.name==get(memberPath()).data.name;
+   }
    function opening(c){return own(c) && validRequest(c) && request.resource.data.state=='pending'
-     && request.resource.data.requestedAt==request.time && request.resource.data.resolvedAt==null;}
+     && request.resource.data.requestedAt==request.time && request.resource.data.resolvedAt==null
+     && helpEventId(request.resource.data.eventId) && matchingJournal(request.resource.data);}
+   // Accept closing an older pending request which predates eventId.
    function closing(c){return (admin() || own(c)) && validRequest(c)
      && resource.data.state=='pending' && resource.data.epoch==c.get('helpEpoch',null)
      && request.resource.data.state=='closed' && request.resource.data.resolvedAt==request.time
@@ -87,6 +98,30 @@ service cloud.firestore {
    allow create: if opening(conf());
    allow update: if (opening(conf()) && (resource.data.state!='pending' || resource.data.epoch!=conf().get('helpEpoch',null))) || closing(conf());
    allow delete: if admin();
+  }
+  // Immutable per-request log. Students can ONLY create their own paired entry in the
+  // same atomic transaction; no student can read even their own journal document.
+  match /helpJournal/{session}/entries/{eventId} {
+   function validJournal(){
+    let d=request.resource.data;
+    let c=get(/databases/$(database)/documents/settings/current).data;
+    let m=get(memberPath()).data;
+    let p=helpRequestPath(session,d.team);
+    let r=getAfter(p).data;
+    return session in ['s1','s2','s3'] && helpEventId(eventId)
+      && registeredStudent() && helpResearch(c)
+      && d.keys().hasAll(['session','team','epoch','at','uid','name'])
+      && d.keys().hasOnly(['session','team','epoch','at','uid','name'])
+      && d.session==c.session && session=='s'+string(d.session)
+      && d.team in ['1','2','3'] && m.team==d.team
+      && d.uid==request.auth.uid && d.name is string && d.name==m.name
+      && d.at==request.time && d.epoch==c.get('helpEpoch',null)
+      && r.session==d.session && r.team==d.team && r.epoch==d.epoch
+      && r.state=='pending' && r.eventId==eventId && r.requestedAt==request.time
+      && (!exists(p) || get(p).data.state!='pending' || get(p).data.epoch!=d.epoch);
+   }
+   allow read, delete: if admin() && session in ['s1','s2','s3'];
+   allow create: if validJournal();
   }
   // V3.0 étape 50 : seuls les documents publiés et leur version active.
   function registeredStudent(){return student() && exists(memberPath());}

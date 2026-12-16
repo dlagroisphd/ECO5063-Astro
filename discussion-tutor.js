@@ -6,11 +6,11 @@ import {bindGuideReaderPanel} from './tutor-guide-reader.js?v=342041';
 
 import {syncTutorProgress} from './tutor-progress.js?v=342041';
 
-const workspace=$('discussionWorkspace'), controls=$('discussionModes'), teamRow=$('discussionTeamRow'),
+const workspace=$('discussionWorkspace'), toggle=$('discussionToggle'), body=$('discussionBody'), controls=$('discussionModes'), teamRow=$('discussionTeamRow'),
  teamButtons=$('discussionTeams'), resize=$('discussionResize'), width=$('discussionWidth'),
  widthValue=$('discussionWidthValue'), grid=$('summaryGrid'),
  full=$('discussionFull'), fullStatus=$('discussionFullStatus'), reader=$('guideReaderSetup');
-let config=null, user=null, contextKey='', mode='collective', team=null, buttonKey='';
+let config=null, user=null, contextKey='', mode='collective', team=null, buttonKey='', expanded=false, visibleKey='';
 const modes=['collective','guided','solution'];
 let fullBusy=false;
 function showFullStatus(message){
@@ -21,7 +21,7 @@ function fullscreenState(checkAvailability=true){
  full.textContent=working?'Quitter le plein écran':'Plein écran — tuteur';
  full.setAttribute('aria-pressed',String(working));
  // An async request may complete just after a session/phase change.
- if(checkAvailability!==false&&working&&!available())leaveWorkFullscreen();
+ if(checkAvailability!==false&&working&&(!available()||!expanded))leaveWorkFullscreen();
 }
 function leaveWorkFullscreen(){
  if(document.fullscreenElement!==workspace||fullBusy)return;
@@ -31,7 +31,7 @@ function leaveWorkFullscreen(){
  }).catch(e=>showFullStatus('Impossible de quitter le plein écran : '+(e.message||e))).finally(()=>{fullBusy=false;fullscreenState(false);});
 }
 full.onclick=async()=>{
- if(fullBusy||!available())return;
+ if(fullBusy||!available()||!expanded)return;
  fullBusy=true;showFullStatus('');
  try{
   if(document.fullscreenElement===workspace)await document.exitFullscreen();
@@ -44,17 +44,34 @@ full.onclick=async()=>{
 };
 document.addEventListener('fullscreenchange',fullscreenState);
 
-function available(){
+function summaryAvailable(){
  const n=Number(config?.session);
- return !!user&&auth.currentUser?.uid===user&&!$('dashboard').hidden&&[1,2,3].includes(n)&&Number(config.phaseSession)===n&&Number(config.phase)===7&&config.resetting!==true&&locked(config,n);
+ return !!user&&auth.currentUser?.uid===user&&!$('dashboard').hidden&&[1,2,3].includes(n)&&Number(config.phaseSession)===n&&Number(config.phase)>=7&&config.resetting!==true&&locked(config,n);
 }
+function available(){return summaryAvailable()&&Number(config.phase)===7;}
+function renderDisclosure(){
+ const visible=summaryAvailable();
+ const key=visible?user+'/'+Number(config.session):'';
+ // Reset expansion only on a new session, sign-out or loss of availability.
+ if(key!==visibleKey){visibleKey=key;expanded=false;}
+ workspace.hidden=!visible;
+ body.hidden=!visible||!expanded;
+ toggle.textContent=expanded?'Réduire la synthèse collective':'Ouvrir la synthèse collective';
+ toggle.setAttribute('aria-expanded',String(visible&&expanded));
+ if(!visible||!expanded)leaveWorkFullscreen();
+}
+toggle.onclick=()=>{
+ if(!summaryAvailable())return;
+ expanded=!expanded;
+ render();
+};
 function orderedTeams(){return [...ids].sort((a,b)=>panel(config,a)-panel(config,b));}
 function activate(next){
- if(!available()||!modes.includes(next))return;
+ if(!available()||!expanded||!modes.includes(next))return;
  mode=next;render();
 }
 function selectTeam(next){
- if(!available()||mode==='collective'||!ids.includes(next))return;
+ if(!available()||!expanded||mode==='collective'||!ids.includes(next))return;
  if(next!==team){team=next;grid.scrollTop=0;}
  render();
 }
@@ -71,6 +88,7 @@ function renderTeamButtons(){
  for(const b of teamButtons.children)b.setAttribute('aria-pressed',String(b.dataset.discussionTeam===team));
 }
 function render(){
+ renderDisclosure();
  const enabled=available();
  if(!enabled){
   mode='collective';team=null;contextKey='';buttonKey='';teamButtons.replaceChildren();
@@ -111,4 +129,4 @@ function updateWidth(){
  workspace.style.setProperty('--discussion-right-track',(100-value)+'fr');
  widthValue.textContent=value+' / '+(100-value)+' %';
 }
-width.oninput=updateWidth;updateWidth();fullscreenState();
+width.oninput=updateWidth;updateWidth();renderDisclosure();fullscreenState();

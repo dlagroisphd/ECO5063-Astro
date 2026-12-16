@@ -1,6 +1,6 @@
 # ECO5063 — Astrophysique
 
-**Version actuelle : V3.4.20.4.4**
+**Version actuelle : V3.4.20.4.5**
 
 Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l'Université du Québec en Outaouais : trois séances, trois équipes, neuf panneaux de recherche et une carte conceptuelle cumulative. Le site est hébergé sur GitHub Pages et utilise Firebase pour l'authentification, les documents, les échanges collaboratifs et les présences.
 
@@ -13,7 +13,7 @@ Le dépôt `ECO5063-Astro` contient les fichiers du site, à sa racine, ainsi qu
 
 Pour une mise à jour incrémentale, ajouter/remplacer uniquement les fichiers livrés dans le ZIP, sans effacer les autres fichiers de l'application. Faire un commit, attendre la fin du déploiement GitHub Pages, puis actualiser le portail avec Ctrl+F5. Les règles Firebase doivent être publiées séparément lorsqu'une version les modifie ; un commit GitHub ne les publie pas.
 
-**V3.4.20.4.4 :** titre « Synthèse collective » raccourci côté tuteur, document README unique. Aucun changement Firebase par rapport à V3.4.20.4.3, aucune réimportation de document. Cette livraison est un correctif incrémental et ne remplace pas à elle seule toutes les versions antérieures.
+**V3.4.20.4.5 :** un seul bloc de synthèse côté tuteur, replié par défaut. Aucun changement Firebase par rapport à V3.4.20.4.4, aucune réimportation de document. Cette livraison est un correctif incrémental et ne remplace pas à elle seule toutes les versions antérieures.
 
 ### Installation initiale (nouveau projet uniquement)
 
@@ -59,12 +59,12 @@ Le guide importé est interprété en blocs et formules ; ce n'est pas une compi
 Le tuteur pilote la séance et son chronomètre, les documents disponibles et les différentes phases. Le portail étudiant suit la phase active.
 
 - **Phase 6 — Recherche en équipe :** document de travail interactif, rédaction collaborative, archives scientifiques et sauvegarde automatique. Le tuteur dispose d'un suivi de la rédaction collective.
-- **Phase 7 — Mise en commun :** synthèse affichée automatiquement sur les portails. Le tuteur peut autoriser les corrections du document de travail ; les changements sauvegardés se répercutent dans la synthèse. Sur le portail tuteur, trois modes :
+- **Phase 7 — Mise en commun :** synthèse affichée automatiquement sur le portail étudiant et accessible côté tuteur. Le tuteur peut autoriser les corrections du document de travail ; les changements sauvegardés se répercutent dans la synthèse. Sur le portail tuteur, cliquer sur **Ouvrir la synthèse collective** pour déplier le bloc unique (replié par défaut à chaque nouvelle séance ou connexion). Les modes, le suivi et le contenu sont réunis dans ce bloc ; le bouton **Réduire la synthèse collective** le replie sans arrêter les mises à jour. Trois modes :
   - **Synthèse collective** : les réponses des trois équipes.
   - **Mise en commun guidée** : réponses de l'équipe sélectionnée et solutionnaire du panneau réellement attribué.
   - **Solutionnaire seul** : lecture du guide et de ses approfondissements.
   
-  Le plein écran tuteur conserve les modes de consultation et les boutons de panneau. Les cases **Abordée** et leur compteur sont sauvegardés par séance dans `tutorProgress`, liés à la révision du guide. Une nouvelle révision du guide entraîne un nouveau suivi.
+  Le plein écran tuteur conserve les modes de consultation et les boutons de panneau. L’ouverture et le repli sont propres au portail tuteur, sans modification de la phase ou de la synthèse étudiante. Les cases **Abordée** et leur compteur sont sauvegardés par séance dans `tutorProgress`, liés à la révision du guide. Une nouvelle révision du guide entraîne un nouveau suivi.
   
   Le bouton **Exporter PDF** du tuteur prépare le PDF confidentiel des contributions individuelles de toute la séance active ; le portail étudiant propose son propre PDF de synthèse ordinaire, sans attribution individuelle ni guide. L'analyse de la démarche rédactionnelle est actuellement désactivée dans l'interface.
 - **Phase 8 — Carte conceptuelle :** éditeur Draw.io intégré, carte cumulative d'une séance à l'autre et transfert de la main entre le tuteur et les capitaines. Les portions des séances antérieures sont protégées pour les capitaines ; le tuteur conserve la possibilité de les corriger. Vérifier le journal des dernières sauvegardes et utiliser l'export PDF de la carte lorsqu'il est disponible.

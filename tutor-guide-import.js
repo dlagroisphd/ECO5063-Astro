@@ -28,10 +28,10 @@ function message(s){status.textContent=s;}
 export function stopTutorGuides(){
  resetGuideReader();generation++;activeUid=null;busy=false;stops.forEach(stop=>stop());stops=[];
  for(const s of slots){s.ready=false;s.input.value='';s.info.textContent='État non vérifié';}
- message('');$('tutorGuideDetails').open=false;refreshButtons();
+ message('');refreshButtons();
 }
 export function startTutorGuides(uid){
- stopTutorGuides();activeUid=uid;beginGuideReader(uid);const token=generation;
+ stopTutorGuides();$('tutorGuideDetails').open=true;activeUid=uid;beginGuideReader(uid);const token=generation;
  for(const s of slots){
   stops.push(onSnapshot(ref(s.n),{includeMetadataChanges:true},snap=>{
    if(!valid(token,uid))return;

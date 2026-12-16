@@ -36,3 +36,40 @@
  #discussionWorkspace #discussionPanes{display:block!important}
  #discussionWorkspace #summaryGrid{max-height:none!important;overflow:visible!important}
 }
+
+/* The work fullscreen contains the entire discussion workspace, never the
+   student portal. The separate projection action still targets summarySetup. */
+#discussionFull{margin-left:auto;background:#49657d;border-color:#8295a8}
+#discussionFull[aria-pressed=true]{background:#e4c68b;color:#17263a}
+#discussionFullStatus{margin:7px 0 0;color:#ffcfac;font-size:.85rem}
+#discussionWorkspace:fullscreen{
+ display:flex;flex-direction:column;box-sizing:border-box;
+ width:100%;height:100%;max-width:none;max-height:none;min-width:0;
+ padding:12px 20px 16px;background:#142337;color:#e6edf5;
+ overflow:hidden;
+}
+#discussionWorkspace:fullscreen #discussionModes{
+ flex:0 0 auto;margin:0 0 10px;padding:10px 14px;
+ max-height:42vh;overflow:auto;
+}
+#discussionWorkspace:fullscreen #discussionPanes{flex:1 1 auto;min-height:0;overflow:auto;padding:0 2px 2px}
+#discussionWorkspace:fullscreen #discussionPanes>section{margin-top:0}
+#discussionWorkspace:fullscreen #summaryFull{display:none}
+#discussionWorkspace:fullscreen[data-mode=guided] #discussionPanes{
+ align-items:start;
+}
+#discussionWorkspace:fullscreen[data-mode=guided] #summaryGrid,
+#discussionWorkspace:fullscreen[data-mode=guided] #guideReaderContent{
+ max-height:calc(100vh - 230px);
+ max-height:max(140px,calc(100dvh - 230px));
+}
+#discussionWorkspace:fullscreen[data-mode=solution] #guideReaderContent{
+ max-height:max(140px,calc(100vh - 210px));
+ max-height:max(140px,calc(100dvh - 210px));
+}
+@media(max-width:900px){
+ #discussionWorkspace:fullscreen{padding:8px}
+ #discussionFull{margin-left:0}
+ #discussionWorkspace:fullscreen[data-mode=guided] #summaryGrid,
+ #discussionWorkspace:fullscreen[data-mode=guided] #guideReaderContent{max-height:60vh}
+}

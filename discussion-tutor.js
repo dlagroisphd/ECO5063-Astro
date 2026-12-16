@@ -6,9 +6,43 @@ import {bindGuideReaderPanel} from './tutor-guide-reader.js?v=34203';
 
 const workspace=$('discussionWorkspace'), controls=$('discussionModes'), teamRow=$('discussionTeamRow'),
  teamButtons=$('discussionTeams'), resize=$('discussionResize'), width=$('discussionWidth'),
- widthValue=$('discussionWidthValue'), grid=$('summaryGrid');
+ widthValue=$('discussionWidthValue'), grid=$('summaryGrid'),
+ full=$('discussionFull'), fullStatus=$('discussionFullStatus'), projection=$('summaryFull'), projectionRoot=$('summarySetup');
 let config=null, user=null, contextKey='', mode='collective', team=null, buttonKey='';
 const modes=['collective','guided','solution'];
+let fullBusy=false;
+function showFullStatus(message){
+ fullStatus.textContent=message;fullStatus.hidden=!message;
+}
+function fullscreenState(checkAvailability=true){
+ const working=document.fullscreenElement===workspace;
+ full.textContent=working?'Quitter le plein écran':'Plein écran — tuteur';
+ full.setAttribute('aria-pressed',String(working));
+ projection.textContent=document.fullscreenElement===projectionRoot?'Quitter la projection':'Projection — étudiants';
+ // An async request may complete just after a session/phase change.
+ if(checkAvailability!==false&&working&&!available())leaveWorkFullscreen();
+}
+function leaveWorkFullscreen(){
+ if(document.fullscreenElement!==workspace||fullBusy)return;
+ fullBusy=true;
+ Promise.resolve().then(()=>{
+  if(document.fullscreenElement===workspace)return document.exitFullscreen();
+ }).catch(e=>showFullStatus('Impossible de quitter le plein écran : '+(e.message||e))).finally(()=>{fullBusy=false;fullscreenState(false);});
+}
+full.onclick=async()=>{
+ if(fullBusy||!available())return;
+ fullBusy=true;showFullStatus('');
+ try{
+  if(document.fullscreenElement===workspace)await document.exitFullscreen();
+  else if(!document.fullscreenElement){
+   if(typeof workspace.requestFullscreen!=='function')throw Error('Plein écran non disponible dans ce navigateur.');
+   await workspace.requestFullscreen();
+  }
+ }catch(e){showFullStatus('Plein écran indisponible : '+(e.message||e));}
+ finally{fullBusy=false;fullscreenState();}
+};
+document.addEventListener('fullscreenchange',fullscreenState);
+
 function available(){
  const n=Number(config?.session);
  return !!user&&auth.currentUser?.uid===user&&!$('dashboard').hidden&&[1,2,3].includes(n)&&Number(config.phaseSession)===n&&Number(config.phase)===7&&locked(config,n);
@@ -40,6 +74,7 @@ function render(){
  if(!enabled){
   mode='collective';team=null;contextKey='';buttonKey='';teamButtons.replaceChildren();
  }
+ if(!enabled){showFullStatus('');leaveWorkFullscreen();}
  controls.hidden=!enabled;
  workspace.dataset.mode=enabled?mode:'collective';
  for(const b of controls.querySelectorAll('[data-discussion-mode]'))b.setAttribute('aria-pressed',String(b.dataset.discussionMode===mode));
@@ -74,4 +109,4 @@ function updateWidth(){
  workspace.style.setProperty('--discussion-right-track',(100-value)+'fr');
  widthValue.textContent=value+' / '+(100-value)+' %';
 }
-width.oninput=updateWidth;updateWidth();
+width.oninput=updateWidth;updateWidth();fullscreenState();

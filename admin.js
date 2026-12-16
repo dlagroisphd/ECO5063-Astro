@@ -1,4 +1,4 @@
-import {syncTutorDiscussion} from './discussion-tutor.js?v=34203';
+import {syncTutorDiscussion} from './discussion-tutor.js?v=342031';
 import {startTutorGuides,stopTutorGuides} from './tutor-guide-import.js?v=34203';
 import {syncGuideReaderSession} from './tutor-guide-reader.js?v=34203';
 import {initAnalysis,clearAnalysis} from './writing-analysis.js?v=3419';

@@ -4,8 +4,8 @@ import {syncTutorNotes,clearTutorNotes,notesHaveDraft,flushTutorNotes} from './t
 import {syncSessionArchive} from './session-archive.js?v=34211';
 import './maintenance-export.js?v=342043';
 import {syncTutorDiscussion} from './discussion-tutor.js?v=342045';
-import {startTutorGuides,stopTutorGuides} from './tutor-guide-import.js?v=34221';
-import {syncTutorMap} from './tutor-map-reference.js?v=34221';
+import {startTutorGuides,stopTutorGuides} from './tutor-guide-import.js?v=342211';
+import {syncTutorMap} from './tutor-map-reference.js?v=342211';
 import {watchPortalPresence} from './portal-presence.js?v=3417';
 import {syncSummary} from './shared-summary.js?v=342044';
 import {syncTutorTurn,stopTutorTurn} from "./diagram-turn.js?v=3163";

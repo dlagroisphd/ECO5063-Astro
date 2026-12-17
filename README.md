@@ -1,6 +1,6 @@
 # ECO5063 — Astrophysique
 
-**Version actuelle : V3.4.22.1**
+**Version actuelle : V3.4.22.1.1**
 
 Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l'Université du Québec en Outaouais : trois séances, trois équipes, neuf panneaux de recherche et une carte conceptuelle cumulative. Le site est hébergé sur GitHub Pages et utilise Firebase pour l'authentification, les documents, les échanges collaboratifs et les présences.
 
@@ -12,6 +12,8 @@ Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l
 Le dépôt `ECO5063-Astro` contient les fichiers du site, à sa racine, ainsi que le dossier `diagram-templates`. Dans GitHub, **Settings → Pages**, sélectionner le déploiement depuis la branche `main`, dossier `/ (root)` (si ce mode est utilisé). Aucun serveur applicatif, compilation ou installation Node.js n'est nécessaire.
 
 Pour une mise à jour incrémentale, ajouter/remplacer uniquement les fichiers livrés dans le ZIP, sans effacer les autres fichiers de l'application. Faire un commit, attendre la fin du déploiement GitHub Pages, puis actualiser le portail avec Ctrl+F5. Les règles Firebase doivent être publiées séparément lorsqu'une version les modifie ; un commit GitHub ne les publie pas.
+
+**V3.4.22.1.1 :** correctif du lecteur de référence pour l'erreur « Option TikZ non prise en charge : n ». Reconnaît les styles définis par `\tikzset` et `\tikzstyle` dans le préambule, avant ou dans le dessin, et les définitions locales. Si les styles usuels `n`, `e` ou `lab` sont introuvables, applique une mise en forme de secours signalée dans le volet, sans modifier les labels, positions, couleurs explicites ni relations. Correctif incrémental depuis V3.4.22.1 : remplacer les six fichiers livrés, commit `V3.4.22.1.1 - Correctif des styles TikZ`. Après le déploiement, Ctrl+F5 dans le portail tuteur ; aucune modification Firebase ni réimportation nécessaire.
 
 **V3.4.22.1 :** carte conceptuelle de référence du tuteur, construction guidée et référence seule, réglage de largeur et zoom, modes disponibles en plein écran. Mise à jour incrémentale depuis V3.4.21.2 : remplacer/ajouter les sept fichiers du ZIP à la racine de GitHub. Commit : `V3.4.22.1 - Carte conceptuelle guidée et référence privée`. Attendre le déploiement puis Ctrl+F5 sur le portail tuteur. **Aucune modification Firebase** si les mises à jour précédentes sont installées ; aucune réimportation des guides si leur annexe TikZ est déjà présente. Le portail étudiant ne change pas.
 

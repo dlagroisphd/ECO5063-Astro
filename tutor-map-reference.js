@@ -1,7 +1,7 @@
 // Admin-only UI. Private data arrives solely from the existing server-verified
 // tutor guide import subscription. No reads/writes to the collective diagram.
 import {auth,$} from './common.js';
-import {parseReferenceMap,createReferenceSvg} from './tutor-map-tikz.js?v=34221';
+import {parseReferenceMap,createReferenceSvg} from './tutor-map-tikz.js?v=342211';
 const root=$('diagramSetup'),modes=$('mapModes'),collective=$('mapCollectivePane'),reference=$('mapReferencePane'),
  canvas=$('mapReferenceCanvas'),status=$('mapReferenceStatus'),description=$('mapReferenceDescription'),
  zoomTools=$('mapReferenceZoom'),zoomIn=$('mapZoomIn'),zoomOut=$('mapZoomOut'),zoomFit=$('mapZoomFit'),
@@ -51,7 +51,7 @@ function renderReference(){
  try{
   const map=parseReferenceMap(state.record.guide);graphic=createReferenceSvg(map);
   canvas.append(graphic.svg);zoomTools.hidden=false;canvas.scrollTop=0;canvas.scrollLeft=0;
-  status.textContent='Séance '+session+' · version '+state.record.revision+' · Réservée au tuteur';
+  status.textContent='Séance '+session+' · version '+state.record.revision+' · Réservée au tuteur'+(map.fallbackStyles?.length?' · Mise en forme approximative (styles '+map.fallbackStyles.join(', ')+' non retrouvés)':'');
   description.textContent=map.description;description.hidden=!map.description;applyZoom();
  }catch(e){
   status.textContent='Carte de référence indisponible : '+(e.message||e)+'. Consultez l’annexe du guide LaTeX original. La carte collective reste utilisable.';

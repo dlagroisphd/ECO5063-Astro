@@ -36,8 +36,64 @@ function optAt(s,pos){
  while(pos<s.length&&/\s/.test(s[pos]))pos++;
  return s[pos]==='['?group(s,pos,'[',']'):{value:'',end:pos};
 }
-function inherited(parts,styles){
- const out=[];for(const p of parts){if(styles.has(p))out.push(...styles.get(p));else out.push(p);}return optObject(out);
+// Read declarations rather than running TeX. Inline picture styles take
+// precedence over definitions in the preamble or preceding the picture.
+function styleDeclaration(part,styles){
+ const m=/^([\w -]+?)\s*\/\s*\.(style|append\s+style)\s*=\s*/.exec(part);
+ if(!m)return false;
+ const arg=group(part,m[0].length);
+ if(part.slice(arg.end).trim())fail('Style TikZ non pris en charge.');
+ const name=m[1].trim(),values=options(arg.value);
+ if(values.length>100)fail('Style TikZ trop complexe.');
+ styles.set(name,m[2]==='style'?values:[...(styles.get(name)||[]),...values]);
+ return true;
+}
+function styleCommand(source,pos,styles){
+ if(source.startsWith('\\tikzset',pos)&&!/[a-zA-Z]/.test(source[pos+8]||'')){
+  const arg=group(source,pos+8);
+  for(const part of options(arg.value))styleDeclaration(part,styles);
+  return arg.end;
+ }
+ if(source.startsWith('\\tikzstyle',pos)&&!/[a-zA-Z]/.test(source[pos+10]||'')){
+  const name=group(source,pos+10);let i=skip(source,name.end),append=false;
+  if(source[i]==='+'){append=true;i=skip(source,i+1);}
+  if(source[i]!=='=')fail('Déclaration tikzstyle non reconnue.');
+  const arg=group(source,i+1,'[',']'),id=name.value.trim();
+  if(!/^[\w -]+$/.test(id))fail('Nom de style TikZ non reconnu.');
+  const values=options(arg.value);
+  styles.set(id,append?[...(styles.get(id)||[]),...values]:values);
+  return arg.end;
+ }
+ return null;
+}
+function externalStyles(source,styles){
+ // Other preamble macros and preceding prose are irrelevant to the renderer.
+ // Malformed/unrelated declarations are not executed.
+ const matches=/\\(?:tikzset|tikzstyle)\b/g;
+ for(let m;(m=matches.exec(source));){
+  if(esc(source,m.index))continue;
+  try{const end=styleCommand(source,m.index,styles);if(end!==null)matches.lastIndex=end;}catch{}
+ }
+}
+function inherited(parts,styles,kind,fallbacks,approximateWidth){
+ const out=[],stack=new Set();let steps=0;
+ const defaults={
+  n:kind==='node'?['draw','rounded corners','align=center','text width='+approximateWidth+'cm','minimum height=0.9cm']:null,
+  e:kind==='edge'?['->','semithick']:null,
+  lab:kind==='label'?['align=center','fill=white','inner sep=1pt']:null
+ };
+ function expand(part){
+  if(++steps>3000||out.length>500||stack.size>24)fail('Style TikZ trop complexe.');
+  if(styles.has(part)){
+   if(stack.has(part))fail('Styles TikZ récursifs.');
+   stack.add(part);for(const p of styles.get(part))expand(p);stack.delete(part);
+  }else if(Object.hasOwn(defaults,part)&&defaults[part]){
+   fallbacks.add(part);out.push(...defaults[part]);
+  }else out.push(part);
+ }
+ for(const part of parts)expand(part);
+ // Common arrow-tip syntax variants have the same local rendering.
+ return optObject(out.map(p=>/^-(?:\{\s*(?:Stealth|Latex|stealth|latex)(?:\s*\[[^\]]*\])?\s*\}|stealth|latex)$/i.test(p)?'->':p));
 }
 function textLabel(source){
  let s=source.trim().replace(/\\(?:textbf|textit|emph|textrm|textnormal)\{([^{}]*)\}/g,'$1')
@@ -93,20 +149,26 @@ export function parseReferenceMap(guide){
  if(start<0||stop<0)fail('Aucune carte TikZ exploitable dans l’annexe.');
  if(raw.indexOf(begin,start+begin.length)>=0)fail('Plusieurs cartes TikZ : ce lecteur attend une carte par guide.');
  const all=optAt(raw,start+begin.length);
- const styles=new Map();
+ const styles=new Map(),fallbacks=new Set();
+ externalStyles(String(guide.preambleLatex||''),styles);
+ externalStyles(raw.slice(0,start),styles);
  let scaleX=CM,scaleY=CM;
  for(const part of options(all.value)){
-  const style=/^([\w-]+)\s*\/\.style\s*=\s*/.exec(part);
-  if(style){const arg=group(part,style[0].length);if(part.slice(arg.end).trim())fail('Style TikZ non pris en charge.');styles.set(style[1],options(arg.value));}
+  if(styleDeclaration(part,styles))continue;
   else if(/^x\s*=/.test(part))scaleX=length(part.split('=')[1].trim(),CM);
   else if(/^y\s*=/.test(part))scaleY=length(part.split('=')[1].trim(),CM);
   else fail('Option générale TikZ non prise en charge : '+part);
  }
  const body=raw.slice(all.end,stop);
+ // A legacy guide may refer to n without retaining its declaration. Prefer
+ // narrower boxes for a branching map; do not change authored coordinates.
+ const xs=Array.from(body.matchAll(/\bat\s*\(\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+))\s*,/g),m=>Number(m[1]));
+ const approximateWidth=new Set(xs).size>1?5.2:8;
  const nodes=[],edges=[],ids=new Set();let p=0;
  while((p=skip(body,p))<body.length){
+  const next=styleCommand(body,p,styles);if(next!==null){p=skip(body,next);if(body[p]===';')p++;continue;}
   if(body.startsWith('\\node',p)){
-   const o=optAt(body,p+5),opts=inherited(options(o.value),styles),m=nodePattern.exec(body.slice(o.end));
+   const o=optAt(body,p+5),opts=inherited(options(o.value),styles,'node',fallbacks,approximateWidth),m=nodePattern.exec(body.slice(o.end));
    if(!m)fail('Nœud TikZ non reconnu (coordonnées absolues requises).');
    assertOptions(opts,['draw','fill','rounded corners','align','text width','minimum height','font','inner sep','thick','semithick']);
    if(ids.has(m[1]))fail('Nœud TikZ dupliqué.');
@@ -119,13 +181,13 @@ export function parseReferenceMap(guide){
    nodes.push({id:m[1],x,y,text:textLabel(arg.value),fill,stroke,width,minH,rounded});ids.add(m[1]);if(nodes.length>maxNodes)fail('Trop de nœuds.');
    p=finish(body,arg.end);
   }else if(body.startsWith('\\draw',p)){
-   const o=optAt(body,p+5),opts=inherited(options(o.value),styles);
+   const o=optAt(body,p+5),opts=inherited(options(o.value),styles,'edge',fallbacks,approximateWidth);
    assertOptions(opts,['-{Stealth[length=2mm]}','->','semithick','thick','dashed','draw','solid']);
    const a=parseEndpoint(body,o.end);p=skip(body,a.end);
    if(!body.startsWith('--',p))fail('Seules les liaisons TikZ droites sont prises en charge.');
    p=skip(body,p+2);let label='',position='',sloped=false;
    if(body.startsWith('node',p)){
-    const l=optAt(body,p+4),lo=inherited(options(l.value),styles);
+    const l=optAt(body,p+4),lo=inherited(options(l.value),styles,'label',fallbacks,approximateWidth);
     assertOptions(lo,['font','align','fill','inner sep','above','below','left','right','above left','above right','below left','below right','sloped','midway']);
     position=['above left','above right','below left','below right','above','below','left','right'].find(k=>lo.has(k))||'';
     sloped=lo.has('sloped');
@@ -140,7 +202,7 @@ export function parseReferenceMap(guide){
  if(edges.some(e=>!ids.has(e.from)||!ids.has(e.to)))fail('Flèche reliée à un nœud absent.');
  const intro=raw.slice(0,start).replace(/\\addcontentsline\{[^{}]*\}\{[^{}]*\}\{[^{}]*\}/g,'').replace(/\\begin\{center\}/g,'').trim();
  let description='';try{if(intro)description=textLabel(intro);}catch{} // Only optional prose; never inject raw TeX.
- return {nodes,edges,description};
+ return {nodes,edges,description,fallbackStyles:[...fallbacks]};
 }
 // Geometry is deterministic; labels grow with their text and remain inside the viewBox.
 function widthOf(s,font){

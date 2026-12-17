@@ -260,6 +260,65 @@ export function referenceGeometry(map){
  });
  const margin=22;return {nodes,edges,nodeFont,edgeFont,minX:minX-margin,minY:minY-margin,width:Math.ceil(maxX-minX+2*margin),height:Math.ceil(maxY-minY+2*margin)};
 }
+// Merge only genuinely shared boundary concepts: one terminal node of the
+// preceding annex and one initial node of the next, with the same label.
+// Never infer a new scientific link, and never mutate the imported models.
+function boundary(map,kind){
+ const occupied=new Set(map.edges.map(e=>kind==='entry'?e.to:e.from));
+ const candidates=map.nodes.filter(n=>!occupied.has(n.id));
+ return candidates.length===1?candidates[0]:null;
+}
+function conceptKey(text){
+ return String(text).normalize('NFC').trim().replace(/[’‘]/g,"'").replace(/[–—]/g,'-').replace(/\s+/g,' ').toLocaleLowerCase('fr-CA');
+}
+function topNode(map){return map.nodes.reduce((a,b)=>b.y<a.y?b:a);}
+function sameBoundary(prior,current,exit,entry){
+ if(!exit||!entry||!conceptKey(exit.text)||conceptKey(exit.text)!==conceptKey(entry.text))return false;
+ // The merger is only appropriate for the vertical extension convention.
+ return prior.nodes.every(n=>n.id===exit.id||n.y<exit.y)&&current.nodes.every(n=>n.id===entry.id||n.y>entry.y);
+}
+export function mergeReferenceMaps(parts){
+ const ordered=[...parts].sort((a,b)=>a.session-b.session);
+ const nodes=[],edges=[],joins=[],unjoined=[],starts={},fallbackStyles=new Set();
+ let previous=null;
+ for(const {session,map} of ordered){
+  if(![1,2,3].includes(session)||!map?.nodes?.length||!map?.edges?.length||starts[session])fail('Référence de séance non valide.');
+  const entry=boundary(map,'entry'),exit=boundary(map,'exit');
+  const ids=new Map(map.nodes.map(n=>[n.id,'s'+session+':'+n.id]));
+  const g=referenceGeometry(map);
+  let dx=0,dy=0,shared=null;
+  if(previous){
+   // Preserve all earlier coordinates. Try one exact, unambiguous junction.
+   if(session===previous.session+1&&sameBoundary(previous.map,map,previous.exit,entry)){
+    const target=nodes.find(n=>n.id===previous.ids.get(previous.exit.id));
+    if(target){
+     dx=target.x-entry.x;dy=target.y-entry.y;
+     // The existing boundary node is retained at its original position and size.
+     // Validate the new non-boundary rectangles against the earlier layout.
+     const old=referenceGeometry({nodes,edges}).nodes;
+     const collision=g.nodes.some(n=>n.id!==entry.id&&old.some(a=>
+      Math.abs(n.x+dx-a.x)<(n.w+a.w)/2+2&&Math.abs(n.y+dy-a.y)<(n.h+a.h)/2+2));
+     if(!collision){shared=entry;ids.set(entry.id,target.id);joins.push({from:previous.session,to:session,nodeId:target.id});}
+    }
+   }
+   // Missing/non-identical/ambiguous junctions remain distinct. Respect
+   // authored concepts without inventing a connecting arrow.
+   if(!shared){
+    const old=referenceGeometry({nodes,edges});
+    dx=old.minX+old.width/2-(g.minX+g.width/2);
+    dy=old.minY+old.height+48-g.minY;
+    unjoined.push({from:previous.session,to:session});
+   }
+  }
+  for(const n of map.nodes)if(n.id!==shared?.id)nodes.push({...n,id:ids.get(n.id),x:n.x+dx,y:n.y+dy});
+  for(const e of map.edges)edges.push({...e,from:ids.get(e.from),to:ids.get(e.to)});
+  starts[session]=ids.get((entry||topNode(map)).id);
+  for(const style of map.fallbackStyles||[])fallbackStyles.add(style);
+  previous={session,map,exit,ids};
+ }
+ if(!nodes.length)fail('Aucune carte de référence disponible.');
+ return {nodes,edges,joins,unjoined,starts,fallbackStyles:[...fallbackStyles],description:previous.map.description};
+}
 function svgEl(tag,attrs={},text){
  const el=document.createElementNS(NS,tag);
  for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));
@@ -294,5 +353,11 @@ export function createReferenceSvg(map){
   node.append(svgEl('rect',{x:n.x-n.w/2,y:n.y-n.h/2,width:n.w,height:n.h,rx:n.rounded,fill:n.fill,stroke:n.stroke,'stroke-width':2}));
   addLines(node,n.lines,n.x,n.y,g.nodeFont,23);drawNodes.append(node);
  }
- svg.append(drawEdges,drawNodes,drawLabels);return {svg,width:g.width,height:g.height};
+ svg.append(drawEdges,drawNodes,drawLabels);
+ const starts={};
+ for(const [session,id] of Object.entries(map.starts||{})){
+  const n=g.nodes.find(n=>n.id===id);
+  if(n)starts[session]={x:n.x-g.minX,y:n.y-n.h/2-g.minY};
+ }
+ return {svg,width:g.width,height:g.height,starts};
 }

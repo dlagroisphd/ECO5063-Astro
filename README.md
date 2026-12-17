@@ -1,6 +1,6 @@
 # ECO5063 — Astrophysique
 
-**Version actuelle : V3.4.21.2**
+**Version actuelle : V3.4.22.1**
 
 Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l'Université du Québec en Outaouais : trois séances, trois équipes, neuf panneaux de recherche et une carte conceptuelle cumulative. Le site est hébergé sur GitHub Pages et utilise Firebase pour l'authentification, les documents, les échanges collaboratifs et les présences.
 
@@ -12,6 +12,8 @@ Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l
 Le dépôt `ECO5063-Astro` contient les fichiers du site, à sa racine, ainsi que le dossier `diagram-templates`. Dans GitHub, **Settings → Pages**, sélectionner le déploiement depuis la branche `main`, dossier `/ (root)` (si ce mode est utilisé). Aucun serveur applicatif, compilation ou installation Node.js n'est nécessaire.
 
 Pour une mise à jour incrémentale, ajouter/remplacer uniquement les fichiers livrés dans le ZIP, sans effacer les autres fichiers de l'application. Faire un commit, attendre la fin du déploiement GitHub Pages, puis actualiser le portail avec Ctrl+F5. Les règles Firebase doivent être publiées séparément lorsqu'une version les modifie ; un commit GitHub ne les publie pas.
+
+**V3.4.22.1 :** carte conceptuelle de référence du tuteur, construction guidée et référence seule, réglage de largeur et zoom, modes disponibles en plein écran. Mise à jour incrémentale depuis V3.4.21.2 : remplacer/ajouter les sept fichiers du ZIP à la racine de GitHub. Commit : `V3.4.22.1 - Carte conceptuelle guidée et référence privée`. Attendre le déploiement puis Ctrl+F5 sur le portail tuteur. **Aucune modification Firebase** si les mises à jour précédentes sont installées ; aucune réimportation des guides si leur annexe TikZ est déjà présente. Le portail étudiant ne change pas.
 
 **V3.4.21.2 :** chronomètre étudiant compact et bandeau d’assistance visible pendant le défilement, horaires détaillés repliables, titre « Synthèse collective » sur les deux portails. Mise à jour incrémentale depuis V3.4.21.1 : remplacer/ajouter les fichiers livrés à la racine du dépôt. Commit : `V3.4.21.2 - Bandeau étudiant et synthèse simplifiée`. Attendre le déploiement GitHub Pages puis Ctrl+F5. Aucune modification Firebase si V3.4.21.1 est déjà installée.
 
@@ -75,7 +77,12 @@ Le tuteur pilote la séance et son chronomètre, les documents disponibles et le
   Le plein écran tuteur conserve les modes de consultation et les boutons de panneau. L’ouverture et le repli sont propres au portail tuteur, sans modification de la phase ou de la synthèse étudiante. Les cases **Abordée** et leur compteur sont sauvegardés par séance dans `tutorProgress`, liés à la révision du guide. Une nouvelle révision du guide entraîne un nouveau suivi.
   
   Le bouton **Exporter PDF** du tuteur prépare le PDF confidentiel des contributions individuelles de toute la séance active ; le portail étudiant propose son propre PDF de synthèse ordinaire, sans attribution individuelle ni guide. L'analyse de la démarche rédactionnelle est actuellement désactivée dans l'interface.
-- **Phase 8 — Carte conceptuelle :** éditeur Draw.io intégré, carte cumulative d'une séance à l'autre et transfert de la main entre le tuteur et les capitaines. Les portions des séances antérieures sont protégées pour les capitaines ; le tuteur conserve la possibilité de les corriger. Vérifier le journal des dernières sauvegardes et utiliser l'export PDF de la carte lorsqu'il est disponible.
+- **Phase 8 — Carte conceptuelle :** éditeur Draw.io intégré, carte cumulative d'une séance à l'autre et transfert de la main entre le tuteur et les capitaines. Les portions des séances antérieures sont protégées pour les capitaines ; le tuteur conserve la possibilité de les corriger. Vérifier le journal des dernières sauvegardes et utiliser l'export PDF de la carte lorsqu'il est disponible. Trois modes privés au portail tuteur :
+  - **Carte collective** (par défaut à chaque entrée en phase 8) : Draw.io éditable lorsque le tuteur a la main, sinon visualisation de la carte enregistrée.
+  - **Construction guidée** : carte collective à gauche et référence de la séance active à droite. Une glissière règle la répartition des largeurs sur ordinateur ; sur petit écran les deux vues sont empilées. Le zoom de la référence est indépendant de Draw.io.
+  - **Référence seule** : la référence occupe toute la largeur, sans fermer ni recharger l'éditeur collectif. Les modes ne changent pas les droits, les tours ou les sauvegardes ; la carte collective continue à se synchroniser. Le plein écran tuteur conserve les modes et les commandes de transfert ; l'export PDF demeure celui de la carte collective enregistrée.
+
+  La référence est obtenue directement à partir de l'annexe « Carte conceptuelle de référence » du guide LaTeX déjà vérifié et importé dans `tutorGuides/sN`. Le lecteur SVG local prend en charge les cartes TikZ avec nœuds à coordonnées absolues, styles usuels, couleurs mélangées, flèches droites et étiquettes. Il reconstruit le dessin : tailles de texte et placement des étiquettes peuvent différer du PDF LaTeX, et les étiquettes inclinées restent horizontales pour la lisibilité. Il ne compile pas LaTeX et n'exécute aucun code du guide. Une syntaxe TikZ non reconnue produit un message dans le volet privé, sans perturber la carte collective ; consulter alors l'annexe PDF originale. Si aucun guide n'est importé, utiliser la rubrique d'importation privée existante. En cas de guide remplacé, le volet se met à jour après confirmation serveur. La référence n'est jamais envoyée à Draw.io, à un service externe ou au portail étudiant ; elle ne figure pas dans les exports ni les archives.
 
 ### Outils de conduite et de suivi (V3.4.21)
 
@@ -91,7 +98,7 @@ Le dépôt GitHub Pages contient uniquement le code et les ressources publiques 
 
 Les règles Firestore distinguent les UID tuteurs et étudiants. Les guides, le suivi Qn, le carnet pédagogique et les journaux de contributions sont réservés au tuteur. L’état collectif des demandes d’assistance est accessible au tuteur et uniquement à l’équipe concernée pendant la phase 6 ; le journal nominatif est réservé au tuteur. Les documents pédagogiques étudiants sont accessibles selon leur publication et les droits configurés. Vérifier les règles avec les deux types de comptes avant emploi réel ; l'absence d'un bouton dans une interface ne suffit pas à assurer la confidentialité. Le suivi des contributions reconstruit les attributions à partir des sauvegardes, et non de chaque frappe ; ce n'est pas une preuve indépendante d'utilisation d'une IA. Informer les étudiants des données collectées et respecter les exigences institutionnelles de conservation et de confidentialité.
 
-Le plein écran tuteur peut montrer des réponses privées : ne pas projeter ni partager ce mode à toute la classe. Les exports PDF du tuteur comportant les contributions sont également confidentiels.
+Le plein écran tuteur peut montrer des réponses privées ou la carte de référence : ne pas projeter ni partager ce mode à toute la classe. Les exports PDF du tuteur comportant les contributions sont également confidentiels.
 
 ## 5. Maintenance et archivage
 
@@ -109,6 +116,13 @@ Ne pas recréer `settings/current` ou `teams/*` lors d'une simple mise à jour d
 - Phase 6, sauvegarde et réouverture du travail ; phase 7, synchronisation des corrections, trois modes tuteur, plein écran, coches et réouverture.
 - PDF étudiant sans guide ni attribution ; PDF tuteur confidentiel avec contributions ; export JSON des trois séances.
 - Phase 8, transmission et reprise de la main, centrage de l'éditeur, protection des portions précédentes, continuité de la carte, sauvegardes et export.
+
+**Validations spécifiques V3.4.22.1 :**
+- Pour chacune des trois séances, passer en phase 8 et vérifier que « Carte collective » est sélectionné initialement. Ouvrir « Construction guidée » et vérifier l'orientation, les couleurs, les flèches pleines/pointillées et le titre de la séance de référence.
+- Avec Draw.io éditable, modifier et valider une boîte, basculer vers « Référence seule », puis revenir à la carte collective. Vérifier la conservation de la modification et la sauvegarde. Essayer le zoom de la référence et la glissière de largeur.
+- En mode guidé et en plein écran, céder la main au capitaine, vérifier que le volet collectif est en lecture seule et que la référence reste présente ; reprendre la main. Vérifier que le capitaine et les autres étudiants ne voient que la carte collective.
+- Vérifier que l'export PDF n'inclut jamais la référence. Changer de séance, quitter la phase 8 et se déconnecter : la référence doit disparaître ; le mode doit revenir à « Carte collective » à la prochaine ouverture. En l'absence de guide, les fonctions collectives doivent rester utilisables.
+- Vérifier qu'un compte étudiant n'a pas accès à `tutorGuides/s1`, `s2`, `s3` avec les règles Firestore déjà en vigueur. Ne publier aucun guide ou corrigé dans GitHub.
 
 **Validations spécifiques V3.4.21 et V3.4.21.1 :**
 - Carnet : écrire dans les quatre zones, attendre « Notes enregistrées », actualiser, changer la séance consultée dans le carnet et revenir ; vérifier que les notes restent privées. Tester hors connexion, reprise et conflit de deux fenêtres (aucune écriture ne doit écraser une révision concurrente).

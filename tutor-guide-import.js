@@ -1,5 +1,6 @@
 import {auth,db,$} from './common.js';
 import {beginGuideReader,resetGuideReader,updateGuideReader} from './tutor-guide-reader.js?v=342041';
+import {beginReferenceGuides,resetReferenceGuides,updateReferenceGuide} from './tutor-map-reference.js?v=34221';
 import {doc,onSnapshot,getDocFromServer,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 import {parseTutorGuide,validateGuide,GUIDE_SCHEMA,MAX_GUIDE_BYTES} from './tutor-guide-parser.js?v=34201';
 
@@ -14,31 +15,32 @@ function readData(d,n){
  if(!d||d.schemaVersion!==GUIDE_SCHEMA||d.session!==n||typeof d.payload!=='string'||d.payload.length>MAX_GUIDE_BYTES||!Number.isInteger(d.revision)||d.revision<1||typeof d.sourceName!=='string'||typeof d.sourceSha256!=='string'||! /^[a-f0-9]{64}$/.test(d.sourceSha256))throw Error('Format de guide non reconnu.');
  const guide=JSON.parse(d.payload);return {guide,counts:validateGuide(guide,n)};
 }
+function updateReaders(n,record,problem){updateGuideReader(n,record,problem);updateReferenceGuide(n,record,problem);}
 function paint(s,d){
- if(!d){s.info.textContent='Aucun guide importé';s.ready=true;updateGuideReader(s.n,null,'Aucun guide importé pour cette séance. Utiliser la rubrique d’importation privée.');return;}
+ if(!d){s.info.textContent='Aucun guide importé';s.ready=true;updateReaders(s.n,null,'Aucun guide importé pour cette séance. Utiliser la rubrique d’importation privée.');return;}
  try{
   const {counts,guide}=readData(d,s.n);
-  updateGuideReader(s.n,{guide,revision:d.revision,payload:d.payload,sourceSha256:d.sourceSha256});
+  updateReaders(s.n,{guide,revision:d.revision,payload:d.payload,sourceSha256:d.sourceSha256});
   const date=d.uploadedAt?.toDate?.();
   s.info.textContent=counts.questionCount+' réponses · v'+d.revision+(date?' · '+date.toLocaleString('fr-CA',{timeZone:'America/Toronto'}):'')+' — '+d.sourceName;
   s.ready=true;
- }catch(e){s.info.textContent='Guide incompatible : '+e.message;s.ready=true;updateGuideReader(s.n,null,'Guide incompatible. Vérifier son importation.');}
+ }catch(e){s.info.textContent='Guide incompatible : '+e.message;s.ready=true;updateReaders(s.n,null,'Guide incompatible. Vérifier son importation.');}
 }
 function message(s){status.textContent=s;}
 export function stopTutorGuides(){
- resetGuideReader();generation++;activeUid=null;busy=false;stops.forEach(stop=>stop());stops=[];
+ resetGuideReader();resetReferenceGuides();generation++;activeUid=null;busy=false;stops.forEach(stop=>stop());stops=[];
  for(const s of slots){s.ready=false;s.input.value='';s.info.textContent='État non vérifié';}
  message('');refreshButtons();
 }
 export function startTutorGuides(uid){
- stopTutorGuides();$('tutorGuideDetails').open=true;activeUid=uid;beginGuideReader(uid);const token=generation;
+ stopTutorGuides();$('tutorGuideDetails').open=true;activeUid=uid;beginGuideReader(uid);beginReferenceGuides(uid);const token=generation;
  for(const s of slots){
   stops.push(onSnapshot(ref(s.n),{includeMetadataChanges:true},snap=>{
    if(!valid(token,uid))return;
-   if(snap.metadata.fromCache||snap.metadata.hasPendingWrites){s.ready=false;s.info.textContent='Vérification serveur…';updateGuideReader(s.n,null,'Vérification du guide sur le serveur…');}
+   if(snap.metadata.fromCache||snap.metadata.hasPendingWrites){s.ready=false;s.info.textContent='Vérification serveur…';updateReaders(s.n,null,'Vérification du guide sur le serveur…');}
    else paint(s,snap.exists()?snap.data():null);
    refreshButtons();
-  },()=>{if(!valid(token,uid))return;s.ready=false;s.info.textContent='Accès non confirmé. Vérifier les règles Firestore et actualiser.';updateGuideReader(s.n,null,'Accès non confirmé. Vérifier les règles Firestore et actualiser.');refreshButtons();}));
+  },()=>{if(!valid(token,uid))return;s.ready=false;s.info.textContent='Accès non confirmé. Vérifier les règles Firestore et actualiser.';updateReaders(s.n,null,'Accès non confirmé. Vérifier les règles Firestore et actualiser.');refreshButtons();}));
  }
  refreshButtons();
 }

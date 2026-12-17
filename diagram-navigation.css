@@ -1,0 +1,12 @@
+/* Navigation changes only the viewport of the collective map. */
+.mapNavigation{margin:8px 0;padding:7px 9px;border:1px solid #40536b;background:#19283b;border-radius:8px}
+.mapNavigationButtons{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.mapNavigationButtons button{background:#30445c;color:#e6edf5;border:1px solid #60748a;font-size:.84rem;padding:7px 11px;margin:0}
+.mapNavigationButtons button.mapCurrentSession{border-color:#d4b678}
+.mapNavigationButtons button[aria-pressed=true]:not(:disabled){background:#e4c68b;color:#172233;border-color:#b28a42}
+.mapNavigationButtons button:disabled{opacity:.45;cursor:not-allowed}
+#mapNavigationStatus{display:block;font-size:.8rem;color:#e4c68b;margin-top:5px}
+#mapNavigationStatus[hidden],.mapNavigation[hidden]{display:none!important}
+@media print{.mapNavigation{display:none!important}}
+
+.mapNavigationLabel{color:#b1c2d4;font-size:.8rem;margin-right:3px}

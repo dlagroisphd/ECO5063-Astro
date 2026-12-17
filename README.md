@@ -1,6 +1,6 @@
 # ECO5063 — Astrophysique
 
-**Version actuelle : V3.4.22.3**
+**Version actuelle : V3.4.22.4**
 
 Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l'Université du Québec en Outaouais : trois séances, trois équipes, neuf panneaux de recherche et une carte conceptuelle cumulative. Le site est hébergé sur GitHub Pages et utilise Firebase pour l'authentification, les documents, les échanges collaboratifs et les présences.
 
@@ -12,6 +12,14 @@ Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l
 Le dépôt `ECO5063-Astro` contient les fichiers du site, à sa racine, ainsi que le dossier `diagram-templates`. Dans GitHub, **Settings → Pages**, sélectionner le déploiement depuis la branche `main`, dossier `/ (root)` (si ce mode est utilisé). Aucun serveur applicatif, compilation ou installation Node.js n'est nécessaire.
 
 Pour une mise à jour incrémentale, ajouter/remplacer uniquement les fichiers livrés dans le ZIP, sans effacer les autres fichiers de l'application. Faire un commit, attendre la fin du déploiement GitHub Pages, puis actualiser le portail avec Ctrl+F5. Les règles Firebase doivent être publiées séparément lorsqu'une version les modifie ; un commit GitHub ne les publie pas.
+
+**V3.4.22.4 :** navigation visuelle de la carte conceptuelle cumulative, en phase 8, dans les deux portails. Les quatre boutons du cadrage (**Vue d’ensemble**, **Séance 1**, **Séance 2**, **Séance 3**) ajustent le zoom et le recentrage de la carte collective actuellement ouverte, sans charger une autre séance, modifier le XML ou changer les droits. Les séances futures sont désactivées. Lors de la première ouverture en S2 ou S3, le cadrage cible la portion active ; en S1, la vue globale. Le dernier cadrage choisi est conservé localement au cours de la séance lors d'un transfert de main et des actualisations de la carte en lecture seule. Les zones sont calculées à partir des repères et de la géométrie actuels du document, avec inclusion des concepts voisins. La carte de référence privée conserve ses commandes actuelles.
+
+**Mise à jour depuis V3.4.22.3 :**
+1. Importer les 12 fichiers du ZIP à la racine du dépôt GitHub. Commit : `V3.4.22.4 - Navigation dans la carte conceptuelle cumulative`. Attendre GitHub Pages puis Ctrl+F5 dans les deux portails.
+2. **Aucune modification Firebase** (ni Firestore, ni Realtime Database, ni Authentication) si V3.4.22.3 est installée. Aucun reset, aucune réimportation de PDF, guides ou gabarits.
+3. Le cadrage utilise les actions documentées `fit` et `viewbox` du protocole JSON officiel Draw.io (https://www.drawio.com/docs/reference/embed-mode/). En édition, aucun rechargement de la carte n'est effectué lors d'un changement de cadrage. En lecture seule, l'intégration utilise le mode `readOnly` sans autosave, avec le même iframe actualisé uniquement lorsque le XML enregistré change. Les messages de sauvegarde provenant du lecteur ne sont pas acceptés. Si l'initialisation du lecteur échoue, la visionneuse classique reprend le relais (cadrage rapide indisponible). Si une commande de cadrage n'est pas confirmée ou les repères ont été supprimés, utiliser les commandes natives de zoom de Draw.io, sans perte de données.
+4. La continuité, les protections de cellules, les transferts de main, le journal, les points de restauration et les PDF restent inchangés.
 
 **V3.4.22.3 :** points de restauration automatiques de la carte conceptuelle collective. Copies privées, horodatées, de la version effectivement enregistrée dans Firebase : début de phase 8 (première sauvegarde de la carte ou retour en phase 8 avec une carte existante), chaque transfert de main, fin de séance (passage de la phase 8 à la phase 9). Le volet repliable « Points de restauration » permet de créer un point manuel du dernier état enregistré, télécharger une copie Draw.io et restaurer un point. Il est réservé au tuteur et visible en phase 8, y compris en plein écran. Les sauvegardes automatiques ordinaires et le journal des quatre dernières sauvegardes restent inchangés.
 
@@ -137,6 +145,14 @@ Ne pas recréer `settings/current` ou `teams/*` lors d'une simple mise à jour d
 - Phase 6, sauvegarde et réouverture du travail ; phase 7, synchronisation des corrections, trois modes tuteur, plein écran, coches et réouverture.
 - PDF étudiant sans guide ni attribution ; PDF tuteur confidentiel avec contributions ; export JSON des trois séances.
 - Phase 8, transmission et reprise de la main, centrage de l'éditeur, protection des portions précédentes, continuité de la carte, sauvegardes et export.
+
+**Validations spécifiques V3.4.22.4 :**
+- En phase 8 de la séance 1, vérifier « Vue d’ensemble » et « Séance 1 ». Les boutons des séances 2 et 3 doivent être désactivés.
+- En phase 8 de la séance 3, vérifier que les quatre boutons cadrent successivement toute la carte, puis chacune des trois portions (sans changer la séance de Configuration). La séance 3 doit être ciblée à la première ouverture.
+- Pendant que le tuteur édite, changer de cadrage et vérifier que le diagramme n'est ni rechargé ni remplacé et que les modifications validées sont conservées. Sans modification du contenu, le cadrage seul ne doit pas déclencher de nouvelle révision.
+- Donner la main à un capitaine : celui-ci peut recadrer son éditeur, tandis que le tuteur et les autres étudiants peuvent recadrer la carte en lecture seule. Vérifier la protection des séances antérieures, et le retour de la main au tuteur.
+- En construction guidée puis plein écran tuteur, vérifier que les quatre boutons restent disponibles dans le volet de la carte collective. En cas de repère absent ou de commande non reconnue, vérifier que la carte est toujours utilisable grâce à son zoom natif.
+- Vérifier les points de restauration, les sauvegardes automatiques et le PDF sans changer les règles Firebase.
 
 **Validations spécifiques V3.4.22.3 :**
 - Entrer en phase 8, attendre la sauvegarde du gabarit, puis ouvrir le volet « Points de restauration » : un point de début avec révision et horodatage doit apparaître. Avec une séance déjà en phase 8 au déploiement, créer un point manuel.

@@ -3,7 +3,7 @@ import {stopReader,updateReader,readerEmpty} from './diagram-reader.js?v=34224';
 import {checkpoint,checkpointCollection,mapRef,mapPhase,mapCheckpointOwner,checkpointLabel,restoreInTransaction} from './diagram-checkpoints.js?v=34223';
 import {syncDiagramPdf} from './diagram-pdf.js?v=66pdf1';
 import {auth,db} from './common.js';
-import {diagramSession,diagramPermission,diagramAutoOpen,diagramFinish,diagramOpenNow,diagramHasDraft,clearDiagrams} from './diagram-admin.js?v=34224';
+import {diagramSession,diagramPermission,diagramAutoOpen,diagramFinish,diagramOpenNow,diagramHasDraft,clearDiagrams} from './diagram-admin.js?v=342241';
 import {locked,ids} from './assignments.js?v=66bis-revised2';
 import {doc,onSnapshot,runTransaction} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 const $=id=>document.getElementById(id), settings=doc(db,'settings','current');
@@ -23,7 +23,7 @@ export function syncTutorTurn(c,m){
  viewer(c.session,!!t&&!edit);
  if(edit&&!busy)diagramAutoOpen();
  $('turnTake').disabled=busy||!t||edit;$('turnTake').classList.toggle('turnActive',edit);$('turnTake').setAttribute('aria-pressed',String(edit));
- sequence.concat(['','','']).slice(0,3).forEach((team,i)=>{const b=$('turnTeam'+i), name=m.find(y=>y.uid===c.captains?.[team])?.name||'Capitaine non trouvé';b.replaceChildren(document.createTextNode(team?'Équipe '+team:'Équipe'),document.createElement('br'),document.createTextNode(team?name:''));const selected=t?.owner===team&&!t.released;b.classList.toggle('turnActive',selected);b.setAttribute('aria-pressed',String(selected));b.disabled=busy||!team||!t||t.owner==='closed'||selected||!valid;});
+ sequence.concat(['','','']).slice(0,3).forEach((team,i)=>{const b=$('turnTeam'+i), name=m.find(y=>y.uid===c.captains?.[team])?.name||'Capitaine non trouvé';b.textContent=team?'Équipe '+team+' · '+name:'Équipe';b.title=b.textContent;const selected=t?.owner===team&&!t.released;b.classList.toggle('turnActive',selected);b.setAttribute('aria-pressed',String(selected));b.disabled=busy||!team||!t||t.owner==='closed'||selected||!valid;});
  $('turnEnd').disabled=busy||!t||t.owner==='closed'||(t.owner!=='tutor'&&!t.released);
  if(!ready(c)){startAttempt='';if(!$('diagramSetup').hidden)$('turnNotice').textContent='Équipes, panneaux et capitaines requis.';}
  else if(!t&&valid&&!busy&&startAttempt!==String(c.session)){startAttempt=String(c.session);change('start');}
@@ -61,7 +61,7 @@ if($('turnRelease'))$('turnRelease').onclick=async()=>{if(busy)return;busy=true;
 
 let logStop=null,logSession=0,logData=null,logError='',logGeneration=0;
 function renderLog(){const el=$('diagramLogRows');if(!el)return;el.replaceChildren();if(logError){el.textContent=logError;return;}const entries=Object.values(logData||{}).filter(e=>e?.at?.toDate&&Number.isInteger(e.revision)).sort((a,b)=>b.revision-a.revision).slice(0,4);if(!entries.length){el.textContent=logSession?'Aucune sauvegarde journalisée pour cette séance.':'En attente de l’activation de la carte.';return;}for(const e of entries){const row=document.createElement('div');row.style.cssText='display:grid;grid-template-columns:minmax(145px,auto) 1fr auto;gap:12px;padding:3px 0;font-variant-numeric:tabular-nums';const name=e.tutor?'Tuteur':roster.find(m=>m.uid===e.uid)?.name||'Étudiant (nom indisponible)';for(const value of [e.at.toDate().toLocaleString('fr-CA',{timeZone:'America/Toronto',hour12:false}),name,'Rév. '+e.revision]){const span=document.createElement('span');span.textContent=value;row.append(span);}el.append(row);}}
-function watchLog(n){if(n===logSession)return;logStop?.();logStop=null;logSession=n;logData=null;logError='';const g=++logGeneration;renderLog();if(!n)return;logStop=onSnapshot(doc(db,'conceptMapLogs','s'+n),{includeMetadataChanges:true},s=>{if(g!==logGeneration||s.metadata.hasPendingWrites||s.metadata.fromCache)return;logData=s.data()||{};logError='';renderLog();},e=>{if(g!==logGeneration)return;logError='Journal indisponible : '+e.message;renderLog();});}
+function watchLog(n){if(n===logSession)return;const panel=$('diagramLog');if(panel)panel.open=false;logStop?.();logStop=null;logSession=n;logData=null;logError='';const g=++logGeneration;renderLog();if(!n)return;logStop=onSnapshot(doc(db,'conceptMapLogs','s'+n),{includeMetadataChanges:true},s=>{if(g!==logGeneration||s.metadata.hasPendingWrites||s.metadata.fromCache)return;logData=s.data()||{};logError='';renderLog();},e=>{if(g!==logGeneration)return;logError='Journal indisponible : '+e.message;renderLog();});}
 
 // History is mounted only in the tutor's phase-8 panel; server confirmed
 // snapshots are the sole source for selecting/downloading a restore point.

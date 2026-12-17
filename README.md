@@ -1,6 +1,6 @@
 # ECO5063 — Astrophysique
 
-**Version actuelle : V3.4.22.4**
+**Version actuelle : V3.4.22.4.1**
 
 Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l'Université du Québec en Outaouais : trois séances, trois équipes, neuf panneaux de recherche et une carte conceptuelle cumulative. Le site est hébergé sur GitHub Pages et utilise Firebase pour l'authentification, les documents, les échanges collaboratifs et les présences.
 
@@ -12,6 +12,10 @@ Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l
 Le dépôt `ECO5063-Astro` contient les fichiers du site, à sa racine, ainsi que le dossier `diagram-templates`. Dans GitHub, **Settings → Pages**, sélectionner le déploiement depuis la branche `main`, dossier `/ (root)` (si ce mode est utilisé). Aucun serveur applicatif, compilation ou installation Node.js n'est nécessaire.
 
 Pour une mise à jour incrémentale, ajouter/remplacer uniquement les fichiers livrés dans le ZIP, sans effacer les autres fichiers de l'application. Faire un commit, attendre la fin du déploiement GitHub Pages, puis actualiser le portail avec Ctrl+F5. Les règles Firebase doivent être publiées séparément lorsqu'une version les modifie ; un commit GitHub ne les publie pas.
+
+**V3.4.22.4.1 :** interface compacte de la phase 8. Le tuteur dispose d'un bandeau horizontal unique (sur écran suffisamment large) avec les trois modes, les quatre boutons de transfert de main et le plein écran. Les noms des capitaines restent visibles dans les boutons ; le bouton actif conserve sa couleur dorée. Le réglage de largeur demeure disponible en construction guidée. « Dernières sauvegardes » et « Points de restauration » sont deux volets côte à côte, fermés par défaut. Les boutons PDF et « Brouillon (.drawio) » sont alignés dans les deux portails : ce dernier reste une copie de secours modifiable, accessible en édition ou si un brouillon local non enregistré subsiste. L'export PDF reste indépendant.
+
+**Mise à jour depuis V3.4.22.4 :** remplacer les onze fichiers du ZIP à la racine de GitHub. Commit : `V3.4.22.4.1 - Interface compacte de la phase 8`. Attendre le déploiement GitHub Pages puis Ctrl+F5 dans les deux portails. Aucune modification Firebase, aucune réinitialisation ni réimportation. Vérifier les trois modes, le plein écran, le transfert de main, l'ouverture indépendante des journaux, les deux exports et le retour à une autre séance.
 
 **V3.4.22.4 :** navigation visuelle de la carte conceptuelle cumulative, en phase 8, dans les deux portails. Les quatre boutons du cadrage (**Vue d’ensemble**, **Séance 1**, **Séance 2**, **Séance 3**) ajustent le zoom et le recentrage de la carte collective actuellement ouverte, sans charger une autre séance, modifier le XML ou changer les droits. Les séances futures sont désactivées. Lors de la première ouverture en S2 ou S3, le cadrage cible la portion active ; en S1, la vue globale. Le dernier cadrage choisi est conservé localement au cours de la séance lors d'un transfert de main et des actualisations de la carte en lecture seule. Les zones sont calculées à partir des repères et de la géométrie actuels du document, avec inclusion des concepts voisins. La carte de référence privée conserve ses commandes actuelles.
 

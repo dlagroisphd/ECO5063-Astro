@@ -10,3 +10,10 @@
 @media print{.mapNavigation{display:none!important}}
 
 .mapNavigationLabel{color:#b1c2d4;font-size:.8rem;margin-right:3px}
+
+/* PDF and editable rescue copy share the same compact export row. */
+.diagramActions.mapExportActions{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:6px 0}
+.mapExportActions button{margin:0;padding:6px 10px;font-size:.84rem;line-height:1.25}
+.mapExportActions #diagramDownload[hidden]{display:none!important}
+#diagramPdfStatus:empty{display:none}
+.diagramHost .diagramActions:not(:has(>button:not([hidden]))){display:none}

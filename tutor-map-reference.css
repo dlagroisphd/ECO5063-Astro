@@ -91,3 +91,39 @@
 #mapCheckpointHint,#mapCheckpointStatus {font-size:.8rem}
 #mapCheckpointStatus {margin:6px 0 0}
 @media print {#mapCheckpoints {display:none!important}}
+
+/* Compact phase-8 command bar: modes, hand-off and fullscreen in one row. */
+#mapModes {gap:5px;justify-content:flex-start;margin-bottom:0}
+#mapModes[hidden],#mapSplitControl[hidden] {display:none!important}
+#mapModes .mapModeChoices {gap:4px;flex:0 1 auto}
+#mapModes button {font-size:.82rem;line-height:1.2;padding:6px 9px;min-height:30px;box-sizing:border-box}
+#mapModes #turnControls {flex:1 1 auto;min-width:0}
+#mapPilot #turnControls .turnGrid {display:flex;flex-wrap:wrap;gap:4px}
+#mapPilot #turnControls .turnGrid button {
+  flex:1 1 auto;min-width:0;max-width:100%;min-height:30px;
+  margin:0;padding:6px 9px;font-size:.82rem;line-height:1.2;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  border-width:1px;box-sizing:border-box;
+}
+#mapPilot #turnControls .turnGrid button.turnActive {
+  background:#e4c68b;color:#142337;border-color:#ffe0a0;font-weight:bold;opacity:1;
+}
+#mapTutorFull {white-space:nowrap}
+#mapSplitControl:not([hidden]) {margin-top:6px}
+#mapTurnExtras > button:not([hidden]) {font-size:.82rem;padding:6px 9px;margin:4px 0 0}
+#mapTurnExtras > p:not(:empty) {margin:4px 0 0;font-size:.82rem}
+#mapVigilance {margin-top:5px;padding-top:5px}
+
+/* Two independent disclosure menus, aligned even when only one is expanded. */
+.mapHistoryRow {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start;margin:8px 0}
+#diagramLog,#mapCheckpoints {
+  min-width:0;box-sizing:border-box;margin:0;padding:6px 9px;
+  border:1px solid #40536b;border-radius:8px;background:#162437;
+}
+#diagramLog > summary,#mapCheckpoints > summary {color:#e4c68b;font-size:.85rem;cursor:pointer;font-weight:600}
+#diagramLogRows {font-size:.85rem;margin-top:6px;overflow-wrap:anywhere}
+#diagramLogRows > div {grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) auto!important;gap:6px!important}
+@media(max-width:700px) {
+  .mapHistoryRow {grid-template-columns:minmax(0,1fr)}
+}
+@media print {.mapHistoryRow {display:none!important}}

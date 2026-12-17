@@ -12,7 +12,7 @@ import {syncSummary} from './shared-summary.js?v=34212';
 import {syncStudentTurn} from "./diagram-turn.js?v=342241";
 import {assignment,validAssignment,locked,panel,label,ids} from './assignments.js?v=66bis-revised2';
 import {syncCollaborative} from './collaborative.js?v=34172';
-import {renderPhases,archiveAccess,archiveMessage} from './phases.js?v=34212';
+import {renderPhases,archiveAccess,archiveMessage} from './phases.js?v=342242';
 import {syncTeachingDocuments} from './teaching-student.js?v=66quinquies4fix8';
 import {auth,db,$,status,fail} from './common.js';
 import {signInWithEmailAndPassword,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';

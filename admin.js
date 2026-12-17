@@ -11,7 +11,7 @@ import {syncSummary} from './shared-summary.js?v=342044';
 import {syncTutorTurn,stopTutorTurn} from "./diagram-turn.js?v=342241";
 import {diagramSession,clearDiagrams,diagramHasDraft} from './diagram-admin.js?v=342241';
 import {assignment,validAssignment,locked,panel,label,ids} from './assignments.js?v=66bis-revised2';
-import {renderPhases,initPhaseControls,archiveAccess,archiveMessage} from './phases-admin.js?v=342241';
+import {renderPhases,initPhaseControls,archiveAccess,archiveMessage} from './phases-admin.js?v=342242';
 import {auth,db,$,status,fail} from './common.js';
 import {signInWithEmailAndPassword,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import {doc,collection,getDoc,getDocFromServer,onSnapshot,runTransaction,updateDoc,getDocs,getDocsFromServer,writeBatch,deleteField} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';

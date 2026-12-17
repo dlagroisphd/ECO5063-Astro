@@ -2,6 +2,7 @@
 // tutor guide import subscription. No reads/writes to the collective diagram.
 import {auth,$} from './common.js';
 import {parseReferenceMap,mergeReferenceMaps,createReferenceSvg} from './tutor-map-tikz.js?v=342212';
+import {syncMapVigilance,updateVigilanceGuide,resetVigilanceGuides} from './tutor-map-vigilance.js?v=34222';
 const root=$('diagramSetup'),modes=$('mapModes'),collective=$('mapCollectivePane'),reference=$('mapReferencePane'),
  canvas=$('mapReferenceCanvas'),status=$('mapReferenceStatus'),description=$('mapReferenceDescription'),
  zoomTools=$('mapReferenceZoom'),zoomIn=$('mapZoomIn'),zoomOut=$('mapZoomOut'),zoomFit=$('mapZoomFit'),jump=$('mapJumpActive'),
@@ -13,7 +14,7 @@ function clearReference(message=''){
  zoomTools.hidden=true;jump.hidden=true;description.textContent='';description.hidden=true;status.textContent=message;
 }
 export function resetReferenceGuides(){
- guideUid=null;records.clear();clearReference();
+ guideUid=null;records.clear();clearReference();resetVigilanceGuides();
 }
 export function beginReferenceGuides(uid){resetReferenceGuides();guideUid=uid;}
 export function updateReferenceGuide(n,record,problem=''){
@@ -21,7 +22,7 @@ export function updateReferenceGuide(n,record,problem=''){
  const old=records.get(n);
  if(record&&old?.record?.revision===record.revision&&old.record.sourceSha256===record.sourceSha256&&old.record.payload===record.payload)return;
  if(!record&&old&&!old.record&&old.problem===problem)return;
- records.set(n,{record,problem});
+ records.set(n,{record,problem});updateVigilanceGuide(n,record,problem);
  if(n<=session&&mode!=='collective')renderReference();
 }
 function available(){return !!key&&!!activeUid&&auth.currentUser?.uid===activeUid&&!$('dashboard').hidden&&!root.hidden;}
@@ -122,6 +123,7 @@ function render(){
 export function syncTutorMap(uid,c){
  const n=Number(c?.session);
  const enabled=!!uid&&auth.currentUser?.uid===uid&&!$('dashboard').hidden&&[1,2,3].includes(n)&&c.phase===8&&c.phaseSession===n&&c.resetting!==true&&!root.hidden;
+ syncMapVigilance(enabled?uid:null,enabled?n:null);
  const next=enabled?uid+'/'+n:'';
  if(next!==key){
   key=next;activeUid=enabled?uid:null;session=enabled?n:0;mode='collective';clearReference();message('');

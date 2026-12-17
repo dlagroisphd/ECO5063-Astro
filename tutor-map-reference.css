@@ -64,3 +64,17 @@
   #mapModes {justify-content:flex-start}
 }
 @media print { #mapReferencePane {display:none!important} }
+
+/* Compact and private conceptual-map checklist; remains available in fullscreen. */
+#mapVigilance {margin-top:8px;border-top:1px solid #40536b;padding-top:7px}
+#mapVigilance summary {color:#e4c68b;font-size:.88rem;cursor:pointer}
+#mapVigilanceCount {margin-left:.55rem;color:#b1c2d4;font-size:.8rem;font-weight:normal}
+#mapVigilanceBody {max-height:min(26vh,250px);overflow:auto;padding:7px 4px 3px;overscroll-behavior:contain}
+#mapVigilanceList {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:10px}
+.mapVigilanceGroup h4 {margin:3px 0 6px;color:#e4c68b;font-size:.82rem}
+.mapVigilanceCheck {display:flex;align-items:start;gap:7px;margin:0 0 6px;font-size:.84rem;line-height:1.35;color:#e6edf5}
+.mapVigilanceCheck input {width:auto;flex:none;margin:2px 0 0;accent-color:#e4c68b}
+.mapVigilanceCheck input:checked+span {color:#b1c2d4}
+#mapVigilanceStatus {font-size:.8rem;color:#ffca9d;margin:6px 0}
+#mapVigilanceReset {font-size:.77rem;padding:5px 8px;margin:4px 0 0}
+@media print {#mapVigilance {display:none!important}}

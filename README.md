@@ -1,6 +1,6 @@
 # ECO5063 — Astrophysique
 
-**Version actuelle : V3.4.22.1.2**
+**Version actuelle : V3.4.22.2**
 
 Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l'Université du Québec en Outaouais : trois séances, trois équipes, neuf panneaux de recherche et une carte conceptuelle cumulative. Le site est hébergé sur GitHub Pages et utilise Firebase pour l'authentification, les documents, les échanges collaboratifs et les présences.
 
@@ -12,6 +12,14 @@ Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l
 Le dépôt `ECO5063-Astro` contient les fichiers du site, à sa racine, ainsi que le dossier `diagram-templates`. Dans GitHub, **Settings → Pages**, sélectionner le déploiement depuis la branche `main`, dossier `/ (root)` (si ce mode est utilisé). Aucun serveur applicatif, compilation ou installation Node.js n'est nécessaire.
 
 Pour une mise à jour incrémentale, ajouter/remplacer uniquement les fichiers livrés dans le ZIP, sans effacer les autres fichiers de l'application. Faire un commit, attendre la fin du déploiement GitHub Pages, puis actualiser le portail avec Ctrl+F5. Les règles Firebase doivent être publiées séparément lorsqu'une version les modifie ; un commit GitHub ne les publie pas.
+
+**V3.4.22.2 :** points de vigilance pédagogiques de la carte conceptuelle (phase 8), privés et repliables, accessibles dans les trois modes et en plein écran. Les critères proviennent de la section « Résultat collectif attendu » du guide actif ou, à défaut de liste, des relations de son annexe TikZ. Trois critères de qualité de carte complètent ces relations. Les coches ne sont pas une évaluation automatique du contenu étudiant.
+
+**Mise à jour depuis V3.4.22.1.2 :**
+1. Dans Firebase Console → Firestore Database → Rules, publier le contenu de `firestore.rules` livré (préserver toute règle personnalisée). La collection `tutorMapProgress/s1`, `s2`, `s3` est créée automatiquement à la première coche ; lecture et écriture réservées au tuteur, écriture uniquement pendant la phase 8 de la séance active. Ne rien créer manuellement.
+2. Décompresser le ZIP et remplacer/ajouter tous les fichiers livrés à la racine du dépôt GitHub. Commit : `V3.4.22.2 - Points de vigilance de la carte conceptuelle`. Attendre GitHub Pages puis Ctrl+F5 dans le portail tuteur.
+3. Aucun changement Realtime Database ou Authentication, aucune réimportation des guides déjà enregistrés, aucun effacement de données.
+4. Les coches sont enregistrées par séance et par révision du guide. Une nouvelle révision du guide remet logiquement ses cases à zéro ; la réinitialisation globale du PROSIT supprime également cette collection. Le PDF de la carte collective et le ZIP d'archivage de séance restent inchangés.
 
 **V3.4.22.1.2 :** référence cumulative en phase 8 (S1, S1+S2, S1+S2+S3), fusion des concepts de jonction identiques et bouton « Séance en cours » pour se déplacer dans la référence. Correctif incrémental depuis V3.4.22.1.1 : remplacer les six fichiers livrés, commit `V3.4.22.1.2 - Carte de référence cumulative`. Après le déploiement, Ctrl+F5 dans le portail tuteur ; aucune modification Firebase ni réimportation nécessaire.
 
@@ -120,6 +128,13 @@ Ne pas recréer `settings/current` ou `teams/*` lors d'une simple mise à jour d
 - Phase 6, sauvegarde et réouverture du travail ; phase 7, synchronisation des corrections, trois modes tuteur, plein écran, coches et réouverture.
 - PDF étudiant sans guide ni attribution ; PDF tuteur confidentiel avec contributions ; export JSON des trois séances.
 - Phase 8, transmission et reprise de la main, centrage de l'éditeur, protection des portions précédentes, continuité de la carte, sauvegardes et export.
+
+**Validations spécifiques V3.4.22.2 :**
+- En phase 7, les points de vigilance de la carte ne s'affichent pas. En phase 8, ouvrir « Points de vigilance » : les relations et critères de la séance active apparaissent. Vérifier S1, S2 et S3.
+- Cocher un point, actualiser la page après enregistrement : la coche est conservée. Basculer entre les séances : chacune a ses propres coches. Vérifier également la réinitialisation des seules coches.
+- Tester les trois modes, puis le plein écran tuteur ; le volet de vigilance reste accessible et n'interrompt pas Draw.io ni le transfert de la main. Les étudiants ne voient ni les points ni les coches.
+- Dans le simulateur des règles Firestore, un UID étudiant ne doit pouvoir ni lire ni écrire `tutorMapProgress/s1`. Un tuteur doit pouvoir lire ; les écritures sont refusées hors phase 8, lors de la réinitialisation ou si la révision du guide ne correspond plus.
+- Vérifier que les règles de phase 7, la carte collective et son export PDF sont inchangés.
 
 **Validations spécifiques V3.4.22.1.2 :**
 - En phase 8, vérifier que chaque référence contient toutes les portions attendues (S1, S1+S2, S1+S2+S3). Aucun contenu des séances futures ne doit apparaître.

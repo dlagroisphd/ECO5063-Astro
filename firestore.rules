@@ -45,6 +45,24 @@ service cloud.firestore {
    allow read, delete: if admin() && slot in ['s1','s2','s3'];
    allow create, update: if admin() && validProgress();
   }
+  // V3.4.22.2 — points de vigilance privés, distincts du suivi de phase 7.
+  match /tutorMapProgress/{slot} {
+   function validProgress(){
+    let d=request.resource.data;
+    let g=get(/databases/$(database)/documents/tutorGuides/$(slot)).data;
+    let c=get(/databases/$(database)/documents/settings/current).data;
+    return slot in ['s1','s2','s3']
+      && d.keys().hasAll(['session','guideRevision','guideSha256','checklistVersion','checked','updatedAt','updatedBy'])
+      && d.keys().hasOnly(['session','guideRevision','guideSha256','checklistVersion','checked','updatedAt','updatedBy'])
+      && d.session is int && d.session in [1,2,3] && slot=='s'+string(d.session)
+      && d.guideRevision==g.revision && d.guideSha256==g.sourceSha256
+      && d.checklistVersion==1 && d.checked is list && d.checked.size()<=40
+      && c.session==d.session && c.phaseSession==d.session && c.phase==8 && c.get('resetting',false)==false
+      && d.updatedBy==request.auth.uid && d.updatedAt==request.time;
+   }
+   allow read, delete: if admin() && slot in ['s1','s2','s3'];
+   allow create, update: if admin() && validProgress();
+  }
   // V3.4.21 — carnet pédagogique privé, jamais lisible par les étudiants.
   match /tutorNotes/{slot} {
    function validNotes(){

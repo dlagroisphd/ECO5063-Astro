@@ -78,3 +78,16 @@
 #mapVigilanceStatus {font-size:.8rem;color:#ffca9d;margin:6px 0}
 #mapVigilanceReset {font-size:.77rem;padding:5px 8px;margin:4px 0 0}
 @media print {#mapVigilance {display:none!important}}
+
+/* Private restore history, collapsed by default in all map modes. */
+#mapCheckpoints {margin:10px 0;border:1px solid #40536b;border-radius:8px;padding:8px 12px;background:#162437}
+#mapCheckpoints summary {color:#e4c68b;font-size:.9rem;cursor:pointer;font-weight:600}
+#mapCheckpointCount {color:#b1c2d4;font-size:.8rem;font-weight:normal}
+.mapCheckpointBody {margin-top:8px}
+.mapCheckpointBody label {font-size:.85rem;margin:6px 0 3px}
+.mapCheckpointBody select {width:100%;margin:0 0 6px;font-size:.85rem;padding:6px}
+.mapCheckpointActions {display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.mapCheckpointActions button {margin:0;padding:6px 10px;font-size:.82rem}
+#mapCheckpointHint,#mapCheckpointStatus {font-size:.8rem}
+#mapCheckpointStatus {margin:6px 0 0}
+@media print {#mapCheckpoints {display:none!important}}

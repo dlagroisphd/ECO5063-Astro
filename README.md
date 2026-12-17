@@ -1,6 +1,6 @@
 # ECO5063 — Astrophysique
 
-**Version actuelle : V3.4.22.2**
+**Version actuelle : V3.4.22.3**
 
 Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l'Université du Québec en Outaouais : trois séances, trois équipes, neuf panneaux de recherche et une carte conceptuelle cumulative. Le site est hébergé sur GitHub Pages et utilise Firebase pour l'authentification, les documents, les échanges collaboratifs et les présences.
 
@@ -12,6 +12,15 @@ Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l
 Le dépôt `ECO5063-Astro` contient les fichiers du site, à sa racine, ainsi que le dossier `diagram-templates`. Dans GitHub, **Settings → Pages**, sélectionner le déploiement depuis la branche `main`, dossier `/ (root)` (si ce mode est utilisé). Aucun serveur applicatif, compilation ou installation Node.js n'est nécessaire.
 
 Pour une mise à jour incrémentale, ajouter/remplacer uniquement les fichiers livrés dans le ZIP, sans effacer les autres fichiers de l'application. Faire un commit, attendre la fin du déploiement GitHub Pages, puis actualiser le portail avec Ctrl+F5. Les règles Firebase doivent être publiées séparément lorsqu'une version les modifie ; un commit GitHub ne les publie pas.
+
+**V3.4.22.3 :** points de restauration automatiques de la carte conceptuelle collective. Copies privées, horodatées, de la version effectivement enregistrée dans Firebase : début de phase 8 (première sauvegarde de la carte ou retour en phase 8 avec une carte existante), chaque transfert de main, fin de séance (passage de la phase 8 à la phase 9). Le volet repliable « Points de restauration » permet de créer un point manuel du dernier état enregistré, télécharger une copie Draw.io et restaurer un point. Il est réservé au tuteur et visible en phase 8, y compris en plein écran. Les sauvegardes automatiques ordinaires et le journal des quatre dernières sauvegardes restent inchangés.
+
+**Mise à jour depuis V3.4.22.2 :**
+1. Firebase Console → Firestore Database → Rules : publier le contenu de `firestore.rules` livré (préserver toute règle personnalisée). Les documents `conceptMapBackups/sN/points/<id>` sont créés automatiquement ; lecture/création réservées au tuteur, copies immuables sauf réinitialisation globale. Aucune modification de Realtime Database ou d'Authentication.
+2. Importer tous les fichiers du ZIP à la racine du dépôt GitHub. Commit : `V3.4.22.3 - Points de restauration automatiques de la carte conceptuelle`. Attendre le déploiement puis Ctrl+F5 dans les deux portails. Aucun reset ni réimportation de documents.
+3. Les points ne sont pas rétroactifs. Si la phase 8 est déjà ouverte au déploiement, créer un point manuel pour conserver l'état existant avant le premier transfert.
+4. Restaurer uniquement en phase 8 après avoir repris la main. L'éditeur sauvegarde et ferme le brouillon en cours ; la transaction conserve d'abord le dernier état (point « Avant restauration »), remplace l'XML par celui du point choisi, augmente la révision, écrit le journal et renouvelle le tour du tuteur pour recharger Draw.io. Si le point est déjà identique, aucun remplacement n'est effectué. Un transfert forcé inclut uniquement le dernier XML sauvegardé côté serveur, jamais les modifications non encore transmises.
+5. Les points sont séparés par séance. La restauration ne remplace pas les autres séances et est bloquée si une séance ultérieure possède déjà une carte cumulative, pour éviter la divergence entre les versions. Pour consulter/télécharger les points après la phase 9, revenir à la phase 8 ; le changement de phase conserve les documents. Les points sont conservés jusqu'à la réinitialisation globale du PROSIT. L'export PDF et le ZIP d'archivage final restent inchangés.
 
 **V3.4.22.2 :** points de vigilance pédagogiques de la carte conceptuelle (phase 8), privés et repliables, accessibles dans les trois modes et en plein écran. Les critères proviennent de la section « Résultat collectif attendu » du guide actif ou, à défaut de liste, des relations de son annexe TikZ. Trois critères de qualité de carte complètent ces relations. Les coches ne sont pas une évaluation automatique du contenu étudiant.
 
@@ -128,6 +137,14 @@ Ne pas recréer `settings/current` ou `teams/*` lors d'une simple mise à jour d
 - Phase 6, sauvegarde et réouverture du travail ; phase 7, synchronisation des corrections, trois modes tuteur, plein écran, coches et réouverture.
 - PDF étudiant sans guide ni attribution ; PDF tuteur confidentiel avec contributions ; export JSON des trois séances.
 - Phase 8, transmission et reprise de la main, centrage de l'éditeur, protection des portions précédentes, continuité de la carte, sauvegardes et export.
+
+**Validations spécifiques V3.4.22.3 :**
+- Entrer en phase 8, attendre la sauvegarde du gabarit, puis ouvrir le volet « Points de restauration » : un point de début avec révision et horodatage doit apparaître. Avec une séance déjà en phase 8 au déploiement, créer un point manuel.
+- Modifier la carte, attendre la sauvegarde, transférer la main à un capitaine, puis la reprendre. Un point doit apparaître pour chaque changement de main. En cas de transfert forcé, il ne contient que le dernier état enregistré.
+- Avec la main au tuteur, choisir un point antérieur, télécharger sa copie Draw.io, puis restaurer après confirmation. Vérifier la nouvelle révision et le rechargement de la carte sur le portail des étudiants. Restaurer ensuite le point « Avant restauration » pour annuler cette opération.
+- Vérifier que le bouton Restaurer est désactivé lorsque le capitaine a la main, que les points de la séance précédente sont séparés, et qu'une restauration ancienne est refusée si une carte cumulative ultérieure existe déjà.
+- Terminer la séance (phase 9), puis revenir en phase 8 pour confirmer que le point « Fin de séance » a bien été enregistré.
+- Dans le simulateur Firestore, vérifier le refus de lecture/création d'un point par un UID étudiant ainsi que le refus d'une modification d'un point existant. Ne pas effectuer de réinitialisation globale sur une classe en activité.
 
 **Validations spécifiques V3.4.22.2 :**
 - En phase 7, les points de vigilance de la carte ne s'affichent pas. En phase 8, ouvrir « Points de vigilance » : les relations et critères de la séance active apparaissent. Vérifier S1, S2 et S3.

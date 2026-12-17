@@ -1,6 +1,7 @@
+import {checkpoint,checkpointCollection,mapRef,mapPhase,mapCheckpointOwner,checkpointLabel,restoreInTransaction} from './diagram-checkpoints.js?v=34223';
 import {syncDiagramPdf} from './diagram-pdf.js?v=66pdf1';
 import {auth,db} from './common.js';
-import {diagramSession,diagramPermission,diagramAutoOpen,diagramFinish,diagramOpenNow,diagramHasDraft,clearDiagrams} from './diagram-admin.js?v=3163';
+import {diagramSession,diagramPermission,diagramAutoOpen,diagramFinish,diagramOpenNow,diagramHasDraft,clearDiagrams} from './diagram-admin.js?v=34223';
 import {locked,ids} from './assignments.js?v=66bis-revised2';
 import {doc,onSnapshot,runTransaction} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 const $=id=>document.getElementById(id), settings=doc(db,'settings','current');
@@ -10,7 +11,7 @@ const order=c=>ids.slice().sort((a,b)=>c.panelAssignments['s'+c.session].panels[
 const sameTurn=(a,b)=>a===b||!!a&&!!b&&["session","owner","index","token","released","resumeTeam"].every(k=>a[k]===b[k]);
 let cfg=null, roster=[], busy=false, startAttempt="", studentUid=null, studentMember=null;
 function describe(c,t){if(!t)return 'Carte non ouverte.';if(t.owner==='closed')return 'Carte terminée — lecture seule.';if(t.owner==='tutor')return 'Main au tuteur.'+(t.resumeTeam?' Tour de l’équipe '+t.resumeTeam+' suspendu.':'');return `Tour de l’équipe ${t.owner} — panneau ${c.panelAssignments['s'+c.session].panels[t.owner]}${t.released?' — terminé, en attente du tuteur':''}.`;}
-export function stopTutorTurn(){syncDiagramPdf(0);watchLog(0);viewer(0,false);cfg=null;roster=[];startAttempt="";}
+export function stopTutorTurn(){syncDiagramPdf(0);watchLog(0);watchCheckpoints(0);viewer(0,false);cfg=null;roster=[];startAttempt="";}
 export function syncTutorTurn(c,m){
  if(!$('turnTake'))return;cfg=c;roster=m;const t=active(c), sequence=ready(c)?order(c):[], edit=t?.owner==='tutor'&&!t.released;
  const valid=ready(c)&&ids.every(x=>m.some(y=>y.uid===c.captains[x]&&y.team===x));
@@ -19,24 +20,25 @@ export function syncTutorTurn(c,m){
  diagramPermission(edit,t?.token);$('diagramHost').hidden=!edit;
  viewer(c.session,!!t&&!edit);
  if(edit&&!busy)diagramAutoOpen();
- $('turnTake').disabled=busy||!t||edit||t.owner==='closed';$('turnTake').classList.toggle('turnActive',edit);$('turnTake').setAttribute('aria-pressed',String(edit));
+ $('turnTake').disabled=busy||!t||edit;$('turnTake').classList.toggle('turnActive',edit);$('turnTake').setAttribute('aria-pressed',String(edit));
  sequence.concat(['','','']).slice(0,3).forEach((team,i)=>{const b=$('turnTeam'+i), name=m.find(y=>y.uid===c.captains?.[team])?.name||'Capitaine non trouvé';b.replaceChildren(document.createTextNode(team?'Équipe '+team:'Équipe'),document.createElement('br'),document.createTextNode(team?name:''));const selected=t?.owner===team&&!t.released;b.classList.toggle('turnActive',selected);b.setAttribute('aria-pressed',String(selected));b.disabled=busy||!team||!t||t.owner==='closed'||selected||!valid;});
  $('turnEnd').disabled=busy||!t||t.owner==='closed'||(t.owner!=='tutor'&&!t.released);
  if(!ready(c)){startAttempt='';if(!$('diagramSetup').hidden)$('turnNotice').textContent='Équipes, panneaux et capitaines requis.';}
  else if(!t&&valid&&!busy&&startAttempt!==String(c.session)){startAttempt=String(c.session);change('start');}
  else if(!t&&!valid)$('turnNotice').textContent='En attente des capitaines.';
- $('turnRetry').hidden=!!t||!valid||busy;
+ $('turnRetry').hidden=!!t||!valid||busy;watchCheckpoints(mapPhase(c,c.session)?c.session:0);paintCheckpointButtons();
 
 }
 async function change(kind,team){if(busy||!cfg)return;busy=true;const old=active(cfg),session=cfg.session;try{
+ if(kind==='take'&&old?.owner==='closed'&&!confirm('Réouvrir la carte terminée pour reprendre la main ?'))return;
  if(diagramOpenNow()&&!await diagramFinish())return;if(diagramHasDraft())throw Error('Brouillon local non sauvegardé.');
  if((kind==='take'||kind==='give')&&ids.includes(old?.owner)&&!old.released&&!confirm('Transfert forcé : le capitaine peut avoir des modifications non sauvegardées. Continuer ?'))return;
- await runTransaction(db,async tx=>{const c=(await tx.get(settings)).data(),t=active(c);if(!ready(c)||c.session!==session||!sameTurn(t,old))throw Error('État du tour modifié. Réessayez.');let owner,index=t?.index??-1,resumeTeam=null;
+ await runTransaction(db,async tx=>{const c=(await tx.get(settings)).data(),t=active(c);if(!ready(c)||c.resetting===true||c.session!==session||!sameTurn(t,old))throw Error('État du tour modifié. Réessayez.');let owner,index=t?.index??-1,resumeTeam=null;const map=kind==='start'?null:await tx.get(mapRef(session));
  if(kind==='start'){if(t)throw Error('Carte déjà ouverte');owner='tutor';}
- else if(kind==='give'){const map=await tx.get(doc(db,'conceptMaps','s'+session));if(!map.exists())throw Error('Attendez la première sauvegarde de la carte cumulative avant de céder la main.');if(!t||t.owner==='closed'||!ids.includes(team)||(t.owner===team&&!t.released))throw Error('Tour non autorisé');const member=await tx.get(doc(db,'members',c.captains[team]));if(!member.exists()||member.data().team!==team)throw Error('Capitaine non valide');owner=team;index=order(c).indexOf(team);}
+ else if(kind==='give'){if(!map.exists())throw Error('Attendez la première sauvegarde de la carte cumulative avant de céder la main.');if(!t||t.owner==='closed'||!ids.includes(team)||(t.owner===team&&!t.released))throw Error('Tour non autorisé');const member=await tx.get(doc(db,'members',c.captains[team]));if(!member.exists()||member.data().team!==team)throw Error('Capitaine non valide');owner=team;index=order(c).indexOf(team);}
  else if(kind==='take'){if(!t||t.owner==='tutor')throw Error('Carte non ouverte ou déjà au tuteur');owner='tutor';}
- else{const map=await tx.get(doc(db,'conceptMaps','s'+session));if(!map.exists())throw Error('Carte non initialisée.');if(!t||(t.owner!=='tutor'&&!t.released))throw Error('Tour non terminé');owner='closed';}
- tx.update(settings,{diagramTurn:{session,owner,index,token:crypto.randomUUID(),released:false,resumeTeam}});});$('turnNotice').textContent='';
+ else{if(!map.exists())throw Error('Carte non initialisée.');if(!t||(t.owner!=='tutor'&&!t.released))throw Error('Tour non terminé');owner='closed';}
+ if(kind!=='start'&&map.exists()){checkpoint(tx,session,map.data(),kind==='end'?'close':'transfer',mapCheckpointOwner(t),owner,auth.currentUser.uid);}tx.update(settings,{diagramTurn:{session,owner,index,token:crypto.randomUUID(),released:false,resumeTeam}});});$('turnNotice').textContent='';
  }catch(e){$('turnNotice').textContent=e.message;}finally{busy=false;if(cfg)syncTutorTurn(cfg,roster);}}
 if($('turnTake')){ $('turnRetry').onclick=()=>{startAttempt=String(cfg.session);change('start');};for(const [id,k] of [['turnTake','take'],['turnEnd','end']])$(id).onclick=()=>change(k);for(let i=0;i<3;i++)$('turnTeam'+i).onclick=()=>{if(cfg&&ready(cfg))change('give',order(cfg)[i]);};}
 let viewStop=null,viewKey='',viewGeneration=0;
@@ -48,3 +50,91 @@ if($('turnRelease'))$('turnRelease').onclick=async()=>{if(busy)return;busy=true;
 let logStop=null,logSession=0,logData=null,logError='',logGeneration=0;
 function renderLog(){const el=$('diagramLogRows');if(!el)return;el.replaceChildren();if(logError){el.textContent=logError;return;}const entries=Object.values(logData||{}).filter(e=>e?.at?.toDate&&Number.isInteger(e.revision)).sort((a,b)=>b.revision-a.revision).slice(0,4);if(!entries.length){el.textContent=logSession?'Aucune sauvegarde journalisée pour cette séance.':'En attente de l’activation de la carte.';return;}for(const e of entries){const row=document.createElement('div');row.style.cssText='display:grid;grid-template-columns:minmax(145px,auto) 1fr auto;gap:12px;padding:3px 0;font-variant-numeric:tabular-nums';const name=e.tutor?'Tuteur':roster.find(m=>m.uid===e.uid)?.name||'Étudiant (nom indisponible)';for(const value of [e.at.toDate().toLocaleString('fr-CA',{timeZone:'America/Toronto',hour12:false}),name,'Rév. '+e.revision]){const span=document.createElement('span');span.textContent=value;row.append(span);}el.append(row);}}
 function watchLog(n){if(n===logSession)return;logStop?.();logStop=null;logSession=n;logData=null;logError='';const g=++logGeneration;renderLog();if(!n)return;logStop=onSnapshot(doc(db,'conceptMapLogs','s'+n),{includeMetadataChanges:true},s=>{if(g!==logGeneration||s.metadata.hasPendingWrites||s.metadata.fromCache)return;logData=s.data()||{};logError='';renderLog();},e=>{if(g!==logGeneration)return;logError='Journal indisponible : '+e.message;renderLog();});}
+
+// History is mounted only in the tutor's phase-8 panel; server confirmed
+// snapshots are the sole source for selecting/downloading a restore point.
+let pointStop=null,pointSession=0,pointEpoch=0,points=[],pointsVerified=false,pointNotice='';
+const pointsRoot=$('mapCheckpoints');
+const pointSelect=()=>$('mapCheckpointSelect');
+const selectedPoint=()=>points.find(p=>p.id===pointSelect()?.value);
+const pointTime=p=>p?.at?.toDate?.().toLocaleString('fr-CA',{timeZone:'America/Toronto',hour12:false})||'Date indisponible';
+function pointStatus(s){pointNotice=s;const el=$('mapCheckpointStatus');if(el){el.textContent=s;el.hidden=!s;}}
+function pointContext(){return !!pointsRoot&&pointSession&&mapPhase(cfg,pointSession)&&!!auth.currentUser&&!$('dashboard').hidden;}
+function paintCheckpointButtons(){
+ if(!pointsRoot)return;
+ const active=pointContext(),p=active&&pointsVerified&&selectedPoint(),t=active&&cfg.diagramTurn;pointSelect().disabled=!active||!pointsVerified||!points.length||busy;
+ $('mapCheckpointCreate').disabled=!active||!pointsVerified||busy||!t;
+ $('mapCheckpointDownload').disabled=!p||busy;
+ $('mapCheckpointRestore').disabled=!p||busy||t?.owner!=='tutor'||t?.released===true;
+ const hint=$('mapCheckpointHint');
+ hint.textContent=t?.owner==='tutor'&&!t?.released?'La restauration conserve également une copie de la carte actuelle.':'Pour restaurer, reprenez la main.';
+}
+function renderPoints(){
+ if(!pointsRoot)return;
+ const select=pointSelect(),previous=select.value;
+ select.replaceChildren(new Option(pointsVerified?'Choisir un point de restauration':'Vérification sur le serveur…',''));
+ for(const p of points)select.add(new Option(pointTime(p)+' — '+checkpointLabel(p),p.id));
+ select.value=points.some(p=>p.id===previous)?previous:'';
+ $('mapCheckpointCount').textContent=pointsVerified?' · '+points.length:'';
+ select.disabled=!pointsVerified||!points.length||busy;
+ paintCheckpointButtons();
+}
+function watchCheckpoints(n){
+ if(!pointsRoot||n===pointSession)return;
+ pointStop?.();pointStop=null;pointSession=n;points=[];pointsVerified=false;pointEpoch++;
+ pointsRoot.hidden=!n;pointsRoot.open=false;pointStatus('');renderPoints();
+ if(!n)return;
+ const epoch=pointEpoch,uid=auth.currentUser?.uid;
+ pointStop=onSnapshot(checkpointCollection(n),{includeMetadataChanges:true},s=>{
+  if(epoch!==pointEpoch||auth.currentUser?.uid!==uid)return;
+  if(s.metadata.fromCache||s.metadata.hasPendingWrites){points=[];pointsVerified=false;renderPoints();if(!busy)pointStatus('Connexion au serveur en attente.');return;}
+  points=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(b.at?.toMillis?.()||0)-(a.at?.toMillis?.()||0)||b.revision-a.revision);
+  pointsVerified=true; if(!busy&&(!pointNotice||pointNotice==='Connexion au serveur en attente.'||pointNotice==='Aucun point enregistré pour cette séance.'))pointStatus(points.length?'':'Aucun point enregistré pour cette séance.');renderPoints();
+ },e=>{if(epoch!==pointEpoch)return;points=[];pointsVerified=false;pointStatus('Points indisponibles : '+e.message);renderPoints();});
+}
+if(pointsRoot){
+ pointSelect().onchange=paintCheckpointButtons;
+ $('mapCheckpointCreate').onclick=async()=>{
+  if(!pointContext()||busy||!pointsVerified)return;
+  const n=pointSession,epoch=pointEpoch,uid=auth.currentUser.uid;
+  busy=true;renderPoints();if(cfg)syncTutorTurn(cfg,roster);pointStatus('Création du point…');
+  try{
+   await runTransaction(db,async tx=>{
+    const [cs,ms]=await Promise.all([tx.get(settings),tx.get(mapRef(n))]);const c=cs.data(),m=ms.data();
+    if(epoch!==pointEpoch||auth.currentUser?.uid!==uid||!mapPhase(c,n)||c.diagramTurn?.session!==n)throw Error('La séance ou la connexion a changé.');
+    if(!m)throw Error('Aucune carte sauvegardée.');
+    checkpoint(tx,n,m,'manual',mapCheckpointOwner(c.diagramTurn),mapCheckpointOwner(c.diagramTurn),uid);
+   });
+   if(epoch===pointEpoch)pointStatus('Point créé à partir de la dernière sauvegarde Firebase.');
+  }catch(e){if(epoch===pointEpoch)pointStatus('Échec : '+e.message);}
+  finally{busy=false;if(cfg)syncTutorTurn(cfg,roster);renderPoints();}
+ };
+ $('mapCheckpointDownload').onclick=()=>{
+  const p=selectedPoint();if(!pointContext()||busy||!pointsVerified||!p)return;
+  const url=URL.createObjectURL(new Blob([p.xml],{type:'application/xml'})),a=document.createElement('a');
+  a.href=url;a.download='ECO5063-seance'+pointSession+'-revision'+p.revision+'-'+p.reason+'.drawio';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ };
+ $('mapCheckpointRestore').onclick=async()=>{
+  const p=selectedPoint(),t=cfg?.diagramTurn;
+  if(!pointContext()||busy||!pointsVerified||!p||t?.owner!=='tutor'||t.released)return;
+  if(!confirm('Restaurer le point du '+pointTime(p)+' ('+checkpointLabel(p)+') ? Le dernier état actuel sera sauvegardé avant le remplacement. Seule la carte de cette séance sera modifiée.'))return;
+  const n=pointSession,epoch=pointEpoch,uid=auth.currentUser.uid,token=t.token,newToken=crypto.randomUUID();
+  busy=true;renderPoints();if(cfg)syncTutorTurn(cfg,roster);pointStatus('Sauvegarde de la carte actuelle…');
+  try{
+   if(diagramOpenNow()&&!await diagramFinish())throw Error('Sauvegarde Draw.io impossible. Validez le texte et réessayez.');
+   if(diagramHasDraft())throw Error('Brouillon local non sauvegardé.');
+   if(epoch!==pointEpoch||auth.currentUser?.uid!==uid)throw Error('La séance ou la connexion a changé.');
+   const result=await runTransaction(db,tx=>{
+    if(epoch!==pointEpoch||auth.currentUser?.uid!==uid)throw Error('La séance ou la connexion a changé.');
+    return restoreInTransaction(tx,n,p.id,token,uid,newToken);
+   });
+   if(epoch!==pointEpoch||auth.currentUser?.uid!==uid)return;
+   // Avoid reopening against the old lease while the settings listener catches up.
+   if(cfg?.session===n&&cfg.diagramTurn?.token===token)cfg={...cfg,diagramTurn:result.turn};
+   pointStatus(result.unchanged?'Ce point correspond déjà à la carte actuelle.':'Carte restaurée — révision '+result.revision+'. Une copie de l’ancien état a été conservée.');
+   // If the existing editor was closed for a no-op, enable the same lease again.
+   if(result.unchanged)diagramPermission(false,null);
+  }catch(e){if(epoch===pointEpoch){pointStatus('Restauration interrompue : '+e.message);if(!diagramHasDraft())diagramPermission(false,null);}}
+  finally{busy=false;if(cfg)syncTutorTurn(cfg,roster);renderPoints();}
+ };
+}

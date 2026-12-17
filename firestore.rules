@@ -163,6 +163,35 @@ service cloud.firestore {
   function logSlot(rev){return 'r'+string(rev % 4);}
   function validLogEntry(e,rev){return e is map && e.keys().hasOnly(['revision','at','uid','tutor']) && e.revision==rev && e.at==request.time && e.uid==request.auth.uid && e.tutor==admin();}
   function matchingLog(session,rev){return validLogEntry(getAfter(logPath(session)).data[logSlot(rev)],rev);}
+  // V3.4.22.3 : copies immuables de la carte collective, réservées au tuteur.
+  match /conceptMapBackups/{session}/points/{pointId} {
+   function phaseEight(c){
+    return c.session in [1,2,3] && session=='s'+string(c.session)
+      && c.phase==8 && c.phaseSession==c.session && c.get('resetting',false)==false;
+   }
+   function validPoint(){
+    let d=request.resource.data;
+    let c=get(/databases/$(database)/documents/settings/current).data;
+    let after=getAfter(/databases/$(database)/documents/settings/current).data;
+    let m=d.reason=='start'?getAfter(mapPath(session)).data:get(mapPath(session)).data;
+    return session in ['s1','s2','s3']
+      && d.keys().hasAll(['session','xml','revision','sourceAt','at','reason','fromOwner','toOwner','uid'])
+      && d.keys().hasOnly(['session','xml','revision','sourceAt','at','reason','fromOwner','toOwner','uid'])
+      && d.session is int && session=='s'+string(d.session)
+      && d.reason in ['start','transfer','end','close','manual','beforeRestore']
+      && (phaseEight(c) || (d.reason=='start' && phaseEight(after)))
+      && d.fromOwner in ['','tutor','1','2','3','closed']
+      && d.toOwner in ['','tutor','1','2','3','closed']
+      && d.xml is string && d.xml.size() <= 800000 && d.xml==m.xml
+      && d.revision is int && d.revision>0 && d.revision==m.revision
+      && d.sourceAt==m.get('at',null) && d.uid==request.auth.uid && d.at==request.time;
+   }
+   allow get, list: if admin() && session in ['s1','s2','s3'];
+   allow create: if admin() && validPoint();
+   allow update: if false;
+   allow delete: if admin() && session in ['s1','s2','s3']
+     && get(/databases/$(database)/documents/settings/current).data.get('resetting',false)==true;
+  }
   match /conceptMapLogs/{session} {
    allow get, delete: if admin() && session in ['s1','s2','s3'];
    function validLog(){let m=getAfter(mapPath(session)).data;let rev=m.revision;let slot=logSlot(rev);return mapWriter(session) && session in ['s1','s2','s3'] && m.at==request.time && request.resource.data.keys().hasOnly(['r0','r1','r2','r3']) && validLogEntry(request.resource.data[slot],rev);}

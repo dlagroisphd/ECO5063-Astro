@@ -1,3 +1,4 @@
+import {checkpoint} from './diagram-checkpoints.js?v=34223';
 import {protection,validateProtected} from './diagram-protection.js?v=66protect2';
 import {extendDiagram} from './diagram-continuity.js?v=66protect2';
 import {auth,db} from './common.js';
@@ -49,7 +50,7 @@ async function persist(n,manual=false){
  const raw=drafts.get(n), activeGuard=guard, revision=revisions.get(n)||0;
  if(session===n)status("Enregistrement dans Firebase…");
  const job=(async()=>{try{const xml=activeGuard?await validateProtected(raw,activeGuard):raw;if(new TextEncoder().encode(xml).length>800000)throw Error('Diagramme trop volumineux (800 ko). Téléchargez une copie.');
- await runTransaction(db,async tx=>{const r=ref(n),snap=await tx.get(r),cfg=(await tx.get(doc(db,"settings","current"))).data();if(!writable||lease!==expectedLease||cfg.diagramTurn?.token!==expectedLease||cfg.diagramTurn?.released===true)throw Error("Tour de modification terminé.");if((snap.data()?.revision||0)!==revision)throw Error('Une autre version existe sur le serveur. Téléchargez votre brouillon avant de recharger.');const logRef=doc(db,"conceptMapLogs","s"+n);const next=revision+1;const slot="r"+(next%4);tx.set(r,{xml,revision:next,at:serverTimestamp()});tx.set(logRef,{[slot]:{revision:next,at:serverTimestamp(),uid:auth.currentUser.uid,tutor:cfg.diagramTurn.owner==="tutor"}},{merge:true});});
+ await runTransaction(db,async tx=>{const r=ref(n),snap=await tx.get(r),cfg=(await tx.get(doc(db,"settings","current"))).data();if(!writable||lease!==expectedLease||cfg.diagramTurn?.token!==expectedLease||cfg.diagramTurn?.released===true)throw Error("Tour de modification terminé.");if((snap.data()?.revision||0)!==revision)throw Error('Une autre version existe sur le serveur. Téléchargez votre brouillon avant de recharger.');const logRef=doc(db,"conceptMapLogs","s"+n);const next=revision+1;const slot="r"+(next%4);const data={xml,revision:next,at:serverTimestamp()};tx.set(r,data);if(revision===0&&cfg.diagramTurn.owner==='tutor')checkpoint(tx,n,data,'start','','tutor',auth.currentUser.uid);tx.set(logRef,{[slot]:{revision:next,at:serverTimestamp(),uid:auth.currentUser.uid,tutor:cfg.diagramTurn.owner==="tutor"}},{merge:true});});
  revisions.set(n,revision+1);saved.set(n,raw);if(session===n){status(dirty(n)?'Modifications en attente…':'Dernier XML reçu enregistré dans Firebase à '+new Date().toLocaleTimeString('fr-CA'));}return true;
  }catch(e){if(session===n)status('Échec de sauvegarde : '+e.message+' — brouillon local conservé.');return false;}})();
  pending.set(n,job);const ok=await job;pending.delete(n);if(ok&&dirty(n))schedule(n);return ok;

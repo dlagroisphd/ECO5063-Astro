@@ -15,13 +15,43 @@ import {syncCollaborative} from './collaborative.js?v=34172';
 import {renderPhases,archiveAccess,archiveMessage} from './phases.js?v=342242';
 import {syncTeachingDocuments} from './teaching-student.js?v=66quinquies4fix8';
 import {auth,db,$,status,fail} from './common.js';
-import {signInWithEmailAndPassword,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import {signInWithEmailAndPassword,sendPasswordResetEmail,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import {doc,onSnapshot,runTransaction,getDoc,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 let busy=false;
 let metadata={}; let loadedResources={};
 let stops=[],member=null,config=null,team=null,allowed=false;
 function render(){ syncAssistance(allowed&&member?auth.currentUser?.uid:null,config,member,false); syncStudentPresence(allowed?auth.currentUser?.uid:null); syncSummary(allowed&&member?auth.currentUser?.uid:null,config); try{syncStudentTurn(allowed&&member?auth.currentUser?.uid:null,member,config);}catch(e){console.error("Carte conceptuelle :",e);$("studentDiagram").hidden=true;status("Carte conceptuelle indisponible : "+e.message);} syncCollaborative(allowed && member ? auth.currentUser?.uid : null,member,config); renderPhases(config,!!(allowed && member)); syncTeachingDocuments(allowed && member ? auth.currentUser?.uid : null); $('registration').hidden=!allowed||!!member; $('joinForm').querySelector('button').disabled=config?.teamsLocked===true; $('dashboard').hidden=!allowed||!member; $('archives').hidden=!allowed||!member; if(member){$('identityName').textContent=member.name;$('identityCrown').hidden=!(allowed&&config?.teamsLocked===true&&!config?.resetting&&ids.includes(member.team)&&auth.currentUser?.uid&&config?.captains?.[member.team]===auth.currentUser.uid);$('assignment').textContent=!ids.includes(member.team)?"En attente de répartition par le tuteur":`Équipe ${member.team} — ${panel(config,member.team)?"Panneau "+panel(config,member.team):"Panneau en attente d’attribution"}`;$('budget').textContent=`Crédits documentaires : ${team?.credits??'…'}/3`;renderArchives();}}
-$('loginForm').onsubmit=async e=>{e.preventDefault();try{await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);status('');}catch(e){fail(e)}};
+// Only Firebase Authentication can issue password-reset links. Do not create
+// accounts or grant Firestore access from this public form.
+const resetPasswordButton=$('resetPassword'), resetPasswordStatus=$('resetPasswordStatus');
+const resetRequestedMessage='Si un compte correspond à ce courriel, Firebase vous enverra un lien pour choisir votre mot de passe. Vérifiez aussi vos courriels indésirables.';
+resetPasswordButton.onclick=async()=>{
+ if(resetPasswordButton.disabled||auth.currentUser)return;
+ const email=$('email');
+ email.value=email.value.trim();
+ resetPasswordStatus.textContent='';
+ if(!email.reportValidity())return;
+ resetPasswordButton.disabled=true;
+ resetPasswordStatus.textContent='Envoi de la demande…';
+ try{
+  auth.languageCode='fr';
+  // A return link to this portal, with no login data or query parameters.
+  await sendPasswordResetEmail(auth,email.value,{url:new URL('./',window.location.href).href,handleCodeInApp:false});
+  resetPasswordStatus.textContent=resetRequestedMessage;
+ }catch(e){
+  // Do not disclose whether an address belongs to an existing or disabled account.
+  if(e.code==='auth/user-not-found'||e.code==='auth/user-disabled')resetPasswordStatus.textContent=resetRequestedMessage;
+  else if(e.code==='auth/invalid-email')resetPasswordStatus.textContent='Vérifiez le format de votre courriel UQO.';
+  else if(e.code==='auth/too-many-requests')resetPasswordStatus.textContent='Trop de demandes. Réessayez plus tard.';
+  else if(e.code==='auth/network-request-failed')resetPasswordStatus.textContent='Connexion Internet indisponible. Réessayez.';
+  else resetPasswordStatus.textContent='Impossible de demander un lien pour le moment. Réessayez ou contactez le tuteur.';
+ }finally{resetPasswordButton.disabled=false;}
+};
+$('email').addEventListener('input',()=>{if(!resetPasswordButton.disabled)resetPasswordStatus.textContent='';});
+$('loginForm').onsubmit=async e=>{e.preventDefault();try{await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);resetPasswordStatus.textContent='';status('');}catch(e){
+ if(['auth/invalid-credential','auth/invalid-login-credentials','auth/user-not-found','auth/wrong-password','auth/user-disabled','auth/invalid-email'].includes(e.code))status('Connexion impossible. Vérifiez votre courriel et votre mot de passe, ou demandez un lien de réinitialisation.');
+ else fail(e);
+}};
 $('logout').onclick=async()=>{await Promise.race([stopStudentPresence(),new Promise(r=>setTimeout(r,1200))]);signOut(auth).catch(fail);};
 onAuthStateChanged(auth,u=>{stops.forEach(f=>f());stops=[];member=null;team=null;config=null;allowed=false;metadata={};loadedResources={};$('login').hidden=!!u;$('logout').hidden=!u;render();if(!u)return;let teamStop=()=>{};stops.push(()=>teamStop());stops.push(onSnapshot(doc(db,'allowed',u.uid),s=>{allowed=s.exists();render();if(!allowed)status('Compte non autorisé.');},fail));stops.push(onSnapshot(doc(db,'settings','current'),s=>{config=s.data();render()},fail));stops.push(onSnapshot(doc(db,'members',u.uid),s=>{member=s.data()||null;metadata={};loadedResources={};teamStop();team=null;if(member&&ids.includes(member.team))teamStop=onSnapshot(doc(db,'teams',member.team),t=>{team=t.data();render()},fail);render()},fail));});
 $('joinForm').onsubmit=async e=>{e.preventDefault();try{const uid=auth.currentUser.uid,name=$('name').value.trim();if(!name)throw Error('Nom requis');await runTransaction(db,async tx=>{const m=doc(db,'members',uid),c=doc(db,'settings','current');const [ms,cs]=await Promise.all([tx.get(m),tx.get(c)]);if(ms.exists())throw Error('Déjà inscrit');if(cs.data().teamsLocked||cs.data().resetting)throw Error('Inscriptions verrouillées');tx.set(m,{name,team:''});});status('Inscription enregistrée.')}catch(e){fail(e)}};

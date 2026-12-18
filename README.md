@@ -1,6 +1,6 @@
 # ECO5063 — Astrophysique
 
-**Version actuelle : V3.4.22.4.2**
+**Version actuelle : V3.4.22.4.3**
 
 Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l'Université du Québec en Outaouais : trois séances, trois équipes, neuf panneaux de recherche et une carte conceptuelle cumulative. Le site est hébergé sur GitHub Pages et utilise Firebase pour l'authentification, les documents, les échanges collaboratifs et les présences.
 
@@ -12,6 +12,10 @@ Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l
 Le dépôt `ECO5063-Astro` contient les fichiers du site, à sa racine, ainsi que le dossier `diagram-templates`. Dans GitHub, **Settings → Pages**, sélectionner le déploiement depuis la branche `main`, dossier `/ (root)` (si ce mode est utilisé). Aucun serveur applicatif, compilation ou installation Node.js n'est nécessaire.
 
 Pour une mise à jour incrémentale, ajouter/remplacer uniquement les fichiers livrés dans le ZIP, sans effacer les autres fichiers de l'application. Faire un commit, attendre la fin du déploiement GitHub Pages, puis actualiser le portail avec Ctrl+F5. Les règles Firebase doivent être publiées séparément lorsqu'une version les modifie ; un commit GitHub ne les publie pas.
+
+**V3.4.22.4.3 :** connexion étudiante par courriel UQO ; choix et récupération du mot de passe par le bouton « Choisir / réinitialiser mon mot de passe ». Firebase Authentication envoie le lien officiel de réinitialisation, en français lorsque la langue est disponible, puis l'étudiant choisit son mot de passe sur la page hébergée de Firebase. Le portail n'envoie ni ne stocke de mot de passe par courriel et n'autorise pas d'inscription publique automatique. Les comptes précréés et l'autorisation par UID restent nécessaires.
+
+**Mise à jour depuis V3.4.22.4.2 :** remplacer les trois fichiers du ZIP à la racine de GitHub. Commit : `V3.4.22.4.3 - Courriels UQO et reinitialisation des mots de passe`. Attendre GitHub Pages puis Ctrl+F5 sur le portail étudiant. Aucune modification des règles Firestore ou Realtime Database. Pour préparer les comptes réels, suivre le paragraphe ci-dessous.
 
 **V3.4.22.4.2 :** en phase 6, le compteur de révélation des archives suit les ajustements du chronomètre de séance : +1 min ou +5 min retarde la révélation d'autant, −1 min l'avance d'autant, jusqu'à zéro. Le seuil initial reste de 10 minutes de recherche ; les pauses suspendent les deux compteurs. Réinitialiser le chronomètre avant la révélation ramène le délai à 10 minutes. Une fois le seuil atteint, les ajustements de temps ne verrouillent pas de nouveau les archives ; le tuteur conserve la commande de verrouillage explicite. Les deux portails lisent le même état Firestore, modifié avec le chronomètre dans une seule transaction. Les crédits, archives déjà révélées, autorisations et contrôles serveur ne changent pas.
 
@@ -77,10 +81,25 @@ Si le portail fonctionne déjà, conserver le projet Firebase, les comptes et le
    | `settings/current` | `total` : 12 (nombre), `session` : 1, `phase` : 0, `phaseSession` : 1, `teamsLocked` : false, `workbookOpen` : false, `archivesOpen` : false, `archiveMode` : locked (chaîne) |
    | `teams/1`, `teams/2`, `teams/3` | `count` : 0 (nombre), `credits` : 3 (nombre), `revealed` : tableau vide |
 
-6. Créer les comptes étudiants autorisés dans Authentication avec leur courriel institutionnel et un mot de passe individuel. Pour chaque compte, créer le document `allowed/<UID étudiant>` dans Firestore (par exemple champ chaîne `role: etudiant`). L'autorisation repose sur l'existence de ce document ; ne pas ajouter les UID étudiants à `admins`. Le prénom/nom affiché à l'inscription est stocké dans `members/<UID>` (champs `name`, `team`).
+6. Créer les comptes étudiants autorisés selon la procédure « Comptes étudiants réels » ci-dessous. L'autorisation repose sur l'existence du document `allowed/<UID étudiant>`. Ne pas ajouter les UID étudiants à `admins`.
 7. Importer les documents et archives privés depuis le portail tuteur, puis effectuer les vérifications de la section 6 avant le début des séances.
 
 Pour vérifier plusieurs rôles sur un même ordinateur, utiliser des profils de navigateur distincts (ou une session privée séparée). Les onglets ordinaires d'un même profil peuvent partager la session Firebase et provoquer des changements de compte. Les étudiants n'ont pas besoin d'une fenêtre privée pour leur utilisation habituelle.
+
+### Comptes étudiants réels (avant le début de la session)
+
+La procédure concerne les comptes Authentication et Firestore du projet existant, pas le dépôt GitHub. Ne jamais déposer une liste de courriels ou de mots de passe dans GitHub.
+
+1. Si seuls des essais ont été réalisés, exporter/sauvegarder tout travail à conserver, fermer les portails étudiants, puis effectuer la réinitialisation pédagogique depuis le portail tuteur. Elle conserve les inscriptions et les comptes : il faut donc gérer séparément les anciennes identités. Ne pas effectuer cette réinitialisation sur une classe en activité.
+2. Dans **Firebase Console → Authentication → Users**, utiliser **Add user** pour créer chaque compte avec son adresse institutionnelle réelle et un mot de passe initial individuel et aléatoire, suffisamment robuste. Ne pas réutiliser de mot de passe de l'UQO ni transmettre ce mot de passe initial. Si un compte réel existe déjà, conserver son UID.
+3. Copier l'UID exact créé pour chaque étudiant. Dans **Firestore Database → Data → allowed**, ajouter un document dont l'identifiant est cet UID (champ chaîne `role: etudiant`). Ne pas mettre l'adresse courriel comme identifiant du document. Le tutorat conserve son UID et son document `admins`.
+4. Pour préinscrire un prénom réel, créer facultativement `members/<le même UID>`, avec deux champs chaîne : `name` (prénom réel), `team` (chaîne vide). Sinon l'étudiant choisira son prénom à la première connexion, tant que les équipes ne sont pas verrouillées.
+5. Retirer les autorisations des comptes fictifs en supprimant leurs seuls documents `allowed/<ancien UID>` ; désactiver leurs comptes dans Authentication. Si les anciennes inscriptions sont uniquement des données d'essai et que l'export/réinitialisation a été fait, supprimer également leurs seuls documents `members/<ancien UID>` pour éviter de les retrouver dans la constitution d'équipes. Ne pas toucher à l'identité du tuteur. Conserver le nombre attendu d'étudiants dans `settings/current.total`.
+6. Vérifier dans **Authentication → Settings → Authorized domains** que `dlagroisphd.github.io` est autorisé. Conserver Email/Password actif. Dans **Templates → Password reset**, conserver le lien d'action Firebase par défaut ; le message peut être personnalisé en français sans supprimer le lien de réinitialisation. Activer la protection contre l'énumération des adresses si disponible et vérifier le fonctionnement de la connexion.
+7. Transmettre aux étudiants uniquement l'URL du portail, et leur demander de saisir leur courriel puis de cliquer sur « Choisir / réinitialiser mon mot de passe ». Ils suivent le lien reçu, choisissent un nouveau mot de passe puis se connectent au portail.
+8. Faire d'abord une validation avec un compte étudiant et une adresse de test que le tuteur contrôle : réception du courriel, choix du mot de passe, connexion, inscription et récupération après déconnexion. Vérifier qu'un compte sans autorisation `allowed` ne voit aucun document pédagogique. Le formulaire de réinitialisation répond de façon neutre pour les adresses non reconnues. L'envoi effectif dépend de Firebase et de la messagerie institutionnelle.
+
+Documentation Firebase : https://firebase.google.com/docs/auth/web/manage-users ; https://firebase.google.com/docs/auth/web/passing-state-in-email-actions
 
 ## 2. Préparation des séances
 

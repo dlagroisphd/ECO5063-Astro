@@ -1,6 +1,6 @@
 # ECO5063 — Astrophysique
 
-**Version actuelle : V3.4.22.4.3**
+**Version actuelle : V3.4.22.4.4**
 
 Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l'Université du Québec en Outaouais : trois séances, trois équipes, neuf panneaux de recherche et une carte conceptuelle cumulative. Le site est hébergé sur GitHub Pages et utilise Firebase pour l'authentification, les documents, les échanges collaboratifs et les présences.
 
@@ -12,6 +12,10 @@ Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l
 Le dépôt `ECO5063-Astro` contient les fichiers du site, à sa racine, ainsi que le dossier `diagram-templates`. Dans GitHub, **Settings → Pages**, sélectionner le déploiement depuis la branche `main`, dossier `/ (root)` (si ce mode est utilisé). Aucun serveur applicatif, compilation ou installation Node.js n'est nécessaire.
 
 Pour une mise à jour incrémentale, ajouter/remplacer uniquement les fichiers livrés dans le ZIP, sans effacer les autres fichiers de l'application. Faire un commit, attendre la fin du déploiement GitHub Pages, puis actualiser le portail avec Ctrl+F5. Les règles Firebase doivent être publiées séparément lorsqu'une version les modifie ; un commit GitHub ne les publie pas.
+
+**V3.4.22.4.4 :** le suivi en direct du tuteur suit l'ordre croissant des panneaux de la séance consultée, comme la synthèse collective (1–2–3, 4–5–6 ou 7–8–9). Les en-têtes présentent le panneau puis l'équipe responsable. Les colonnes sont réordonnées automatiquement dès la mise à jour des attributions verrouillées ; sans attribution verrouillée, l'ordre initial des équipes est conservé. Les écouteurs des réponses, des curseurs et des présences restent attachés aux équipes d'origine.
+
+**Mise à jour depuis V3.4.22.4.3 :** remplacer les quatre fichiers du ZIP à la racine de GitHub. Commit : `V3.4.22.4.4 - Ordre des panneaux dans le suivi en direct`. Attendre GitHub Pages puis Ctrl+F5 côté tuteur. Aucune modification Firebase ; aucune réattribution nécessaire.
 
 **V3.4.22.4.3 :** connexion étudiante par courriel UQO ; choix et récupération du mot de passe par le bouton « Choisir / réinitialiser mon mot de passe ». Firebase Authentication envoie le lien officiel de réinitialisation, en français lorsque la langue est disponible, puis l'étudiant choisit son mot de passe sur la page hébergée de Firebase. Le portail n'envoie ni ne stocke de mot de passe par courriel et n'autorise pas d'inscription publique automatique. Les comptes précréés et l'autorisation par UID restent nécessaires.
 

@@ -31,13 +31,28 @@ const passwordOpen=$('changePasswordOpen'), passwordSubmit=$('changePasswordSubm
 const passwordFeedback=$('changePasswordFeedback'), passwordResult=$('changePasswordResult');
 let passwordOwner=null, passwordAttempt=0, passwordBusy=false, passwordResultOwner=null;
 const passwordFields=[$('currentPassword'),$('newPassword'),$('confirmPassword')];
-function clearPasswordFields(){passwordFields.forEach(field=>{field.value='';});}
+const revealFields=[$('password'),...passwordFields];
+function setPasswordVisible(field,visible){
+ const button=$('toggle-'+field.id);
+ field.type=visible?'text':'password';
+ button.setAttribute('aria-pressed',String(visible));
+ const label=button.getAttribute('aria-label');
+ button.title=visible?label.replace(/^Afficher/,'Masquer'):label;
+}
+function maskAllPasswords(){revealFields.forEach(field=>setPasswordVisible(field,false));}
+revealFields.forEach(field=>{
+ const button=$('toggle-'+field.id);
+ button.onclick=()=>{if(!field.disabled)setPasswordVisible(field,field.type==='password');};
+ field.addEventListener('invalid',()=>maskAllPasswords());
+});
+
+function clearPasswordFields(){passwordFields.forEach(field=>{field.value='';setPasswordVisible(field,false);});}
 function resetPasswordDialog(){
  passwordAttempt++;
  passwordBusy=false;
  passwordSubmit.disabled=false;
  $('changePasswordClose').disabled=false;
- passwordFields.forEach(field=>{field.disabled=false;});
+ passwordFields.forEach(field=>{field.disabled=false;$('toggle-'+field.id).disabled=false;});
  clearPasswordFields();
  passwordFeedback.textContent='';
  passwordOwner=null;
@@ -67,13 +82,14 @@ passwordForm.onsubmit=async e=>{
  const user=auth.currentUser;
  if(!allowed||!user?.email||user.uid!==passwordOwner){resetPasswordDialog();return;}
  const [current,next,confirmation]=passwordFields.map(field=>field.value);
+ maskAllPasswords();
  passwordFeedback.textContent='';
  if(!current||next.length<12){passwordFeedback.textContent='Choisissez un nouveau mot de passe d’au moins 12 caractères.';return;}
  if(next!==confirmation){passwordFeedback.textContent='Les deux nouveaux mots de passe ne correspondent pas.';return;}
  if(next===current){passwordFeedback.textContent='Le nouveau mot de passe doit être différent du mot de passe actuel.';return;}
  const attempt=++passwordAttempt;
  passwordBusy=true;passwordSubmit.disabled=true;$('changePasswordClose').disabled=true;
- passwordFields.forEach(field=>{field.disabled=true;});
+ passwordFields.forEach(field=>{field.disabled=true;$('toggle-'+field.id).disabled=true;});
  passwordFeedback.textContent='Modification en cours…';
  const isCurrent=()=>passwordAttempt===attempt&&passwordOwner===user.uid&&auth.currentUser?.uid===user.uid&&allowed&&passwordDialog.open;
  try{
@@ -100,15 +116,15 @@ passwordForm.onsubmit=async e=>{
   passwordFeedback.textContent=messages[error.code]||'Modification impossible. Réessayez ou contactez le tuteur.';
   clearPasswordFields();
  }finally{
-  if(passwordAttempt===attempt){passwordBusy=false;passwordSubmit.disabled=false;$('changePasswordClose').disabled=false;passwordFields.forEach(field=>{field.disabled=false;});}
+  if(passwordAttempt===attempt){passwordBusy=false;passwordSubmit.disabled=false;$('changePasswordClose').disabled=false;passwordFields.forEach(field=>{field.disabled=false;$('toggle-'+field.id).disabled=false;});}
  }
 };
-$('loginForm').onsubmit=async e=>{e.preventDefault();try{await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);$('password').value='';passwordHelpStatus.textContent='';status('');}catch(e){
+$('loginForm').onsubmit=async e=>{e.preventDefault();setPasswordVisible($('password'),false);try{await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);$('password').value='';passwordHelpStatus.textContent='';status('');}catch(e){
  if(['auth/invalid-credential','auth/invalid-login-credentials','auth/user-not-found','auth/wrong-password','auth/user-disabled','auth/invalid-email'].includes(e.code))status('Connexion impossible. Vérifiez votre courriel et votre mot de passe, ou contactez le tuteur.');
  else fail(e);
 }};
 $('logout').onclick=async()=>{await Promise.race([stopStudentPresence(),new Promise(r=>setTimeout(r,1200))]);signOut(auth).catch(fail);};
-onAuthStateChanged(auth,u=>{resetPasswordDialog();passwordResultOwner=null;passwordResult.textContent='';stops.forEach(f=>f());stops=[];member=null;team=null;config=null;allowed=false;metadata={};loadedResources={};$('login').hidden=!!u;$('logout').hidden=!u;render();if(!u)return;let teamStop=()=>{};stops.push(()=>teamStop());stops.push(onSnapshot(doc(db,'allowed',u.uid),s=>{allowed=s.exists();render();if(!allowed)status('Compte non autorisé.');},fail));stops.push(onSnapshot(doc(db,'settings','current'),s=>{config=s.data();render()},fail));stops.push(onSnapshot(doc(db,'members',u.uid),s=>{member=s.data()||null;metadata={};loadedResources={};teamStop();team=null;if(member&&ids.includes(member.team))teamStop=onSnapshot(doc(db,'teams',member.team),t=>{team=t.data();render()},fail);render()},fail));});
+onAuthStateChanged(auth,u=>{maskAllPasswords();$('password').value='';resetPasswordDialog();passwordResultOwner=null;passwordResult.textContent='';stops.forEach(f=>f());stops=[];member=null;team=null;config=null;allowed=false;metadata={};loadedResources={};$('login').hidden=!!u;$('logout').hidden=!u;render();if(!u)return;let teamStop=()=>{};stops.push(()=>teamStop());stops.push(onSnapshot(doc(db,'allowed',u.uid),s=>{allowed=s.exists();render();if(!allowed)status('Compte non autorisé.');},fail));stops.push(onSnapshot(doc(db,'settings','current'),s=>{config=s.data();render()},fail));stops.push(onSnapshot(doc(db,'members',u.uid),s=>{member=s.data()||null;metadata={};loadedResources={};teamStop();team=null;if(member&&ids.includes(member.team))teamStop=onSnapshot(doc(db,'teams',member.team),t=>{team=t.data();render()},fail);render()},fail));});
 $('joinForm').onsubmit=async e=>{e.preventDefault();try{const uid=auth.currentUser.uid,name=$('name').value.trim();if(!name)throw Error('Nom requis');await runTransaction(db,async tx=>{const m=doc(db,'members',uid),c=doc(db,'settings','current');const [ms,cs]=await Promise.all([tx.get(m),tx.get(c)]);if(ms.exists())throw Error('Déjà inscrit');if(cs.data().teamsLocked||cs.data().resetting)throw Error('Inscriptions verrouillées');tx.set(m,{name,team:''});});status('Inscription enregistrée.')}catch(e){fail(e)}};
 
 function renderArchives(){

@@ -1,6 +1,6 @@
 # ECO5063 — Astrophysique
 
-**Version actuelle : V3.4.22.4.6**
+**Version actuelle : V3.4.23.1**
 
 Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l'Université du Québec en Outaouais : trois séances, trois équipes, neuf panneaux de recherche et une carte conceptuelle cumulative. Le site est hébergé sur GitHub Pages et utilise Firebase pour l'authentification, les documents, les échanges collaboratifs et les présences.
 
@@ -12,6 +12,16 @@ Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l
 Le dépôt `ECO5063-Astro` contient les fichiers du site, à sa racine, ainsi que le dossier `diagram-templates`. Dans GitHub, **Settings → Pages**, sélectionner le déploiement depuis la branche `main`, dossier `/ (root)` (si ce mode est utilisé). Aucun serveur applicatif, compilation ou installation Node.js n'est nécessaire.
 
 Pour une mise à jour incrémentale, ajouter/remplacer uniquement les fichiers livrés dans le ZIP, sans effacer les autres fichiers de l'application. Faire un commit, attendre la fin du déploiement GitHub Pages, puis actualiser le portail avec Ctrl+F5. Les règles Firebase doivent être publiées séparément lorsqu'une version les modifie ; un commit GitHub ne les publie pas.
+
+**V3.4.23.1 — Construction libre des cartes conceptuelles :** les trois gabarits conservent leurs concepts de départ et d'arrivée, les titres et les encadrés pointillés colorés des panneaux, sans concept intermédiaire ni flèche préplacés. Les éléments de structure ne sont pas éditables ou supprimables par les commandes ordinaires de Draw.io ; les concepts de transition restent raccordables. La palette native de gauche propose « Ajouter concept » (rectangle éditable) et « Ajouter flèche » (connecteur plein ou pointillé). Glisser-déposer un élément, raccorder les extrémités des flèches aux concepts et double-cliquer pour écrire un concept ou le mécanisme sur un lien. Les formes classiques restent disponibles via « Plus de formes ». En cas d'échec de l'initialisation avec la configuration personnalisée, l'éditeur retente le chargement avec sa palette classique, sans effacer le brouillon.
+
+La carte reste cumulative : le concept final d'une séance sert de point de départ à la suivante, les extensions ajoutées sous la carte antérieure sont vides, et la protection des portions précédentes lorsque les capitaines modifient la carte reste active. Les tours, sauvegardes automatiques, points de restauration, références et exports existants ne changent pas. Les annotations du tuteur et la publication d'une carte corrigée par séance feront l'objet de versions distinctes.
+
+**Mise à jour depuis V3.4.22.4.6 :** remplacer/ajouter les dix fichiers de la racine et les trois fichiers sous `diagram-templates/` livrés dans le ZIP, en conservant ce chemin. Commit : `V3.4.23.1 - Cartes conceptuelles libres et palette Draw.io`. Attendre GitHub Pages puis Ctrl+F5 dans les deux portails. Aucune modification Firebase (règles, données, comptes ou configuration).
+
+**Cartes déjà enregistrées :** elles restent intactes. La palette s'applique aux cartes existantes, mais un gabarit épuré ne sert qu'à la première création de la carte d'une séance. Pour tester entièrement depuis la séance 1 avec des données de simulation jetables, fermer les portails étudiants, sauvegarder les données utiles puis, uniquement si souhaité, utiliser la réinitialisation pédagogique complète dans Maintenance. Cette opération efface le travail des trois séances, dont les équipes, attributions, réponses et cartes ; les comptes et les documents importés sont conservés et les PDF étudiants dépubliés. Reconstituer les équipes et attributions pour les essais. Ne pas réinitialiser une séance réelle pour obtenir la nouvelle palette.
+
+**Validation après déploiement :** ouvrir la phase 8 en séance 1 (nouvelle carte), vérifier les trois zones vides et les deux concepts, ajouter un concept et des liens pleins et pointillés, attendre la sauvegarde puis transmettre la main à un capitaine. Vérifier la palette de ce dernier et la lecture seule des autres étudiants. Recharger, poursuivre en séances 2 et 3 et vérifier la continuité, les nouvelles zones vides et la protection des cartes antérieures. Les droits d'export actuels ne changent pas.
 
 **V3.4.22.4.6 :** l'outil Python privé génère des mots de passe temporaires de 12 caractères aléatoires (majuscule, minuscule, chiffre et caractère spécial), aussi bien lors de la création que lors d'une réinitialisation. Le mot de passe personnel choisi par l'étudiant conserve son minimum de 12 caractères. Une icône œil permet d'afficher ou de masquer chacun des quatre champs de mot de passe (connexion, actuel, nouveau, confirmation). La saisie est masquée par défaut, et de nouveau lors de la soumission, de la fermeture du formulaire de modification ou d'un changement de compte. Les mots de passe existants restent valides, même ceux générés dans la version précédente.
 

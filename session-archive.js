@@ -7,7 +7,7 @@ import {doc,getDocFromServer,collection,getDocsFromServer} from 'https://www.gst
 import {inspect,plain} from './contributions.js?v=3418';
 import {makeZip,textPdf,mapPdf} from './archive-formats.js?v=3421';
 import {flushTutorNotes,notesHaveDraft} from './tutor-notes.js?v=34211';
-import {diagramHasDraft} from './diagram-admin.js?v=342322';
+import {diagramHasDraft} from './diagram-admin.js?v=342323';
 import {readHelpJournal,formatHelpEntry} from './help-journal.js?v=34211';
 const root=$('sessionArchiveSetup'),button=$('sessionArchiveDownload'),message=$('sessionArchiveStatus');
 let ctx=null,busy=false,epoch=0;

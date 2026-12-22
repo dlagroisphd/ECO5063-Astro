@@ -1,5 +1,6 @@
 // View-only navigation for the single cumulative graph. Nothing is persisted.
 import {graph} from './diagram-continuity.js?v=66protect2';
+import {targetRegion} from './diagram-targets.js?v=34232';
 export const diagramOrigin='https://embed.diagrams.net';
 const root=document.getElementById('mapNavigation'),status=document.getElementById('mapNavigationStatus');
 const buttons=root?[...root.querySelectorAll('[data-map-focus]')]:[];
@@ -114,9 +115,25 @@ export async function focusSection(section){
  try{current.frame.contentWindow.postMessage(JSON.stringify(action),diagramOrigin);}
  catch{clearTimeout(ack.timer);ack=null;note('Recentrage indisponible. Utilisez les commandes de Draw.io.');}
 }
+// Locate the same cell in the currently displayed (possibly newer) XML.
+export async function focusMapTarget(id){
+ if(!id)return focusSection(0);
+ const current=target,serial=++sequence;
+ if(!current){note('Carte en cours de chargement. Réessayez.');return;}
+ if(ack){clearTimeout(ack.timer);ack=null;}
+ if(current.busy()){note('Une opération sur la carte est en cours. Réessayez ensuite.');return;}
+ let region;
+ try{region=await targetRegion(current.xmlGetter(),id);}catch{}
+ if(target!==current||sequence!==serial||current.busy())return;
+ if(!region){note('Élément supprimé ou non localisable dans cette version de la carte.');return;}
+ note('Localisation…');
+ ack={event:'viewbox',section:null,timer:setTimeout(()=>{ack=null;note('Localisation non confirmée par Draw.io.');},4000)};
+ try{current.frame.contentWindow.postMessage(JSON.stringify({action:'viewbox',viewbox:region}),diagramOrigin);}
+ catch{clearTimeout(ack.timer);ack=null;note('Localisation indisponible.');}
+}
 export function navigationReply(frame,m){
  if(target?.frame!==frame||!ack||m?.event!==ack.event)return;
- clearTimeout(ack.timer);choice=requested=ack.section;ack=null;note();paint();
+ clearTimeout(ack.timer);if(ack.section===null)choice=-1;else choice=requested=ack.section;ack=null;note();paint();
 }
 for(const b of buttons)b.onclick=()=>focusSection(Number(b.dataset.mapFocus));
 paint();

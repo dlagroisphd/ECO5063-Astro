@@ -1,5 +1,5 @@
 import {conceptPaletteConfig,editorUrl} from './diagram-palette.js?v=342311';
-import {navigationLoadOptions,attachNavigation,detachNavigation,navigationUnavailable,navigationReply,setNavigationContext} from './diagram-navigation.js?v=34224';
+import {navigationLoadOptions,attachNavigation,detachNavigation,navigationUnavailable,navigationReply,setNavigationContext} from './diagram-navigation.js?v=34232';
 import {checkpoint} from './diagram-checkpoints.js?v=34223';
 import {protection,validateProtected} from './diagram-protection.js?v=66protect2';
 import {extendDiagram} from './diagram-continuity.js?v=66protect2';

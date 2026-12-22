@@ -1,5 +1,5 @@
 import {checkpoint,mapRef,mapCheckpointOwner} from './diagram-checkpoints.js?v=34223';
-import {diagramOpenNow,diagramFinish,diagramHasDraft} from './diagram-admin.js?v=342311';
+import {diagramOpenNow,diagramFinish,diagramHasDraft} from './diagram-admin.js?v=34232';
 import {assignment,validAssignment,locked,panel,label,ids} from './assignments.js?v=66bis-revised2';
 import {auth,db,$,fail,status} from './common.js';
 import {doc,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';

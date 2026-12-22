@@ -198,6 +198,35 @@ service cloud.firestore {
    allow create: if validLog() && request.resource.data.keys().size()==1;
    allow update: if validLog() && request.resource.data.diff(resource.data).affectedKeys().hasOnly([logSlot(getAfter(mapPath(session)).data.revision)]);
   }
+  // V3.4.23.2 — remarques pédagogiques partagées, séparées de la carte et du bail Draw.io.
+  match /conceptMapAnnotations/{session}/entries/{entryId} {
+   function validSlot(){return session in ['s1','s2','s3'];}
+   function validAnnotation(){
+    let d=request.resource.data;
+    return validSlot() && mapVisible(session)
+      && d.keys().hasAll(['session','targetId','targetKind','targetLabel','text','kind','state','mapRevision','revision','createdAt','updatedAt'])
+      && d.keys().hasOnly(['session','targetId','targetKind','targetLabel','text','kind','state','mapRevision','revision','createdAt','updatedAt'])
+      && d.session is int && session=='s'+string(d.session)
+      && d.targetKind in ['map','panel','concept','edge']
+      && d.targetId is string && d.targetId.size()<=200
+      && ((d.targetKind=='map' && d.targetId=='') || (d.targetKind!='map' && d.targetId.size()>0))
+      && d.targetLabel is string && d.targetLabel.size()>0 && d.targetLabel.size()<=180
+      && d.text is string && d.text.size()>0 && d.text.size()<=600
+      && d.kind in ['correct','clarify'] && d.state in ['open','resolved']
+      && d.mapRevision is int && d.mapRevision>0 && d.revision is int && d.revision>0
+      && d.createdAt is timestamp && d.updatedAt==request.time;
+   }
+   // A student's editing lease never gives access to writing these notes.
+   allow get, list: if validSlot() && (admin() || (registeredStudent() && mapVisible(session) && get(memberPath()).data.team in ['1','2','3']));
+   allow create: if admin() && validAnnotation()
+      && request.resource.data.state=='open' && request.resource.data.revision==1
+      && request.resource.data.createdAt==request.time
+      && request.resource.data.mapRevision<=get(mapPath(session)).data.revision;
+   allow update: if admin() && validAnnotation()
+      && request.resource.data.revision==resource.data.revision+1
+      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text','kind','state','revision','updatedAt']);
+   allow delete: if admin() && validSlot() && (mapVisible(session) || get(/databases/$(database)/documents/settings/current).data.get('resetting',false)==true);
+  }
   match /conceptMaps/{session} {
    allow delete: if admin() && session in ['s1','s2','s3'];
    allow get: if admin() || (registeredStudent() && (mapVisible(session) || previousMapForCaptain(session)));

@@ -2,11 +2,11 @@
 import {auth,db,$} from './common.js';
 import {locked,ids,label,panel} from './assignments.js?v=66bis-revised2';
 import {sessions} from './session-map.js?v=65bis';
-import {doc,getDocFromServer} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+import {doc,getDocFromServer,collection,getDocsFromServer} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 import {inspect,plain} from './contributions.js?v=3418';
 import {makeZip,textPdf,mapPdf} from './archive-formats.js?v=3421';
 import {flushTutorNotes,notesHaveDraft} from './tutor-notes.js?v=34211';
-import {diagramHasDraft} from './diagram-admin.js?v=342311';
+import {diagramHasDraft} from './diagram-admin.js?v=34232';
 import {readHelpJournal,formatHelpEntry} from './help-journal.js?v=34211';
 const root=$('sessionArchiveSetup'),button=$('sessionArchiveDownload'),message=$('sessionArchiveStatus');
 let ctx=null,busy=false,epoch=0;
@@ -100,6 +100,15 @@ button.onclick=async()=>{
   const noteBlocks=[];for(const [k,title] of Object.entries({general:'Notes générales',team1:'Équipe 1',team2:'Équipe 2',team3:'Équipe 3'})){addText(noteBlocks,title,true);addText(noteBlocks,notes?.[k]||'Aucune note.');}
   addText(noteBlocks,'Journal des demandes d’assistance',true);addText(noteBlocks,journal.length?journal.map(formatHelpEntry).join('\n'):'Aucune demande enregistrée.');
   add('05_Notes_pedagogiques_privees.txt',flatten(noteBlocks));await addPdf('05_Notes_pedagogiques_privees.pdf','Carnet pédagogique',noteBlocks);
+  try{
+   const snapshot=await getDocsFromServer(collection(db,'conceptMapAnnotations','s'+n,'entries'));check();
+   const remarks=snapshot.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.createdAt?.toMillis?.()||0)-(b.createdAt?.toMillis?.()||0));
+   const labels={correct:'À corriger',clarify:'À préciser'};
+   add('03_Remarques_du_tuteur.txt',remarks.length?remarks.map(a=>[
+    (a.state==='resolved'?'Résolue':'À traiter')+' — '+labels[a.kind]+' — '+a.targetLabel+' (rév. carte '+a.mapRevision+')',
+    a.updatedAt?.toDate?.().toLocaleString('fr-CA',{timeZone:'America/Toronto'})||'',a.text
+   ].join('\n')).join('\n\n'):'Aucune remarque enregistrée.');
+  }catch(e){check();warnings.push('Remarques de la carte non archivées : '+e.message);}
   if(map?.xml){
    add('03_Carte_conceptuelle.drawio',map.xml);
    try{status('Conversion de la carte cumulative en PDF…');const png=await pngFromDrawio(map.xml,valid);check();const pdf=await mapPdf(png);add('03_Carte_conceptuelle.pdf',new Uint8Array(await pdf.arrayBuffer()));}

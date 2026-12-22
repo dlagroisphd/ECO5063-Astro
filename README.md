@@ -1,6 +1,6 @@
 # ECO5063 — Astrophysique
 
-**Version actuelle : V3.4.23.3.6**
+**Version actuelle : V3.4.23.3.7**
 
 Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l'Université du Québec en Outaouais : trois séances, trois équipes, neuf panneaux de recherche et une carte conceptuelle cumulative. Le site est hébergé sur GitHub Pages et utilise Firebase pour l'authentification, les documents, les échanges collaboratifs et les présences.
 
@@ -12,6 +12,10 @@ Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l
 Le dépôt `ECO5063-Astro` contient les fichiers du site, à sa racine, ainsi que le dossier `diagram-templates`. Dans GitHub, **Settings → Pages**, sélectionner le déploiement depuis la branche `main`, dossier `/ (root)` (si ce mode est utilisé). Aucun serveur applicatif, compilation ou installation Node.js n'est nécessaire.
 
 Pour une mise à jour incrémentale, ajouter/remplacer uniquement les fichiers livrés dans le ZIP, sans effacer les autres fichiers de l'application. Faire un commit, attendre la fin du déploiement GitHub Pages, puis actualiser le portail avec Ctrl+F5. Les règles Firebase doivent être publiées séparément lorsqu'une version les modifie ; un commit GitHub ne les publie pas.
+
+**V3.4.23.3.7 — Carnet de notes de la séance active :** suppression du sélecteur « Séance consultée ». Le carnet et le journal des demandes d'aide suivent la séance active de Configuration, en conservant l'état ouvert ou réduit. Le numéro de séance reste indiqué dans le carnet. Les quatre champs, leur sauvegarde automatique, le bouton de sauvegarde et la protection contre les conflits sont conservés. Un changement de séance dans Configuration attend la confirmation des notes de la séance active et se bloque si la sauvegarde échoue. Si une autre fenêtre modifie la séance active, les brouillons antérieurs sont conservés en mémoire et une sauvegarde est tentée sur leur séance d'origine ; le carnet signale les notes non confirmées des autres séances pour permettre d'y revenir par Configuration. L'archivage vérifie toujours tous les brouillons et la déconnexion conserve l'avertissement existant. Aucune note enregistrée ni demande d'aide n'est transférée d'une séance à l'autre.
+
+**Mise à jour depuis V3.4.23.3.6 :** remplacer les cinq fichiers du ZIP à la racine de GitHub. Commit : `V3.4.23.3.7 - Carnet de notes de la seance active`. Attendre GitHub Pages et actualiser le portail tuteur avec Ctrl+F5. Aucun changement Firebase ni réinitialisation. Tester le carnet ouvert et réduit, rédiger une note puis changer de séance dans Configuration avant le délai d'autosauvegarde, vérifier les notes et le journal d'assistance de chaque séance ainsi que l'archivage. En cas de conflit, revenir à la séance signalée et traiter le brouillon avant de quitter l'onglet. Les tests locaux simulent Firestore ; vérifier également les transitions sur le portail déployé.
 
 **V3.4.23.3.6 — Suivi en direct de la séance active :** suppression du sélecteur « Séance consultée » dans le portail tuteur. Le suivi de la rédaction utilise exclusivement la séance confirmée dans Configuration. Lors d'un changement de séance, même lorsque le suivi reste ouvert, les anciens abonnements aux réponses et aux présences sont arrêtés, les trois colonnes sont reconstruites dans l'ordre des panneaux de la nouvelle séance et les noms des équipiers et les réponses correspondantes sont chargés. Les mises à jour de configuration sans changement de séance ne reconstruisent pas la grille. Le numéro de séance active est indiqué discrètement dans le message d'état. Les réponses restent accessibles en lecture seule lorsque le document est verrouillé ; le suivi des présences conserve ses conditions antérieures.
 

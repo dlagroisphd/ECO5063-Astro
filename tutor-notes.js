@@ -6,18 +6,20 @@ const blank=()=>Object.fromEntries(Object.keys(fields).map(k=>[k,'']));
 const read=d=>Object.fromEntries(Object.keys(fields).map(k=>[k,typeof d?.[k]==='string'?d[k]:'']));
 const same=(a,b)=>Object.keys(fields).every(k=>a[k]===b[k]);
 const records=new Map();
-let uid=null,active=null,stop=null,journalStop=null,expanded=false,courseSession=0;
+let uid=null,active=null,stop=null,journalStop=null,expanded=false;
 const path=n=>doc(db,'tutorNotes','s'+n);
 const dirty=r=>!same(r.draft,r.saved);
 const valid=r=>!!r&&uid===r.uid&&auth.currentUser?.uid===r.uid&&records.get(r.n)===r;
 function paint(update=false){
  root.hidden=!active;body.hidden=!expanded;toggle.textContent=expanded?'Réduire le carnet de notes':'Ouvrir le carnet de notes';toggle.setAttribute('aria-expanded',String(expanded));
  if(!active){for(const id of Object.values(fields)){$(id).value='';$(id).disabled=true;}$('notesCompactStatus').textContent='';$('notesStatus').textContent='';return;}
- const r=active;$('notesSession').value=String(r.n);
+ const r=active;
  $('notesContext').textContent='Séance '+r.n+' — notes privées, réservées au tuteur.';
  for(const [k,id] of Object.entries(fields)){if(update)$(id).value=r.draft[k];$(id).disabled=!r.ready;}
  const message=r.error||(r.job?'Enregistrement…':!r.ready?'Vérification sur le serveur…':dirty(r)?'Modifications à sauvegarder.':'Notes enregistrées.');
- $('notesStatus').textContent=message;$('notesCompactStatus').textContent=message;
+ const others=[...records.values()].filter(v=>v!==r&&(dirty(v)||v.job));
+ const background=others.length?' · Notes non confirmées : séance'+(others.length>1?'s ':' ')+others.map(v=>v.n).sort((a,b)=>a-b).join(', ')+'. Revenez à la séance concernée dans Configuration si le message persiste.':'';
+ $('notesStatus').textContent=message+background;$('notesCompactStatus').textContent=message+background;
  $('notesSave').disabled=!r.ready||!!r.job||!dirty(r)||r.conflict;
  $('notesReload').hidden=!r.conflict;
 }
@@ -50,31 +52,43 @@ async function save(r){
   tx.set(path(r.n),{session:r.n,...value,revision:rev+1,updatedAt:serverTimestamp(),updatedBy:r.uid});
  });
  r.job=work.then(()=>{if(valid(r)){r.saved=value;r.revision=rev+1;r.error='';}return true;},e=>{if(valid(r))r.error='Sauvegarde impossible : '+(e.message||e);return false;});
- if(active===r)paint();
+ if(valid(r))paint();
  const ok=await r.job;r.job=null;
  if(valid(r)&&ok&&dirty(r))schedule(r);
- if(active===r)paint();return ok;
+ if(valid(r))paint();return ok;
 }
 export function notesHaveDraft(){return [...records.values()].some(r=>dirty(r)||r.job);}
 export async function flushTutorNotes(){
  for(const r of records.values())if(dirty(r)||r.job){if(!await save(r))return false;}
  return !notesHaveDraft();
 }
+// Configuration can revisit a previous session with a retained, unresolved draft.
+// The active session must first be saved; archive/logout still check every record.
+export async function flushActiveTutorNotes(){
+ const r=active;
+ if(!r||!dirty(r)&&!r.job)return true;
+ return await save(r)&&!dirty(r)&&!r.job;
+}
 export function clearTutorNotes(){
- if(stop)stop();stop=null;clearJournal();for(const r of records.values())clearTimeout(r.timer);records.clear();uid=null;active=null;courseSession=0;expanded=false;paint(true);
+ if(stop)stop();stop=null;clearJournal();for(const r of records.values())clearTimeout(r.timer);records.clear();uid=null;active=null;expanded=false;paint(true);
 }
 export function syncTutorNotes(user,c){
  if(!user||c?.resetting){clearTutorNotes();return;}
  if(uid!==user){clearTutorNotes();uid=user;}
- const n=Number(c?.session);if(![1,2,3].includes(n))return;
- if(courseSession===n&&active)return;
- courseSession=n;selectSession(n,false);
+ const n=Number(c?.session);
+ if(![1,2,3].includes(n)){
+  if(stop)stop();stop=null;clearJournal();
+  if(active&&(dirty(active)||active.job))void save(active);
+  active=null;paint(true);return;
+ }
+ if(active?.n===n)return;
+ selectSession(n,expanded);
 }
 function selectSession(n,keepOpen=true){
  if(!uid||![1,2,3].includes(n)||active?.n===n)return;
  const user=uid;
  if(stop)stop();stop=null;
- if(active&&dirty(active))void save(active);
+ if(active&&(dirty(active)||active.job))void save(active);
  let r=records.get(n);
  if(!r){r={uid:user,n,saved:blank(),draft:blank(),revision:0,ready:false,conflict:false,error:'',job:null,timer:null};records.set(n,r);}
  active=r;expanded=keepOpen;paint(true);bindJournal(r);
@@ -87,7 +101,6 @@ function selectSession(n,keepOpen=true){
  },e=>{if(valid(r)){r.error='Lecture indisponible : '+(e.message||e);paint();}});
 }
 toggle.onclick=()=>{expanded=!expanded;paint();};
-$('notesSession').onchange=()=>selectSession(Number($('notesSession').value),true);
 for(const [k,id] of Object.entries(fields))$(id).oninput=()=>{if(!active?.ready)return;active.draft[k]=$(id).value;active.error=active.conflict?active.error:'';schedule(active);paint();};
 $('notesSave').onclick=()=>{if(active)void save(active);};
 $('notesReload').onclick=()=>{if(active?.conflict&&confirm('Abandonner le brouillon local et recharger les notes enregistrées ?')){const r=active;const n=r.n;clearTimeout(r.timer);records.delete(n);active=null;selectSession(n,true);paint();}};

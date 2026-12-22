@@ -7,7 +7,7 @@ import {sessions} from './session-map.js?v=65bis';
 import {doc,getDocFromServer,collection,getDocsFromServer} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 import {inspect,plain} from './contributions.js?v=3418';
 import {makeZip,textPdf,mapPdf} from './archive-formats.js?v=3421';
-import {flushTutorNotes,notesHaveDraft} from './tutor-notes.js?v=34211';
+import {flushTutorNotes,notesHaveDraft} from './tutor-notes.js?v=342337';
 import {diagramHasDraft} from './diagram-admin.js?v=34233';
 import {readHelpJournal,formatHelpEntry} from './help-journal.js?v=34211';
 const root=$('sessionArchiveSetup'),button=$('sessionArchiveDownload'),message=$('sessionArchiveStatus');

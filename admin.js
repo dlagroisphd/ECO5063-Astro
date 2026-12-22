@@ -2,8 +2,8 @@ import {syncSummaryRoster,rosterNames,summaryRosterRef} from './summary-roster-a
 import {syncPublishedMaps} from './published-maps.js?v=342331';
 import {syncAssistance} from './assistance.js?v=34211';
 import {syncSessionMode} from './session-mode.js?v=3421';
-import {syncTutorNotes,clearTutorNotes,notesHaveDraft,flushTutorNotes} from './tutor-notes.js?v=34211';
-import {syncSessionArchive} from './session-archive.js?v=342331';
+import {syncTutorNotes,clearTutorNotes,notesHaveDraft,flushActiveTutorNotes} from './tutor-notes.js?v=342337';
+import {syncSessionArchive} from './session-archive.js?v=342337';
 import './maintenance-export.js?v=342043';
 import {syncTutorDiscussion} from './discussion-tutor.js?v=342334';
 import {startTutorGuides,stopTutorGuides} from './tutor-guide-import.js?v=34222';
@@ -31,7 +31,28 @@ function renderRoster(){const sig=JSON.stringify(members.map(m=>[m.uid,m.team]).
 $('randomTeams').onclick=()=>{const a=members.map(m=>m.uid);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}rosterDraft=Object.fromEntries(a.map((u,i)=>[u,ids[i%3]]));renderRoster();renderTeamCards();};
 $('clearTeams').onclick=()=>{rosterDraft=Object.fromEntries(members.map(m=>[m.uid,'']));renderRoster();renderTeamCards();};
 onAuthStateChanged(auth,async u=>{clearTutorNotes();syncAssistance(null,null,null,true);syncSessionMode(null,null);syncSessionArchive(null,null);syncPublishedMaps(null,null);syncTutorMap(null,null);stopTutorGuides();syncSummary(null,null,true);syncSummaryRoster(null,null,[]);syncTutorDiscussion(null,null);stopTutorTurn();clearDiagrams();stops.forEach(f=>f());stops=[];portalData=null;pdfStates={};captainSignature='';captainDraft={};captainNotice='';members=[];config={total:12,session:1};$('dashboard').hidden=true;renderPhases(null,false,true);$('login').hidden=false;if(!u)return;try{if(!(await getDoc(doc(db,'admins',u.uid))).exists()){await signOut(auth);throw Error('Accès tuteur refusé')} if(auth.currentUser?.uid!==u.uid)return;$('dashboard').hidden=false;$('login').hidden=true;startTutorGuides(u.uid);stops.push(watchPortalPresence(data=>{portalData=data;paintPresence();}));getDocFromServer(doc(db,'settings','current')).then(s=>{if(s.data()?.teamsLocked&&!s.data()?.resetting)syncPresence(true,true);else $('presenceStatus').textContent='Permissions à synchroniser au verrouillage.';}).catch(fail);stops.push(onSnapshot(collection(db,'members'),s=>{members=s.docs.map(d=>({...d.data(),uid:d.id}));render()},fail),onSnapshot(collection(db,'teams'),s=>{teams=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));render()},fail),onSnapshot(doc(db,'settings','current'),s=>{if(!s.exists()){status('Initialiser Firestore selon le README.');return}config=s.data();$('total').value=config.total;$('session').value=config.session;render()},fail));for(const n of [1,2,3])stops.push(onSnapshot(doc(db,'teachingFiles',`s${n}-pdf`),{includeMetadataChanges:true},s=>{pdfStates[n]=s.metadata.fromCache||s.metadata.hasPendingWrites?undefined:s.data()?.published===true;renderWorkbook();renderPilot();},()=>{pdfStates[n]=undefined;renderWorkbook();renderPilot();}));for(const id of ['1','2','3'])stops.push(onSnapshot(collection(db,'teams',id,'history'),s=>{history[id]=s.docs.map(d=>d.data());renderHistory()},fail));}catch(e){fail(e)}});
-$('configForm').onsubmit=async e=>{e.preventDefault();if(Number($('session').value)!==Number(config.session)&&!await flushTutorNotes()){alert('Les notes ne sont pas toutes sauvegardées. Vérifiez le carnet avant de changer de séance.');return;}if(Number($('session').value)!==Number(config.session)&&diagramHasDraft()){alert('Fermez d’abord l’éditeur Draw.io après avoir validé et sauvegardé vos modifications.');return;}try{await runTransaction(db,async tx=>{const ref=doc(db,'settings','current'),snap=await tx.get(ref),session=Number($('session').value);tx.update(ref,{total:Number($('total').value),session,...(snap.data().session!==session?{diagramTurn:null,phase:0,phaseSession:session,timer:null,workbookOpen:false,archivesOpen:false,archiveMode:'locked'}:{})});});status('Configuration enregistrée.')}catch(e){fail(e)}};
+let configurationBusy=false;
+$('configForm').onsubmit=async e=>{
+ e.preventDefault();if(configurationBusy)return;
+ const session=Number($('session').value),total=Number($('total').value),expectedSession=Number(config.session),changing=session!==expectedSession;
+ const controls=[$('session'),$('total'),$('configForm').querySelector('button')],uid=auth.currentUser?.uid;
+ configurationBusy=true;for(const el of controls)el.disabled=true;
+ if(changing)$('notesSetup').inert=true;
+ try{
+  if(changing&&!await flushActiveTutorNotes()){alert('Les notes de la séance active ne sont pas toutes sauvegardées. Vérifiez le carnet avant de changer de séance.');return;}
+  if(changing&&diagramHasDraft()){alert('Fermez d’abord l’éditeur Draw.io après avoir validé et sauvegardé vos modifications.');return;}
+  if(!uid||auth.currentUser?.uid!==uid)return;
+  await runTransaction(db,async tx=>{
+   const ref=doc(db,'settings','current'),snap=await tx.get(ref);
+   if(auth.currentUser?.uid!==uid)throw Error('Connexion modifiée.');
+   if(Number(snap.data().session)!==expectedSession)throw Error('La séance active a changé. Vérifiez Configuration et réessayez.');
+   tx.update(ref,{total,session,...(snap.data().session!==session?{diagramTurn:null,phase:0,phaseSession:session,timer:null,workbookOpen:false,archivesOpen:false,archiveMode:'locked'}:{})});
+  });
+  status('Configuration enregistrée.');
+ }catch(e){fail(e);}
+ finally{configurationBusy=false;for(const el of controls)el.disabled=false;$('notesSetup').inert=false;}
+};
+
 
 let history={};
 function renderHistory(){

@@ -9,7 +9,7 @@ function syncStudentPresence(uid){
  if(!presenceLoading)presenceLoading=import('./portal-presence.js?v=34172').then(m=>{presenceModule=m;syncStudentPresence(desiredPresence);}).catch(e=>console.warn('Présence portail indisponible :',e)).finally(()=>{presenceLoading=null;});
 }
 async function stopStudentPresence(){desiredPresence=null;try{await presenceModule?.stopStudentPresence();}catch(e){console.warn('Présence portail :',e);}}
-import {syncSummary} from './shared-summary.js?v=34212';
+import {syncSummary} from './shared-summary.js?v=342334';
 import {syncStudentTurn} from "./diagram-turn.js?v=342331";
 import {assignment,validAssignment,locked,panel,label,ids} from './assignments.js?v=66bis-revised2';
 import {syncCollaborative} from './collaborative.js?v=34172';

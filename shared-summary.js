@@ -16,7 +16,7 @@ async function makeHtml(data){const d=document.implementation.createHTMLDocument
 function phaseAllowsSummary(c){return !!c && !c.resetting && Number(c.phaseSession)===Number(c.session) && Number(c.phase)>=7;}
 function available(c,n){return phaseAllowsSummary(c)&&locked(c,n)&&n===Number(c.session);}
 const traceToggle=$('summaryTraceToggle');
-let filter='all',traceEnabled=false,tutorGroups=[],tutorCells=[],roster=[],rosterSignature='',contributionPalette=null;
+let filter='all',traceEnabled=false,tutorGroups=[],tutorCells=[],roster=[],rosterSignature='',rosterReady=false,rosterError=false,contributionPalette=null;
 function updateToggle(){
  if(!traceToggle)return;
  traceToggle.hidden=!isTutor||!selected;
@@ -25,26 +25,27 @@ function updateToggle(){
 }
 function stop(){
  generation++;stops.forEach(f=>f());stops=[];grid.replaceChildren();key='';
- tutorGroups=[];tutorCells=[];rosterSignature='';traceEnabled=false;selectedTeam=null;updateToggle();
+ tutorGroups=[];tutorCells=[];roster=[];rosterReady=false;rosterError=false;rosterSignature='';traceEnabled=false;selectedTeam=null;updateToggle();
 }
 function paintRoster(){
- if(!isTutor)return;
- const signature=JSON.stringify([traceEnabled,!!contributionPalette,roster.map(m=>[m.uid,m.team,m.name])]);
+ const signature=JSON.stringify([rosterReady,rosterError,isTutor,traceEnabled,!!contributionPalette,roster.map(m=>[m.uid,m.team,m.name])]);
  if(signature===rosterSignature)return;rosterSignature=signature;
  for(const g of tutorGroups){
   const members=roster.filter(m=>String(m.team)===g.team);
   const uids=members.map(m=>m.uid).sort(),names=[...members].sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'fr-CA',{numeric:true}));
   g.names.replaceChildren();
+  if(!rosterReady){g.names.textContent=rosterError?'Noms des membres indisponibles.':'Chargement des membres…';continue;}
   if(!names.length){g.names.textContent='Aucun membre assigné.';continue;}
   for(const [i,m] of names.entries()){
    if(i)g.names.append(document.createTextNode(' · '));
    const name=element('span',m.name||'Étudiant');
-   if(traceEnabled&&contributionPalette)name.style.color=contributionPalette[Math.max(0,uids.indexOf(m.uid))%contributionPalette.length];
+   if(isTutor&&traceEnabled&&contributionPalette)name.style.color=contributionPalette[Math.max(0,uids.indexOf(m.uid))%contributionPalette.length];
    g.names.append(name);
   }
  }
 }
 function paintTrace(r){
+ if(!r.trace)return;
  const show=isTutor&&traceEnabled&&!r.cell.hidden&&!r.group.hidden&&!!r.latest;
  r.trace.hidden=!show;r.content.hidden=show;
  if(!show){
@@ -83,8 +84,8 @@ function watchCell(team,field,content,valid,session,r=null){
   }
  }));
 }
-function buildTutor(teams,c,session,valid){
- grid.dataset.tutorLayout='true';
+function buildColumns(teams,c,session,valid){
+ grid.dataset.panelLayout='true';
  for(const [index,team] of teams.entries()){
   const group=element('div');group.className='summaryTeam';group.dataset.summaryTeam=team;
   const head=element('div');head.className='summaryTeamHeader';head.style.gridRow='1';head.style.gridColumn=String(index+1);
@@ -96,55 +97,52 @@ function buildTutor(teams,c,session,valid){
    cell.style.gridColumn=String(index+1);cell.style.gridRow=String(i+2);
    const h=element('h4',title),answer=element('div');answer.className='summaryAnswer';
    const content=element('div','Chargement…');content.className='summaryText';
-   const trace=element('div');trace.className='summaryTrace';trace.hidden=true;
-   answer.append(content,trace);cell.append(h,answer);group.append(cell);
+   const trace=isTutor?element('div'):null;
+   answer.append(content);if(trace){trace.className='summaryTrace';trace.hidden=true;answer.append(trace);}cell.append(h,answer);group.append(cell);
    const r={team,session,field,cell,group,content,trace,valid,seq:0,ticket:0,traceSeq:null,latest:null,row:i+2,column:index+1};
    tutorCells.push(r);watchCell(team,field,content,valid,session,r);
   }
  }
  paintRoster();
 }
-function buildStudent(teams,c,session,valid){
- delete grid.dataset.tutorLayout;
- for(const [field,title] of Object.entries(fields)){
-  const h=element('h3',title);h.className='summaryHeading';h.dataset.field=field;grid.append(h);
-  for(const team of teams){
-   const cell=element('article');cell.className='summaryCell';cell.dataset.field=field;cell.dataset.summaryTeam=team;
-   const h=element('h4',label(c,team,session,sessions)+' · Équipe '+team);
-   const content=element('div','Chargement…');content.className='summaryText';cell.append(h,content);grid.append(cell);
-   watchCell(team,field,content,valid,session);
-  }
- }
+// A dedicated read-only projection contains names and team numbers, not member records.
+function watchStudentRoster(valid){
+ const unavailable=()=>{if(valid()){roster=[];rosterReady=false;rosterError=true;paintRoster();}};
+ stops.push(onSnapshot(doc(db,'summaryRoster','current'),{includeMetadataChanges:true},s=>{
+  if(!valid()||s.metadata.fromCache||s.metadata.hasPendingWrites)return;
+  const names=s.data()?.names;
+  if(!names||!ids.every(t=>Array.isArray(names[t])&&names[t].every(n=>typeof n==='string'))){unavailable();return;}
+  roster=ids.flatMap(team=>names[team].map(name=>({team,name})));
+  rosterReady=true;rosterError=false;paintRoster();
+ },unavailable));
 }
 export function syncSummary(uid,c,tutor=false,members=[]){
- user=uid;config=c;isTutor=tutor;roster=tutor&&uid&&Array.isArray(members)?members:[];
+ user=uid;config=c;isTutor=tutor;
  const active=Number(c?.session),visible=!!uid&&[1,2,3].includes(active)&&available(c,active);
  root.hidden=!visible;
  if(!visible){
-  selected=0;delete grid.dataset.tutorLayout;
+  selected=0;delete grid.dataset.panelLayout;
   if(document.fullscreenElement===root)document.exitFullscreen().catch(()=>{});
   stop();return;
  }
  selected=active;
  const next=uid+'/'+(tutor?'t':'s')+'/'+selected+'/'+ids.map(t=>panel(c,t,selected)).join(',');
- if(next===key){paintRoster();return;}
- stop();key=next;heading.textContent='Synthèse collective';updateToggle();
+ if(next===key){if(tutor){roster=Array.isArray(members)?members:[];rosterReady=true;}paintRoster();return;}
+ stop();key=next;if(tutor){roster=Array.isArray(members)?members:[];rosterReady=true;}heading.textContent='Synthèse collective';updateToggle();
  const token=generation,valid=()=>token===generation&&auth.currentUser?.uid===uid;
  status.textContent='Réponses enregistrées — actualisation automatique.';
  const teams=[...ids].sort((a,b)=>panel(c,a,selected)-panel(c,b,selected));
- if(tutor)buildTutor(teams,c,selected,valid);else buildStudent(teams,c,selected,valid);
+ buildColumns(teams,c,selected,valid);if(!tutor)watchStudentRoster(valid);
  applyFilter();
 }
 function applyFilter(){
  const focused=isTutor?selectedTeam:null;
- if(isTutor){
-  for(const g of tutorGroups){g.group.hidden=!!(focused&&g.team!==focused);g.head.style.gridColumn=String(focused?1:g.column);}
+ for(const g of tutorGroups){g.group.hidden=!!(focused&&g.team!==focused);g.head.style.gridColumn=String(focused?1:g.column);}
   for(const r of tutorCells){
    r.cell.hidden=r.group.hidden||(filter!=='all'&&r.field!==filter);
    r.cell.style.gridColumn=String(focused?1:r.column);r.cell.style.gridRow=String(filter==='all'?r.row:2);
    paintTrace(r);
   }
- }else for(const el of grid.children)el.hidden=filter!=='all'&&el.dataset.field!==filter;
  for(const b of root.querySelectorAll('[data-summary-filter]'))b.setAttribute('aria-pressed',String(b.dataset.summaryFilter===filter));
 }
 export function setSummaryTeam(team){

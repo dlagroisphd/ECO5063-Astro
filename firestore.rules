@@ -292,6 +292,23 @@ service cloud.firestore {
     let allowed=[(c.session-1)*3+1,(c.session-1)*3+2,(c.session-1)*3+3];
     return c.get('teamsLocked',false)==true && c.get('resetting',false)==false && c.session in [1,2,3] && a.get('locked',false)==true && p.get('1',0) in allowed && p.get('2',0) in allowed && p.get('3',0) in allowed && p['1']!=p['2'] && p['1']!=p['3'] && p['2']!=p['3'];
   }
+  // Student-facing roster: names only, readable during the active collective summary.
+  match /summaryRoster/current {
+   function summaryVisible(){
+    let c=get(/databases/$(database)/documents/settings/current).data;
+    return assignmentLocked(c) && c.get('phaseSession',0)==c.session && c.get('phase',0)>=7;
+   }
+   allow get: if admin() || (registeredStudent() && summaryVisible());
+   allow create, update: if admin()
+     && request.resource.data.keys().hasOnly(['names'])
+     && request.resource.data.names is map
+     && request.resource.data.names.keys().hasAll(['1','2','3'])
+     && request.resource.data.names.keys().hasOnly(['1','2','3'])
+     && request.resource.data.names['1'] is list
+     && request.resource.data.names['2'] is list
+     && request.resource.data.names['3'] is list;
+   allow delete: if admin();
+  }
   function validArchive(id,key){
     let c=get(/databases/$(database)/documents/settings/current).data;
     let a=c.get('panelAssignments',{}).get('s'+string(c.session),{});

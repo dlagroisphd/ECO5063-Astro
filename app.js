@@ -12,7 +12,7 @@ async function stopStudentPresence(){desiredPresence=null;try{await presenceModu
 import {syncSummary} from './shared-summary.js?v=342334';
 import {syncStudentTurn} from "./diagram-turn.js?v=342331";
 import {assignment,validAssignment,locked,panel,label,ids} from './assignments.js?v=66bis-revised2';
-import {syncCollaborative} from './collaborative.js?v=34172';
+import {syncCollaborative,flushCollaborative} from './collaborative.js?v=342335';
 import {renderPhases,archiveAccess,archiveMessage} from './phases.js?v=342242';
 import {syncTeachingDocuments} from './teaching-student.js?v=66quinquies4fix8';
 import {auth,db,$,status,fail} from './common.js';
@@ -124,7 +124,22 @@ $('loginForm').onsubmit=async e=>{e.preventDefault();setPasswordVisible($('passw
  if(['auth/invalid-credential','auth/invalid-login-credentials','auth/user-not-found','auth/wrong-password','auth/user-disabled','auth/invalid-email'].includes(e.code))status('Connexion impossible. Vérifiez votre courriel et votre mot de passe, ou contactez le tuteur.');
  else fail(e);
 }};
-$('logout').onclick=async()=>{await Promise.race([stopStudentPresence(),new Promise(r=>setTimeout(r,1200))]);signOut(auth).catch(fail);};
+$('logout').onclick=async()=>{
+ const button=$('logout'),uid=auth.currentUser?.uid;
+ if(!uid||button.disabled)return;
+ button.disabled=true;$('collaborative').inert=true;
+ try{
+  if(!await flushCollaborative(uid)){
+   if(auth.currentUser?.uid!==uid)return;
+   status('Sauvegarde non confirmée. Vérifiez les réponses collectives avant de vous déconnecter.');
+   if(!confirm('La sauvegarde de toutes vos modifications n’a pas pu être confirmée. Se déconnecter quand même ? Votre brouillon reste en mémoire de cet onglet, mais pourrait être perdu si vous le fermez ou le rechargez. Annuler permet de rester connecté et de réessayer.'))return;
+  }
+  if(auth.currentUser?.uid!==uid)return;
+  await Promise.race([stopStudentPresence(),new Promise(r=>setTimeout(r,1200))]);
+  if(auth.currentUser?.uid===uid)await signOut(auth);
+  status('');
+ }catch(e){fail(e);}finally{button.disabled=false;$('collaborative').inert=false;}
+};
 onAuthStateChanged(auth,u=>{maskAllPasswords();$('password').value='';resetPasswordDialog();passwordResultOwner=null;passwordResult.textContent='';stops.forEach(f=>f());stops=[];member=null;team=null;config=null;allowed=false;metadata={};loadedResources={};$('login').hidden=!!u;$('logout').hidden=!u;render();if(!u)return;let teamStop=()=>{};stops.push(()=>teamStop());stops.push(onSnapshot(doc(db,'allowed',u.uid),s=>{allowed=s.exists();render();if(!allowed)status('Compte non autorisé.');},fail));stops.push(onSnapshot(doc(db,'settings','current'),s=>{config=s.data();render()},fail));stops.push(onSnapshot(doc(db,'members',u.uid),s=>{member=s.data()||null;metadata={};loadedResources={};teamStop();team=null;if(member&&ids.includes(member.team))teamStop=onSnapshot(doc(db,'teams',member.team),t=>{team=t.data();render()},fail);render()},fail));});
 $('joinForm').onsubmit=async e=>{e.preventDefault();try{const uid=auth.currentUser.uid,name=$('name').value.trim();if(!name)throw Error('Nom requis');await runTransaction(db,async tx=>{const m=doc(db,'members',uid),c=doc(db,'settings','current');const [ms,cs]=await Promise.all([tx.get(m),tx.get(c)]);if(ms.exists())throw Error('Déjà inscrit');if(cs.data().teamsLocked||cs.data().resetting)throw Error('Inscriptions verrouillées');tx.set(m,{name,team:''});});status('Inscription enregistrée.')}catch(e){fail(e)}};
 

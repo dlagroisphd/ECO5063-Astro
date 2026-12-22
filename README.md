@@ -1,6 +1,6 @@
 # ECO5063 — Astrophysique
 
-**Version actuelle : V3.4.23.1**
+**Version actuelle : V3.4.23.1.1**
 
 Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l'Université du Québec en Outaouais : trois séances, trois équipes, neuf panneaux de recherche et une carte conceptuelle cumulative. Le site est hébergé sur GitHub Pages et utilise Firebase pour l'authentification, les documents, les échanges collaboratifs et les présences.
 
@@ -12,6 +12,10 @@ Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l
 Le dépôt `ECO5063-Astro` contient les fichiers du site, à sa racine, ainsi que le dossier `diagram-templates`. Dans GitHub, **Settings → Pages**, sélectionner le déploiement depuis la branche `main`, dossier `/ (root)` (si ce mode est utilisé). Aucun serveur applicatif, compilation ou installation Node.js n'est nécessaire.
 
 Pour une mise à jour incrémentale, ajouter/remplacer uniquement les fichiers livrés dans le ZIP, sans effacer les autres fichiers de l'application. Faire un commit, attendre la fin du déploiement GitHub Pages, puis actualiser le portail avec Ctrl+F5. Les règles Firebase doivent être publiées séparément lorsqu'une version les modifie ; un commit GitHub ne les publie pas.
+
+**V3.4.23.1.1 — Palette Draw.io uniforme :** la lecture seule et l'édition utilisent la même configuration de l'éditeur intégré, avec un thème commun, une palette compacte, des icônes sans libellé permanent et les sections de construction ECO5063 et Général. Les préférences antérieures ne remplacent pas la configuration du portail lors du chargement. Lorsque le tuteur transmet ou reprend la main, seuls les droits de modification et la disponibilité des commandes d'édition changent. Les lecteurs restent en lecture seule : leur iframe ne peut transmettre aucune sauvegarde à Firebase. Si le service distant ne répond pas à la configuration, une tentative avec l'éditeur classique est faite ; si la lecture seule échoue encore, la visionneuse de secours reste disponible et son interface peut différer.
+
+**Mise à jour depuis V3.4.23.1 :** remplacer les onze fichiers du ZIP à la racine de GitHub. Commit : `V3.4.23.1.1 - Palette Draw.io uniforme`. Attendre GitHub Pages, puis Ctrl+F5 dans les deux portails. Aucune modification Firebase, aucun changement aux gabarits, aucune réinitialisation. Tester le transfert de la main du tuteur vers un capitaine puis son retour : vérifier la présentation, les droits de modification ainsi que la sauvegarde automatique.
 
 **V3.4.23.1 — Construction libre des cartes conceptuelles :** les trois gabarits conservent leurs concepts de départ et d'arrivée, les titres et les encadrés pointillés colorés des panneaux, sans concept intermédiaire ni flèche préplacés. Les éléments de structure ne sont pas éditables ou supprimables par les commandes ordinaires de Draw.io ; les concepts de transition restent raccordables. La palette native de gauche propose « Ajouter concept » (rectangle éditable) et « Ajouter flèche » (connecteur plein ou pointillé). Glisser-déposer un élément, raccorder les extrémités des flèches aux concepts et double-cliquer pour écrire un concept ou le mécanisme sur un lien. Les formes classiques restent disponibles via « Plus de formes ». En cas d'échec de l'initialisation avec la configuration personnalisée, l'éditeur retente le chargement avec sa palette classique, sans effacer le brouillon.
 

@@ -1,4 +1,4 @@
-import {conceptPaletteConfig,editorUrl} from './diagram-palette.js?v=34231';
+import {conceptPaletteConfig,editorUrl} from './diagram-palette.js?v=342311';
 import {navigationLoadOptions,attachNavigation,detachNavigation,navigationUnavailable,navigationReply,setNavigationContext} from './diagram-navigation.js?v=34224';
 import {checkpoint} from './diagram-checkpoints.js?v=34223';
 import {protection,validateProtected} from './diagram-protection.js?v=66protect2';
@@ -40,7 +40,7 @@ async function initializeView(){
   if(token!==generation||frame!==target||!writable)return;
   navLoadOptions=await navigationLoadOptions(session,initial);
   if(token!==generation||frame!==target||!writable)return;
-  send({action:'load',xml:initial,autosave:1,...navLoadOptions});loaded=true;clearTimeout(timer);controls();
+  send({action:'load',xml:initial,autosave:1,readOnly:false,...navLoadOptions});loaded=true;clearTimeout(timer);controls();
   navLoadTimer=setTimeout(()=>{if(token===generation&&frame===target)navigationUnavailable('Navigation rapide non confirmée. Utilisez le zoom de Draw.io.');},10000);
   status((guard?'Concepts antérieurs protégés — nouveaux liens autorisés. Sauvegarde automatique après 2 secondes.':'Éditeur connecté — sauvegarde automatique du texte validé après 2 secondes.')+(paletteConfigured?'':' Palette classique disponible.'));
   if(!(revisions.get(session)||0))persist(session,true);

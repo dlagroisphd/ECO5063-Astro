@@ -1,6 +1,6 @@
 # ECO5063 — Astrophysique
 
-**Version actuelle : V3.4.23.3.1**
+**Version actuelle : V3.4.23.3.2**
 
 Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l'Université du Québec en Outaouais : trois séances, trois équipes, neuf panneaux de recherche et une carte conceptuelle cumulative. Le site est hébergé sur GitHub Pages et utilise Firebase pour l'authentification, les documents, les échanges collaboratifs et les présences.
 
@@ -12,6 +12,10 @@ Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l
 Le dépôt `ECO5063-Astro` contient les fichiers du site, à sa racine, ainsi que le dossier `diagram-templates`. Dans GitHub, **Settings → Pages**, sélectionner le déploiement depuis la branche `main`, dossier `/ (root)` (si ce mode est utilisé). Aucun serveur applicatif, compilation ou installation Node.js n'est nécessaire.
 
 Pour une mise à jour incrémentale, ajouter/remplacer uniquement les fichiers livrés dans le ZIP, sans effacer les autres fichiers de l'application. Faire un commit, attendre la fin du déploiement GitHub Pages, puis actualiser le portail avec Ctrl+F5. Les règles Firebase doivent être publiées séparément lorsqu'une version les modifie ; un commit GitHub ne les publie pas.
+
+**V3.4.23.3.2 — Tableau de bord tuteur compact :** le carnet pédagogique, le suivi de rédaction et la synthèse collective sont disposés côte à côte lorsqu'ils sont réduits. Chaque outil ouvert utilise de nouveau la largeur entière du portail. Les cartes corrigées et l'archivage de fin de séance partagent une seconde rangée lorsque tous deux sont accessibles. Les hauteurs, titres et boutons sont harmonisés ; les blocs masqués n'occupent aucune place, et la disposition revient à une seule colonne sur un écran étroit. La carte conceptuelle Draw.io et Maintenance conservent leur pleine largeur. Aucun comportement métier, contenu, droit ou accès aux données n'est modifié.
+
+**Mise à jour depuis V3.4.23.3.1 :** ajouter/remplacer les trois fichiers du ZIP à la racine de GitHub, commit `V3.4.23.3.2 - Disposition compacte des blocs du tuteur`. Attendre GitHub Pages et actualiser le portail tuteur avec Ctrl+F5. Aucune modification Firebase ni réinitialisation. Vérifier la disposition en phase 9, l'ouverture et la fermeture de chacun des trois outils, le plein écran de la synthèse et la disposition sur un écran étroit.
 
 **V3.4.23.3.1 — Publication conditionnée à la correction manuelle :** les quatre types de repères d'annotation du tuteur doivent être supprimés manuellement dans Draw.io après intégration des corrections scientifiques. Le portail vérifie le XML sauvegardé avant tout nouveau PDF de la carte, et à nouveau avant la publication officielle. S'il reste ne serait-ce qu'un repère reconnu, le PDF n'est pas créé ; le message précise leur nombre. Il n'y a plus de suppression automatique des repères lors de l'export PDF. Cela s'applique à la publication/republication, à l'export PDF du brouillon et au PDF de la carte dans l'archive de fin de séance. Dans ce dernier cas, l'archive confidentielle reste disponible avec le fichier Draw.io brut et une réserve explicite sur le PDF absent. La carte elle-même, les autres PDF, les publications antérieures et la fin de séance restent inchangés. Si une séance est déjà terminée, revenir à la phase 8, reprendre la main, corriger, supprimer les repères, sauvegarder et publier. Les concepts ordinaires rouges/orange/jaunes ne sont pas des annotations. Le contrôle porte uniquement sur les repères dédiés de la palette, pas sur l'exactitude scientifique des concepts ni sur les formes libres utilisées comme annotations. Les nouvelles extensions cumulatives conservent le fonctionnement antérieur.
 

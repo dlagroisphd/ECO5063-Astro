@@ -1,0 +1,66 @@
+/* Tutor dashboard only: independent compact cards, with unrestricted expanded workspaces. */
+.tutorCardRow {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:stretch;
+  gap:12px;
+  margin:12px 0;
+}
+.tutorCardRow:not(:has(> section:not([hidden]))) {display:none}
+.tutorCardRow > section {
+  min-width:min(100%, 250px);
+  flex:1 1 28%;
+  margin:0;
+  padding:16px 18px;
+  background-color:rgba(27,43,60,.88);
+  overflow-wrap:anywhere;
+}
+.tutorCardRow > section > h2,
+.tutorExports .publishedMapRow > h2 {
+  font-size:1.06rem;
+  line-height:1.35;
+  margin:0 0 12px;
+}
+.tutorCardRow > section > button,
+.tutorExports .publishedMapRow button {
+  font-size:.9rem;
+  padding:8px 12px;
+  min-height:36px;
+  line-height:1.3;
+  max-width:100%;
+  white-space:normal;
+  margin:0;
+}
+/* Let the content use the full row as soon as a tool is opened. The DOM and focus order stay intact. */
+.tutorTools > #notesSetup:has(> #notesBody:not([hidden])),
+.tutorTools > #liveSetup:has(> #liveWriting:not([hidden])),
+.tutorTools > #discussionWorkspace:has(> #discussionBody:not([hidden])) {
+  flex-basis:100%;
+  min-width:0;
+}
+.tutorTools #notesCompactStatus {
+  display:inline-block;
+  margin:6px 0 0 8px;
+  font-size:.82rem;
+}
+.tutorExports > section {flex-basis:45%}
+.tutorExports .publishedMapRow {
+  gap:8px;
+  align-items:center;
+}
+.tutorExports .publishedMapRow > h2 {
+  flex:1 0 100%;
+  margin:0 0 4px;
+}
+.tutorExports .publishedMapLinks {
+  flex-wrap:wrap;
+  max-width:100%;
+}
+.tutorExports > section > p {
+  margin:10px 0 0;
+  font-size:.85rem;
+  line-height:1.45;
+}
+@media (max-width:700px) {
+  .tutorCardRow > section {flex-basis:100%;min-width:0}
+}

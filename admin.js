@@ -86,7 +86,7 @@ const liveButton=$('liveToggle');
 liveButton.onclick=async()=>{
  liveButton.disabled=true;
  try{
-  await import('./tutor-live.js?v=342334');
+  await import('./tutor-live.js?v=342336');
   liveButton.disabled=false;
   liveButton.onclick();
  }catch(error){

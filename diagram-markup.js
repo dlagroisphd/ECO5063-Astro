@@ -4,7 +4,7 @@ import {graph} from './diagram-continuity.js?v=66protect2';
 const names=new Set(['correct','clarify','note','link']);
 const cell=e=>e?.localName==='mxCell'?e:e?.querySelector('mxCell');
 const id=e=>e.getAttribute('id')||cell(e)?.getAttribute('id');
-function marked(e){
+export function isTutorMark(e){
  const c=cell(e);
  if(!c||(!c.hasAttribute('vertex')&&!c.hasAttribute('edge')))return false;
  if(names.has(e.getAttribute('eco5063Annotation')))return true;
@@ -12,7 +12,7 @@ function marked(e){
 }
 export async function stripTutorMarks(xml){
  const m=await graph(xml),root=m.querySelector('root'),entries=[...root.children];
- const removed=new Set(entries.filter(marked).map(id));
+ const removed=new Set(entries.filter(isTutorMark).map(id));
  if(!removed.size)return xml;
  const byId=new Map(entries.map(e=>[id(e),e]));
  // Edge labels belong to the suggested link and must not survive its removal.

@@ -9,7 +9,7 @@ function syncStudentPresence(uid){
 }
 async function stopStudentPresence(){desiredPresence=null;try{await presenceModule?.stopStudentPresence();}catch(e){console.warn('Présence portail :',e);}}
 import {syncSummary} from './shared-summary.js?v=34212';
-import {syncStudentTurn} from "./diagram-turn.js?v=342321";
+import {syncStudentTurn} from "./diagram-turn.js?v=342322";
 import {assignment,validAssignment,locked,panel,label,ids} from './assignments.js?v=66bis-revised2';
 import {syncCollaborative} from './collaborative.js?v=34172';
 import {renderPhases,archiveAccess,archiveMessage} from './phases.js?v=342242';

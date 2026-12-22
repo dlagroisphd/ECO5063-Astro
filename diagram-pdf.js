@@ -1,4 +1,4 @@
-import {stripTutorMarks} from './diagram-markup.js?v=342321';
+import {stripTutorMarks} from './diagram-markup.js?v=342322';
 import {db} from './common.js';
 import {doc,getDocFromServer} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 const origin='https://embed.diagrams.net';

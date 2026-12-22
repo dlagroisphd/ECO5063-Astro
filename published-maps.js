@@ -3,7 +3,7 @@ import {onSnapshot,doc,getDocFromServer} from 'https://www.gstatic.com/firebasej
 import {publishedRef,canPublish,publicationContext,validHeader,samePublication,sameSource,publishPdf,readPublishedPdf} from './map-publication.js?v=34233';
 import {diagramSaveForPublication,diagramHasPendingChanges} from './diagram-admin.js?v=34233';
 import {graph} from './diagram-continuity.js?v=342323';
-import {isTutorMark,stripTutorMarks} from './diagram-markup.js?v=342322';
+import {requireCleanMap} from './diagram-pdf-validation.js?v=342331';
 import {pngFromDrawio} from './diagram-pdf-render.js?v=34233';
 import {mapPdf} from './archive-formats.js?v=3421';
 const root=$('publishedMaps'), publish=$('publishMap'), links=$('publishedMapLinks'), status=$('publishedMapStatus'), hint=$('publishedMapHint');
@@ -67,9 +67,8 @@ if(publish)publish.onclick=async()=>{
   requireContext();
   const source=(await getDocFromServer(doc(db,'conceptMaps','s'+n))).data();
   if(!source?.xml)throw Error('Aucune carte enregistrée pour cette séance.');
-  const model=await graph(source.xml),count=[...model.querySelector('root').children].filter(isTutorMark).length;
-  const clean=await stripTutorMarks(source.xml);requireContext();
-  const question=(expected?'Remplacer la carte corrigée publiée de la séance '+n+' par une nouvelle version ?':'Valider et publier la carte cumulative de la séance '+n+' pour tous les étudiants ?')+(count?'\n\nAttention : '+count+' annotation(s) du tuteur subsistent. Elles seront retirées du PDF. Vérifiez que les corrections scientifiques ont bien été intégrées aux concepts et aux liens.':'\n\nLe PDF sera indépendant des changements ultérieurs du brouillon.');
+  const clean=await requireCleanMap(source.xml);requireContext();
+  const question=(expected?'Remplacer la carte corrigée publiée de la séance '+n+' par une nouvelle version ?':'Valider et publier la carte cumulative de la séance '+n+' pour tous les étudiants ?')+'\n\nLe PDF sera indépendant des changements ultérieurs du brouillon.';
   if(!confirm(question)){tell('Publication annulée.');return;}
   tell('Préparation du PDF corrigé…');
   const png=await pngFromDrawio(clean,check);requireContext();
@@ -78,6 +77,7 @@ if(publish)publish.onclick=async()=>{
   if(!await diagramSaveForPublication()||diagramHasPendingChanges())throw Error('Des modifications sont en attente. Réessayez.');
   requireContext();
   const fresh=(await getDocFromServer(doc(db,'conceptMaps','s'+n))).data();
+  await requireCleanMap(fresh?.xml);requireContext();
   if(!sameSource(source,fresh)){
    // Draw.io can rewrite mxfile metadata on each export. Only an identical model is acceptable.
    const serialize=xml=>graph(xml).then(m=>new XMLSerializer().serializeToString(m));

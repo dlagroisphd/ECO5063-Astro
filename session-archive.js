@@ -1,5 +1,5 @@
 import {pngFromDrawio} from './diagram-pdf-render.js?v=34233';
-import {stripTutorMarks} from './diagram-markup.js?v=342322';
+import {requireCleanMap} from './diagram-pdf-validation.js?v=342331';
 // End-of-session export: all reads come from Firebase server, no write and no guide payload exported.
 import {auth,db,$} from './common.js';
 import {locked,ids,label,panel} from './assignments.js?v=66bis-revised2';
@@ -93,12 +93,12 @@ button.onclick=async()=>{
   }catch(e){check();warnings.push('Remarques de la carte non archivées : '+e.message);}
   if(map?.xml){
    add('03_Carte_conceptuelle.drawio',map.xml);
-   try{status('Conversion de la carte cumulative en PDF…');const png=await pngFromDrawio(await stripTutorMarks(map.xml),valid);check();const pdf=await mapPdf(png);add('03_Carte_conceptuelle.pdf',new Uint8Array(await pdf.arrayBuffer()));}
+   try{status('Conversion de la carte cumulative en PDF…');const png=await pngFromDrawio(await requireCleanMap(map.xml),valid);check();const pdf=await mapPdf(png);add('03_Carte_conceptuelle.pdf',new Uint8Array(await pdf.arrayBuffer()));}
    catch(e){check();warnings.push('PDF de la carte indisponible : '+e.message+' Le fichier Draw.io enregistré est inclus.');}
   }else warnings.push('Aucune carte conceptuelle enregistrée pour cette séance : fichiers carte absents.');
   const [after,afterNotes,afterMap,afterGuide,afterProgress]=await Promise.all([get('settings','current'),get('tutorNotes','s'+n),get('conceptMaps','s'+n),get('tutorGuides','s'+n),get('tutorProgress','s'+n)]);check();
   if(notesHaveDraft()||!eligible(after)||keyConfig(c)!==keyConfig(after)||(notes?.revision||0)!==(afterNotes?.revision||0)||(map?.revision||0)!==(afterMap?.revision||0)||(guide?.revision||0)!==(afterGuide?.revision||0)||JSON.stringify(progress)!==JSON.stringify(afterProgress))throw Error('Les données ont changé pendant l’export. Réessayez.');
-  add('LISEZ-MOI.txt',['ECO5063 — Astrophysique','Archive CONFIDENTIELLE du tuteur, séance '+n,stamp.toISOString(),'Réponses enregistrées sur Firebase ; PDF de synthèse en pages image, texte et données source également fournis. Les équations conservent leur notation source. Le brouillon Draw.io conserve les repères du tuteur ; le PDF de la carte retire les repères dédiés. La carte correspond à la révision '+(map?.revision||'absente')+'.','Les solutions du guide ne sont pas incluses. Les titres des questions et les coches sont privés. Ne pas communiquer cette archive aux étudiants.',...warnings].join('\n\n'));
+  add('LISEZ-MOI.txt',['ECO5063 — Astrophysique','Archive CONFIDENTIELLE du tuteur, séance '+n,stamp.toISOString(),'Réponses enregistrées sur Firebase ; PDF de synthèse en pages image, texte et données source également fournis. Les équations conservent leur notation source. Le brouillon Draw.io conserve les repères du tuteur ; le PDF de la carte est inclus seulement si aucun repère du tuteur ne subsiste. La carte correspond à la révision '+(map?.revision||'absente')+'.','Les solutions du guide ne sont pas incluses. Les titres des questions et les coches sont privés. Ne pas communiquer cette archive aux étudiants.',...warnings].join('\n\n'));
   check();download(makeZip(files,stamp),'ECO5063_Seance'+n+'_Archive_confidentielle_'+stamp.toISOString().slice(0,10)+'.zip');
   status(warnings.length?'Archive préparée avec réserve : '+warnings.join(' '):'Archive préparée — '+files.length+' fichiers. Vérifiez le téléchargement.');
  }catch(e){if(valid())status('Archivage interrompu : '+(e.message||e));}

@@ -1,7 +1,7 @@
 // Display modes do not change the classroom phase. Private checklist persists independently.
 import {auth,$} from './common.js';
 import {locked,panel,ids} from './assignments.js?v=66bis-revised2';
-import {setSummaryTeam} from './shared-summary.js?v=342044';
+import {setSummaryTeam} from './shared-summary.js?v=342333';
 import {bindGuideReaderPanel} from './tutor-guide-reader.js?v=342041';
 
 import {syncTutorProgress} from './tutor-progress.js?v=342041';

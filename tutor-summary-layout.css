@@ -1,0 +1,20 @@
+/* Match the live-monitoring grid while keeping the student summary unchanged. */
+#summaryGrid[data-tutor-layout] {grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}
+#summaryGrid[data-tutor-layout] .summaryTeam {display:contents}
+#summaryGrid[data-tutor-layout] .summaryTeamHeader {min-width:0;padding:12px;background:#142337;border-radius:8px;overflow-wrap:anywhere}
+#summaryGrid[data-tutor-layout] .summaryTeamHeader h3 {color:#e4c68b;margin:0;font-size:1.17em;font-weight:bold;font-family:inherit;line-height:normal}
+#summaryGrid[data-tutor-layout] .summaryRoster {color:#b1c2d4;font-size:.95rem;margin-top:8px;line-height:1.4}
+#summaryGrid[data-tutor-layout] .summaryCell {min-width:0;display:flex;flex-direction:column;background:#142337;border:1px solid #51647b;border-radius:8px;padding:12px}
+#summaryGrid[data-tutor-layout] .summaryCell h4 {color:#e4c68b;min-height:2.6em;margin:0 0 8px;font: bold 1em/normal system-ui,sans-serif}
+#summaryGrid[data-tutor-layout] .summaryAnswer {flex:1;min-width:0;background:#101c2c;border:1px solid #51647b;border-radius:6px;padding:24px 10px 10px;min-height:100px;overflow-wrap:anywhere}
+#summaryGrid[data-tutor-layout] .summaryText,
+#summaryGrid[data-tutor-layout] .summaryTrace {font:16px Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+#summaryGrid[data-tutor-layout] .summaryTrace details {white-space:normal;margin-top:10px}
+#summaryTraceToggle[aria-pressed=true] {background:#e4c68b;color:#172233;border-color:#e4c68b}
+#discussionWorkspace[data-mode=guided] #summaryGrid[data-tutor-layout] {grid-template-columns:minmax(0,1fr)}
+@media(max-width:950px) {
+ #summaryGrid[data-tutor-layout] {grid-template-columns:minmax(0,1fr)}
+ #summaryGrid[data-tutor-layout] .summaryTeam {display:block;min-width:0}
+ #summaryGrid[data-tutor-layout] .summaryCell {margin:8px 0}
+ #summaryGrid[data-tutor-layout] .summaryCell h4 {min-height:0}
+}

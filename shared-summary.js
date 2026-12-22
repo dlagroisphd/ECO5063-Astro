@@ -15,21 +15,147 @@ async function makeHtml(data){const d=document.implementation.createHTMLDocument
 
 function phaseAllowsSummary(c){return !!c && !c.resetting && Number(c.phaseSession)===Number(c.session) && Number(c.phase)>=7;}
 function available(c,n){return phaseAllowsSummary(c)&&locked(c,n)&&n===Number(c.session);}
-function stop(){generation++;stops.forEach(f=>f());stops=[];grid.replaceChildren();key='';}
-export function syncSummary(uid,c,tutor=false){user=uid;config=c;isTutor=tutor;const active=Number(c?.session);const visible=!!uid&&[1,2,3].includes(active)&&available(c,active);root.hidden=!visible;if(!visible){selectedTeam=null;if(document.fullscreenElement===root)document.exitFullscreen().catch(()=>{});stop();selected=0;return;}selected=active;heading.textContent='Synthèse collective';const next=uid+'/'+selected+'/'+ids.map(t=>panel(c,t,selected)).join(',');if(next===key)return;stop();key=next;const token=generation;const valid=()=>token===generation&&auth.currentUser?.uid===uid;status.textContent='Réponses enregistrées — actualisation automatique.';const teams=[...ids].sort((a,b)=>panel(c,a,selected)-panel(c,b,selected));for(const [field,title] of Object.entries(fields)){const heading=element('h3',title);heading.className='summaryHeading';heading.dataset.field=field;grid.append(heading);for(const team of teams){const cell=element('article');cell.className='summaryCell';cell.dataset.field=field;cell.dataset.summaryTeam=team;const h=element('h4',label(c,team,selected,sessions)+' · Équipe '+team);const content=element('div','Chargement…');content.className='summaryText';cell.append(h,content);grid.append(cell);let seq=0, latest=null;const trace=element('div');trace.hidden=true;let traceButton;if(tutor){traceButton=element('button','Contributions individuelles');traceButton.type='button';cell.append(traceButton,trace);traceButton.onclick=async()=>{trace.hidden=!trace.hidden;content.hidden=!trace.hidden;traceButton.textContent=trace.hidden?'Contributions individuelles':'Synthèse ordinaire';if(!trace.hidden&&latest){const current=seq;try{const m=await import('./contributions.js?v=316');if(valid()&&seq===current&&!trace.hidden)m.inspect(team,selected,field,latest.text||'',latest.revision||0,trace,()=>valid()&&seq===current&&!trace.hidden);}catch(e){trace.textContent=e.message;}}};}stops.push(onSnapshot(doc(db,'teams',team,'workbooks','s'+selected,'shared',field),{includeMetadataChanges:true},s=>{if(!valid()||s.metadata.fromCache||s.metadata.hasPendingWrites)return;const current=++seq;latest=s.data()||{};if(traceButton&&!trace.hidden){trace.hidden=true;content.hidden=false;traceButton.textContent='Contributions individuelles';}const text=latest.text;if(!text)content.textContent='Aucune réponse enregistrée.';else{showRich(content,text);renderMath(content,()=>valid()&&seq===current);}},e=>{if(valid()){seq++;content.textContent='Lecture indisponible : '+e.code;}}));}}applyFilter();}
-let filter='all';
+const traceToggle=$('summaryTraceToggle');
+let filter='all',traceEnabled=false,tutorGroups=[],tutorCells=[],roster=[],rosterSignature='',contributionPalette=null;
+function updateToggle(){
+ if(!traceToggle)return;
+ traceToggle.hidden=!isTutor||!selected;
+ traceToggle.textContent=traceEnabled?'Synthèse ordinaire':'Contributions individuelles';
+ traceToggle.setAttribute('aria-pressed',String(traceEnabled));
+}
+function stop(){
+ generation++;stops.forEach(f=>f());stops=[];grid.replaceChildren();key='';
+ tutorGroups=[];tutorCells=[];rosterSignature='';traceEnabled=false;selectedTeam=null;updateToggle();
+}
+function paintRoster(){
+ if(!isTutor)return;
+ const signature=JSON.stringify([traceEnabled,!!contributionPalette,roster.map(m=>[m.uid,m.team,m.name])]);
+ if(signature===rosterSignature)return;rosterSignature=signature;
+ for(const g of tutorGroups){
+  const members=roster.filter(m=>String(m.team)===g.team);
+  const uids=members.map(m=>m.uid).sort(),names=[...members].sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'fr-CA',{numeric:true}));
+  g.names.replaceChildren();
+  if(!names.length){g.names.textContent='Aucun membre assigné.';continue;}
+  for(const [i,m] of names.entries()){
+   if(i)g.names.append(document.createTextNode(' · '));
+   const name=element('span',m.name||'Étudiant');
+   if(traceEnabled&&contributionPalette)name.style.color=contributionPalette[Math.max(0,uids.indexOf(m.uid))%contributionPalette.length];
+   g.names.append(name);
+  }
+ }
+}
+function paintTrace(r){
+ const show=isTutor&&traceEnabled&&!r.cell.hidden&&!r.group.hidden&&!!r.latest;
+ r.trace.hidden=!show;r.content.hidden=show;
+ if(!show){
+  if(r.traceSeq!==null){r.ticket++;r.traceSeq=null;r.trace.replaceChildren();}
+  return;
+ }
+ if(r.traceSeq===r.seq)return;
+ r.traceSeq=r.seq;const ticket=++r.ticket,current=r.seq,latest=r.latest;
+ const valid=()=>r.valid()&&isTutor&&traceEnabled&&r.seq===current&&r.ticket===ticket&&!r.cell.hidden&&!r.group.hidden&&!r.trace.hidden;
+ if(!latest.text&&!latest.revision){r.trace.textContent='Aucune réponse enregistrée.';return;}
+ r.trace.textContent='Chargement des contributions…';
+ (async()=>{try{
+  const m=await import('./contributions.js?v=342333');
+  if(!valid())return;
+  contributionPalette=m.contributionPalette;paintRoster();
+  await m.inspect(r.team,r.session,r.field,latest.text||'',latest.revision||0,r.trace,valid,false,false);
+  if(valid()&&!latest.text&&r.trace.firstElementChild&&!r.trace.firstElementChild.textContent)r.trace.firstElementChild.textContent='Aucune réponse enregistrée.';
+ }catch(e){if(valid())r.trace.textContent='Historique indisponible : '+e.message;}})();
+}
+function watchCell(team,field,content,valid,session,r=null){
+ let seq=0;
+ stops.push(onSnapshot(doc(db,'teams',team,'workbooks','s'+session,'shared',field),{includeMetadataChanges:true},s=>{
+  if(!valid()||s.metadata.fromCache||s.metadata.hasPendingWrites)return;
+  const latest=s.data()||{};
+  if(r&&r.latest&&r.latest.text===latest.text&&r.latest.revision===latest.revision)return;
+  const current=++seq;
+  if(r){r.seq=current;r.latest=latest;}
+  const text=latest.text;
+  if(!text)content.textContent='Aucune réponse enregistrée.';
+  else{showRich(content,text);renderMath(content,()=>valid()&&seq===current);}
+  if(r)paintTrace(r);
+ },e=>{
+  if(valid()){
+   seq++;content.textContent='Lecture indisponible : '+e.code;
+   if(r){r.seq=seq;r.latest=null;paintTrace(r);}
+  }
+ }));
+}
+function buildTutor(teams,c,session,valid){
+ grid.dataset.tutorLayout='true';
+ for(const [index,team] of teams.entries()){
+  const group=element('div');group.className='summaryTeam';group.dataset.summaryTeam=team;
+  const head=element('div');head.className='summaryTeamHeader';head.style.gridRow='1';head.style.gridColumn=String(index+1);
+  head.append(element('h3',label(c,team,session,sessions)+' · Équipe '+team));
+  const names=element('div');names.className='summaryRoster';head.append(names);group.append(head);
+  const g={team,group,head,names,column:index+1};tutorGroups.push(g);grid.append(group);
+  for(const [i,[field,title]] of Object.entries(fields).entries()){
+   const cell=element('article');cell.className='summaryCell';cell.dataset.field=field;cell.dataset.summaryTeam=team;
+   cell.style.gridColumn=String(index+1);cell.style.gridRow=String(i+2);
+   const h=element('h4',title),answer=element('div');answer.className='summaryAnswer';
+   const content=element('div','Chargement…');content.className='summaryText';
+   const trace=element('div');trace.className='summaryTrace';trace.hidden=true;
+   answer.append(content,trace);cell.append(h,answer);group.append(cell);
+   const r={team,session,field,cell,group,content,trace,valid,seq:0,ticket:0,traceSeq:null,latest:null,row:i+2,column:index+1};
+   tutorCells.push(r);watchCell(team,field,content,valid,session,r);
+  }
+ }
+ paintRoster();
+}
+function buildStudent(teams,c,session,valid){
+ delete grid.dataset.tutorLayout;
+ for(const [field,title] of Object.entries(fields)){
+  const h=element('h3',title);h.className='summaryHeading';h.dataset.field=field;grid.append(h);
+  for(const team of teams){
+   const cell=element('article');cell.className='summaryCell';cell.dataset.field=field;cell.dataset.summaryTeam=team;
+   const h=element('h4',label(c,team,session,sessions)+' · Équipe '+team);
+   const content=element('div','Chargement…');content.className='summaryText';cell.append(h,content);grid.append(cell);
+   watchCell(team,field,content,valid,session);
+  }
+ }
+}
+export function syncSummary(uid,c,tutor=false,members=[]){
+ user=uid;config=c;isTutor=tutor;roster=tutor&&uid&&Array.isArray(members)?members:[];
+ const active=Number(c?.session),visible=!!uid&&[1,2,3].includes(active)&&available(c,active);
+ root.hidden=!visible;
+ if(!visible){
+  selected=0;delete grid.dataset.tutorLayout;
+  if(document.fullscreenElement===root)document.exitFullscreen().catch(()=>{});
+  stop();return;
+ }
+ selected=active;
+ const next=uid+'/'+(tutor?'t':'s')+'/'+selected+'/'+ids.map(t=>panel(c,t,selected)).join(',');
+ if(next===key){paintRoster();return;}
+ stop();key=next;heading.textContent='Synthèse collective';updateToggle();
+ const token=generation,valid=()=>token===generation&&auth.currentUser?.uid===uid;
+ status.textContent='Réponses enregistrées — actualisation automatique.';
+ const teams=[...ids].sort((a,b)=>panel(c,a,selected)-panel(c,b,selected));
+ if(tutor)buildTutor(teams,c,selected,valid);else buildStudent(teams,c,selected,valid);
+ applyFilter();
+}
 function applyFilter(){
  const focused=isTutor?selectedTeam:null;
- for(const el of grid.children)el.hidden=(filter!=='all'&&el.dataset.field!==filter)||!!(focused&&el.dataset.summaryTeam&&el.dataset.summaryTeam!==focused);
+ if(isTutor){
+  for(const g of tutorGroups){g.group.hidden=!!(focused&&g.team!==focused);g.head.style.gridColumn=String(focused?1:g.column);}
+  for(const r of tutorCells){
+   r.cell.hidden=r.group.hidden||(filter!=='all'&&r.field!==filter);
+   r.cell.style.gridColumn=String(focused?1:r.column);r.cell.style.gridRow=String(filter==='all'?r.row:2);
+   paintTrace(r);
+  }
+ }else for(const el of grid.children)el.hidden=filter!=='all'&&el.dataset.field!==filter;
  for(const b of root.querySelectorAll('[data-summary-filter]'))b.setAttribute('aria-pressed',String(b.dataset.summaryFilter===filter));
 }
 export function setSummaryTeam(team){
  const next=isTutor&&ids.includes(team)&&selected&&available(config,selected)?team:null;
  if(next!==selectedTeam){selectedTeam=next;applyFilter();}
- // syncSummary sets the generic title on every settings snapshot.
  if(selected&&isTutor)heading.textContent=next?'Contributions — Équipe '+next+' · Panneau '+panel(config,next,selected):'Synthèse collective';
 }
-
+if(traceToggle)traceToggle.onclick=()=>{
+ if(!isTutor||!selected||!available(config,selected)||auth.currentUser?.uid!==user)return;
+ traceEnabled=!traceEnabled;updateToggle();paintRoster();applyFilter();
+};
 for(const b of root.querySelectorAll('[data-summary-filter]'))b.onclick=()=>{filter=b.dataset.summaryFilter;applyFilter();};
 if($('summaryFull'))$('summaryFull').onclick=async()=>{try{if(document.fullscreenElement===root)await document.exitFullscreen();else await root.requestFullscreen();}catch(e){status.textContent=e.message;}};
 async function exportResponses(format){const uid=user,c=config,n=Number(c?.session);if(!uid||!c||c.resetting||(!(isTutor&&format!=='pdf')&&!available(c,n)))return;const popup=format==='pdf'?window.open('','_blank'):null;if(format==='pdf'&&!popup){status.textContent='Autorisez les fenêtres contextuelles pour imprimer.';return;}if(popup){popup.opener=null;popup.document.body.textContent='Préparation de la synthèse…';}try{const fresh=(await getDocFromServer(doc(db,'settings','current'))).data();if(format==='pdf'&&!available(fresh,n))throw Error('La séance ou la phase active a changé.');const numbers=format!=='pdf'&&isTutor&&$('exportScope')?.value==='all'?[1,2,3]:[n];const data={schema:'ECO5063-collective-export-1',exportedAt:new Date().toISOString(),sessions:await Promise.all(numbers.map(async session=>({session,panels:await Promise.all([...ids].sort((a,b)=>(panel(fresh,a,session)||0)-(panel(fresh,b,session)||0)).map(async team=>({team,panel:panel(fresh,team,session),title:label(fresh,team,session,sessions),responses:Object.fromEntries(await Promise.all(Object.keys(fields).map(async field=>[field,(await getDocFromServer(doc(db,'teams',team,'workbooks','s'+session,'shared',field))).data()?.text||''])))})))})))};if(auth.currentUser?.uid!==uid)throw Error('Connexion modifiée');if(format==='pdf'&&!available(config,n))throw Error('La séance ou la phase active a changé.');const name='ECO5063_Seance'+n+'_Synthese_collective';if(format==='json')download(JSON.stringify(data,null,2),'application/json',name+'.json');else{const result=await makeHtml(data);if(format==='html')download(result.html,'text/html;charset=utf-8',name+'.html');else{popup.document.open();popup.document.write(result.html);popup.document.close();popup.document.title=name;const b=popup.document.createElement('button');b.textContent='Imprimer / Enregistrer en PDF';b.onclick=()=>popup.print();popup.document.body.prepend(b);const style=popup.document.createElement('style');style.textContent='@media print{button{display:none}}';popup.document.head.append(style);popup.focus();popup.print();}}status.textContent='Export préparé — réponses enregistrées.';}catch(e){if(popup)popup.close();status.textContent='Export interrompu : '+e.message;}}

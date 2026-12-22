@@ -1,6 +1,6 @@
 # ECO5063 — Astrophysique
 
-**Version actuelle : V3.4.23.3.2**
+**Version actuelle : V3.4.23.3.3**
 
 Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l'Université du Québec en Outaouais : trois séances, trois équipes, neuf panneaux de recherche et une carte conceptuelle cumulative. Le site est hébergé sur GitHub Pages et utilise Firebase pour l'authentification, les documents, les échanges collaboratifs et les présences.
 
@@ -12,6 +12,10 @@ Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l
 Le dépôt `ECO5063-Astro` contient les fichiers du site, à sa racine, ainsi que le dossier `diagram-templates`. Dans GitHub, **Settings → Pages**, sélectionner le déploiement depuis la branche `main`, dossier `/ (root)` (si ce mode est utilisé). Aucun serveur applicatif, compilation ou installation Node.js n'est nécessaire.
 
 Pour une mise à jour incrémentale, ajouter/remplacer uniquement les fichiers livrés dans le ZIP, sans effacer les autres fichiers de l'application. Faire un commit, attendre la fin du déploiement GitHub Pages, puis actualiser le portail avec Ctrl+F5. Les règles Firebase doivent être publiées séparément lorsqu'une version les modifie ; un commit GitHub ne les publie pas.
+
+**V3.4.23.3.3 — Synthèse collective tuteur harmonisée :** la synthèse du tuteur adopte la disposition du suivi en direct : trois colonnes dans l'ordre des panneaux attribués. L'en-tête de chaque colonne indique une seule fois le panneau, son intitulé et l'équipe, puis les noms des membres actuellement assignés, triés par nom. Chaque colonne contient les trois catégories, alignées horizontalement entre équipes. Les textes utilisent Arial 16 px comme dans le suivi en direct ; les titres, bordures et zones de réponse reprennent son style. Le bouton unique « Contributions individuelles » active les attributions de toutes les cases visibles, avec les noms colorés dans les en-têtes et les historiques/survols conservés ; les légendes répétées dans les cases sont retirées. Le mode est désactivé par défaut et lors d'un changement de séance ou de connexion. Les filtres et le mode guidé restent fonctionnels, et les nouvelles sauvegardes actualisent le mode sélectionné. L'export PDF confidentiel reste inchangé. Le portail étudiant conserve sa présentation ordinaire, sans noms ni attribution individuelle supplémentaires.
+
+**Mise à jour depuis V3.4.23.3.2 :** ajouter/remplacer les sept fichiers du ZIP à la racine de GitHub. Commit : `V3.4.23.3.3 - Synthese tuteur par panneau et contributions globales`. Actualiser le portail tuteur avec Ctrl+F5. Aucune modification Firebase ni réinitialisation. Vérifier le classement, les membres, l'alignement des catégories, le bouton global, les filtres, le mode guidé et une nouvelle sauvegarde en phase 7. Vérifier l'export PDF confidentiel et l'absence de contributions colorées côté étudiant.
 
 **V3.4.23.3.2 — Tableau de bord tuteur compact :** le carnet pédagogique, le suivi de rédaction et la synthèse collective sont disposés côte à côte lorsqu'ils sont réduits. Chaque outil ouvert utilise de nouveau la largeur entière du portail. Les cartes corrigées et l'archivage de fin de séance partagent une seconde rangée lorsque tous deux sont accessibles. Les hauteurs, titres et boutons sont harmonisés ; les blocs masqués n'occupent aucune place, et la disposition revient à une seule colonne sur un écran étroit. La carte conceptuelle Draw.io et Maintenance conservent leur pleine largeur. Aucun comportement métier, contenu, droit ou accès aux données n'est modifié.
 

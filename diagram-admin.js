@@ -64,7 +64,9 @@ async function persist(n,manual=false){
 }
 
 const status=t=>$('diagramStatus').textContent=t;
-export const diagramHasDraft=()=>[...drafts.keys()].some(dirty)||pending.size>0||!!frame;
+export const diagramHasPendingChanges=()=>[...drafts.keys()].some(dirty)||pending.size>0;
+export const diagramHasDraft=()=>diagramHasPendingChanges()||!!frame;
+export async function diagramSaveForPublication(){return frame?guardedSave(false):!diagramHasPendingChanges();}
 function controls(){ $('diagramOpen').disabled=!writable||!session||!!frame; $('diagramClose').disabled=!frame; $('diagramFull').disabled=!loaded; $('diagramClose').disabled=!frame||(!!capture||actionBusy); const download=$('diagramDownload'); download.hidden=!(writable||dirty(session)); download.disabled=(!!capture||actionBusy)||!drafts.has(session); }
 function close(){clearTimeout(navLoadTimer);navLoadTimer=null;navLoadOptions=null;if(frame)detachNavigation(frame);if(capture){clearTimeout(capture.timeout);capture.reject(Error('Éditeur fermé avant réception du XML.'));capture=null;}generation++;initPending=false;paletteRequested=false;paletteConfigured=false;editorInitSeen=false;guard=null;clearTimeout(timer);frame?.remove();frame=null;loaded=false;initial='';controls();}
 export function clearDiagrams(){setNavigationContext(0);close();for(const t of delays.values())clearTimeout(t);delays.clear();drafts.clear();saved.clear();revisions.clear();session=0;writable=false;lease=null;autoKey=null;controls();status('');$('diagramSession').textContent='';}

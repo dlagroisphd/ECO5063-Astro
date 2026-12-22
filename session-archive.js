@@ -1,3 +1,4 @@
+import {pngFromDrawio} from './diagram-pdf-render.js?v=34233';
 import {stripTutorMarks} from './diagram-markup.js?v=342322';
 // End-of-session export: all reads come from Firebase server, no write and no guide payload exported.
 import {auth,db,$} from './common.js';
@@ -7,7 +8,7 @@ import {doc,getDocFromServer,collection,getDocsFromServer} from 'https://www.gst
 import {inspect,plain} from './contributions.js?v=3418';
 import {makeZip,textPdf,mapPdf} from './archive-formats.js?v=3421';
 import {flushTutorNotes,notesHaveDraft} from './tutor-notes.js?v=34211';
-import {diagramHasDraft} from './diagram-admin.js?v=342323';
+import {diagramHasDraft} from './diagram-admin.js?v=34233';
 import {readHelpJournal,formatHelpEntry} from './help-journal.js?v=34211';
 const root=$('sessionArchiveSetup'),button=$('sessionArchiveDownload'),message=$('sessionArchiveStatus');
 let ctx=null,busy=false,epoch=0;
@@ -15,26 +16,6 @@ const eligible=c=>locked(c)&&c.phase===9&&c.phaseSession===c.session;
 const status=s=>{message.textContent=s;message.hidden=!s;};
 const get=async(...parts)=>(await getDocFromServer(doc(db,...parts))).data()||null;
 const fields={facts:'Faits, observations et termes à clarifier',hypotheses:'Hypothèses et questions de recherche',results:'Résultats — réponse au défi du comité'};
-const origin='https://embed.diagrams.net';
-function pngFromDrawio(xml,check){
- return new Promise((resolve,reject)=>{
-  const f=document.createElement('iframe');f.title='Export de la carte';f.style.cssText='position:fixed;left:-10000px;top:0;width:1200px;height:900px;pointer-events:none';
-  let stage=0,done=false;
-  const timeout=setTimeout(()=>finish(Error('Draw.io ne répond pas à l’export PNG.')),45000);
-  const poll=setInterval(()=>{if(!check())finish(Error('Export annulé.'));},500);
-  function finish(error,result){if(done)return;done=true;clearTimeout(timeout);clearInterval(poll);window.removeEventListener('message',receive);f.remove();error?reject(error):resolve(result);}
-  const send=m=>f.contentWindow.postMessage(JSON.stringify(m),origin);
-  function receive(e){
-   if(e.source!==f.contentWindow||e.origin!==origin||done)return;
-   let m;try{m=typeof e.data==='string'?JSON.parse(e.data):e.data;}catch{return;}
-   if(!check()){finish(Error('Export annulé.'));return;}
-   if(m?.event==='init'&&stage===0){stage=1;send({action:'load',xml,autosave:0});}
-   else if(m?.event==='load'&&stage===1){stage=2;send({action:'export',format:'png',scale:2,border:15,background:'#ffffff'});}
-   else if(m?.event==='export'&&stage===2){if(typeof m.data!=='string'||!m.data.startsWith('data:image/png;base64,'))finish(Error('Export PNG absent.'));else finish(null,m.data);}
-  }
-  window.addEventListener('message',receive);f.src=origin+'/?embed=1&proto=json&spin=1&lang=fr&noExitBtn=1';document.body.append(f);
- });
-}
 export function syncSessionArchive(uid,c){
  const key=uid&&eligible(c)?uid+'/'+c.session:'';
  if(key!==(ctx?.key||'')){epoch++;ctx=key?{uid,n:c.session,key}:null;status('');}

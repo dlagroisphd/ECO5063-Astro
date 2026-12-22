@@ -1,0 +1,7 @@
+.publishedMaps[hidden],.publishedMaps [hidden]{display:none!important}
+.publishedMaps{padding:12px 18px}
+.publishedMapRow,.publishedMapLinks{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.publishedMapRow h3{margin:0 12px 0 0;font-size:1rem}
+.publishedMapRow button{font-size:.86rem;padding:7px 12px;margin:0}
+.publishedMaps p{margin:8px 0 0;font-size:.85rem}
+.publishedMapLinks button{background:#30465b;color:#f4f7fa;border:1px solid #62758a}

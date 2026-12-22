@@ -227,6 +227,45 @@ service cloud.firestore {
       && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text','kind','state','revision','updatedAt']);
    allow delete: if admin() && validSlot() && (mapVisible(session) || get(/databases/$(database)/documents/settings/current).data.get('resetting',false)==true);
   }
+  // Official corrected maps, readable only by registered students and the tutor.
+  // No student writes; immutable PDF chunks; the header points at one complete version.
+  match /publishedConceptMaps/{session} {
+   function validSlot(){return session in ['s1','s2','s3'];}
+   function readable(){return registeredStudent() && get(/databases/$(database)/documents/settings/current).data.get('resetting',false)==false;}
+   function validPublication(){
+    let c=get(/databases/$(database)/documents/settings/current).data;
+    let t=c.get('diagramTurn',{});
+    let m=get(/databases/$(database)/documents/conceptMaps/$(session)).data;
+    let d=request.resource.data;
+    return admin() && validSlot() && c.get('resetting',false)==false && c.teamsLocked==true
+      && c.session==d.session && c.phaseSession==d.session && session=='s'+string(d.session)
+      && (c.phase==9 || (c.phase==8 && t is map && t.session==d.session && (t.owner=='closed' || (t.owner=='tutor' && t.get('released',false)==false))))
+      && d.keys().hasOnly(['session','version','sourceRevision','sourceAt','publishedAt','size','chunkCount','sha256'])
+      && d.session is int && d.version is int && d.version>0
+      && d.sourceRevision==m.revision && d.sourceAt==m.at && d.publishedAt==request.time
+      && d.size is int && d.size>0 && d.size<=4800000
+      && d.chunkCount is int && d.chunkCount>=1 && d.chunkCount<=6
+      && d.size>(d.chunkCount-1)*800000 && d.size<=d.chunkCount*800000
+      && d.sha256 is string && d.sha256.matches('^[0-9a-f]{64}$');
+   }
+   allow get: if validSlot() && (admin() || readable());
+   allow create: if validPublication() && request.resource.data.version==1;
+   allow update: if validPublication() && request.resource.data.version==resource.data.version+1;
+   allow delete: if validSlot() && admin() && get(/databases/$(database)/documents/settings/current).data.get('resetting',false)==true;
+   match /chunks/{chunk} {
+    function validChunk(){
+     let h=getAfter(/databases/$(database)/documents/publishedConceptMaps/$(session)).data;
+     let d=request.resource.data;
+     return d.keys().hasOnly(['version','index','data']) && d.version==h.version && d.index is int
+       && d.index>=0 && d.index<h.chunkCount && chunk=='v'+string(d.version)+'-'+string(d.index)
+       && d.data is bytes && d.data.size()==(d.index==h.chunkCount-1?h.size-d.index*800000:800000);
+    }
+    allow get: if validSlot() && (admin() || (readable() && resource.data.version==get(/databases/$(database)/documents/publishedConceptMaps/$(session)).data.version));
+    allow list: if validSlot() && admin();
+    allow create: if validSlot() && admin() && validChunk();
+    allow delete: if validSlot() && admin() && get(/databases/$(database)/documents/settings/current).data.get('resetting',false)==true;
+   }
+  }
   match /conceptMaps/{session} {
    allow delete: if admin() && session in ['s1','s2','s3'];
    allow get: if admin() || (registeredStudent() && (mapVisible(session) || previousMapForCaptain(session)));

@@ -1,5 +1,5 @@
 import {setNavigationContext} from './diagram-navigation.js?v=34224';
-import {stopReader,updateReader,readerEmpty} from './diagram-reader.js?v=342311';
+import {stopReader,updateReader,readerEmpty} from './diagram-reader.js?v=342312';
 import {checkpoint,checkpointCollection,mapRef,mapPhase,mapCheckpointOwner,checkpointLabel,restoreInTransaction} from './diagram-checkpoints.js?v=34223';
 import {syncDiagramPdf} from './diagram-pdf.js?v=66pdf1';
 import {auth,db} from './common.js';

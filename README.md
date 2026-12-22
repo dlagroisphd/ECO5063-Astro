@@ -1,6 +1,6 @@
 # ECO5063 — Astrophysique
 
-**Version actuelle : V3.4.23.1.1**
+**Version actuelle : V3.4.23.1.2**
 
 Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l'Université du Québec en Outaouais : trois séances, trois équipes, neuf panneaux de recherche et une carte conceptuelle cumulative. Le site est hébergé sur GitHub Pages et utilise Firebase pour l'authentification, les documents, les échanges collaboratifs et les présences.
 
@@ -12,6 +12,10 @@ Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l
 Le dépôt `ECO5063-Astro` contient les fichiers du site, à sa racine, ainsi que le dossier `diagram-templates`. Dans GitHub, **Settings → Pages**, sélectionner le déploiement depuis la branche `main`, dossier `/ (root)` (si ce mode est utilisé). Aucun serveur applicatif, compilation ou installation Node.js n'est nécessaire.
 
 Pour une mise à jour incrémentale, ajouter/remplacer uniquement les fichiers livrés dans le ZIP, sans effacer les autres fichiers de l'application. Faire un commit, attendre la fin du déploiement GitHub Pages, puis actualiser le portail avec Ctrl+F5. Les règles Firebase doivent être publiées séparément lorsqu'une version les modifie ; un commit GitHub ne les publie pas.
+
+**V3.4.23.1.2 — Recentrage de la carte lors de la reprise de la main :** la lecture seule retarde le chargement de la carte jusqu'à ce que l'iframe soit visible et que ses dimensions soient stables (y compris au retour dans un onglet masqué). À l'ouverture, elle applique un deuxième cadrage après la réponse de Draw.io. Si un zoom de 3 % ou moins est signalé malgré ce cadrage, un chargement en lecture seule à une échelle explicite et une position calculées à partir de la séance est tenté. Si l'éditeur ne parvient toujours pas à afficher la carte, la visionneuse classique reste disponible en secours. Les sauvegardes, permissions et données Firebase ne sont pas modifiées ; le zoom est local.
+
+**Mise à jour depuis V3.4.23.1.1 :** remplacer les sept fichiers livrés à la racine du dépôt. Commit : `V3.4.23.1.2 - Recentrage automatique de la carte en lecture seule`. Rafraîchir les deux portails après le déploiement. Tester une reprise de main avec le portail étudiant déjà visible, puis avec son onglet en arrière-plan avant de le rouvrir. Aucun changement Firebase ni réinitialisation.
 
 **V3.4.23.1.1 — Palette Draw.io uniforme :** la lecture seule et l'édition utilisent la même configuration de l'éditeur intégré, avec un thème commun, une palette compacte, des icônes sans libellé permanent et les sections de construction ECO5063 et Général. Les préférences antérieures ne remplacent pas la configuration du portail lors du chargement. Lorsque le tuteur transmet ou reprend la main, seuls les droits de modification et la disponibilité des commandes d'édition changent. Les lecteurs restent en lecture seule : leur iframe ne peut transmettre aucune sauvegarde à Firebase. Si le service distant ne répond pas à la configuration, une tentative avec l'éditeur classique est faite ; si la lecture seule échoue encore, la visionneuse de secours reste disponible et son interface peut différer.
 

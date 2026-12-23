@@ -1,6 +1,6 @@
 # ECO5063 — Astrophysique
 
-**Version actuelle : V3.4.23.3.7**
+**Version actuelle : V3.4.23.3.8**
 
 Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l'Université du Québec en Outaouais : trois séances, trois équipes, neuf panneaux de recherche et une carte conceptuelle cumulative. Le site est hébergé sur GitHub Pages et utilise Firebase pour l'authentification, les documents, les échanges collaboratifs et les présences.
 
@@ -12,6 +12,10 @@ Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l
 Le dépôt `ECO5063-Astro` contient les fichiers du site, à sa racine, ainsi que le dossier `diagram-templates`. Dans GitHub, **Settings → Pages**, sélectionner le déploiement depuis la branche `main`, dossier `/ (root)` (si ce mode est utilisé). Aucun serveur applicatif, compilation ou installation Node.js n'est nécessaire.
 
 Pour une mise à jour incrémentale, ajouter/remplacer uniquement les fichiers livrés dans le ZIP, sans effacer les autres fichiers de l'application. Faire un commit, attendre la fin du déploiement GitHub Pages, puis actualiser le portail avec Ctrl+F5. Les règles Firebase doivent être publiées séparément lorsqu'une version les modifie ; un commit GitHub ne les publie pas.
+
+**V3.4.23.3.8 — Carte conceptuelle étudiante simplifiée :** suppression de l'option « Brouillon (.drawio) » dans l'interface étudiante, y compris pendant un tour d'équipe et en plein écran. L'export PDF du brouillon, les sauvegardes collaboratives, la fin de tour, les cartes corrigées publiées et les commandes du tuteur restent inchangés. Le point d'ancrage HTML technique du module Draw.io commun aux deux portails demeure non visible et hors navigation clavier ; aucun changement au module partagé ou aux droits Firebase.
+
+**Mise à jour depuis V3.4.23.3.7 :** remplacer les deux fichiers du ZIP à la racine de GitHub. Commit : `V3.4.23.3.8 - Retrait du brouillon Drawio etudiant`. Attendre GitHub Pages, puis actualiser le portail étudiant avec Ctrl+F5. Aucune modification Firebase ni réinitialisation. Vérifier pendant la phase 8 qu'un capitaine peut terminer son tour, sauvegarder et exporter le PDF, sans bouton de téléchargement .drawio ; le tuteur conserve sa commande.
 
 **V3.4.23.3.7 — Carnet de notes de la séance active :** suppression du sélecteur « Séance consultée ». Le carnet et le journal des demandes d'aide suivent la séance active de Configuration, en conservant l'état ouvert ou réduit. Le numéro de séance reste indiqué dans le carnet. Les quatre champs, leur sauvegarde automatique, le bouton de sauvegarde et la protection contre les conflits sont conservés. Un changement de séance dans Configuration attend la confirmation des notes de la séance active et se bloque si la sauvegarde échoue. Si une autre fenêtre modifie la séance active, les brouillons antérieurs sont conservés en mémoire et une sauvegarde est tentée sur leur séance d'origine ; le carnet signale les notes non confirmées des autres séances pour permettre d'y revenir par Configuration. L'archivage vérifie toujours tous les brouillons et la déconnexion conserve l'avertissement existant. Aucune note enregistrée ni demande d'aide n'est transférée d'une séance à l'autre.
 

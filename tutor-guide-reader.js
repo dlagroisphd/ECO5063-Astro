@@ -1,9 +1,9 @@
 import {questionById} from './workbook-questions.js?v=350';
 import {splitPanelGuide} from './guide-question-layout.js?v=350';
-import {focusSummaryQuestion} from './shared-summary.js?v=351';
+import {focusSummaryQuestion} from './shared-summary.js?v=3521';
 import {$} from './common.js';
 import {appendGuideInline,appendGuideLatex} from './tutor-guide-latex.js?v=34204';
-import {makeReviewControl} from './question-review.js?v=351';
+import {makeReviewControl} from './question-review.js?v=3521';
 import {typeset} from './rich-editor.js?v=57quater';
 
 // Only server-verified guides passed by the admin-only import module are held here.

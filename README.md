@@ -1,11 +1,17 @@
 # ECO5063 — Astrophysique
 
-**Version actuelle : V3.5.2**
+**Version actuelle : V3.5.2.1**
 
 Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l'Université du Québec en Outaouais : trois séances, trois équipes, neuf panneaux de recherche et une carte conceptuelle cumulative. Le site est hébergé sur GitHub Pages et utilise Firebase pour l'authentification, les documents, les échanges collaboratifs et les présences.
 
 - [Portail étudiant](https://dlagroisphd.github.io/ECO5063-Astro/)
 - [Portail tuteur](https://dlagroisphd.github.io/ECO5063-Astro/admin.html)
+
+## V3.5.2.1 — Indicateurs du tuteur en veille
+
+Les deux rangées intégrées au déroulement de la séance (progression des réponses par panneau et demandes d'assistance) restent affichées à hauteur constante dans toutes les phases. Hors phase 3 (recherche documentaire), les cartes apparaissent en grisé : les compteurs de réponses sont neutralisés, les demandes précédentes ne sont pas affichées et aucune action d'assistance n'est possible. Durant la recherche, les compteurs et les demandes réels apparaissent comme auparavant. Les noms de demandeurs sont conservés ; si une ligne est trop longue, son texte complet reste disponible au survol. Les accès étudiants, notes et données Firebase ne changent pas.
+
+**Installation depuis V3.5.2 :** ajouter/remplacer les fichiers du ZIP à la racine du dépôt GitHub et actualiser les deux portails après déploiement. Commit : `V3.5.2.1 - Indicateurs du tuteur en veille hors recherche`. Aucune règle Firebase, réimportation de document ou réinitialisation nécessaire.
 
 ## V3.5.2 — Nouveau déroulement et cartographie dynamique des PDF
 

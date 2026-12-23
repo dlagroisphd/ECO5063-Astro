@@ -3,7 +3,7 @@ import {locked,ids} from './assignments.js?v=66bis-revised2';
 import {doc,onSnapshot,runTransaction,serverTimestamp,getDocFromServer} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 import {newHelpEntry,helpEntryRef,formatHelpTime} from './help-journal.js?v=34211';
 const rootTutor=$('helpSetup'), rootStudent=$('studentHelp');
-let context=null,stops=[],records=new Map(),verified=new Set(),jobs=new Set(),authors=new Map(),notice='';
+let context=null,stops=[],records=new Map(),verified=new Set(),jobs=new Set(),authors=new Map(),notice='',tutorUid=null;
 const epoch=c=>c?.helpEpoch??null;
 const millis=t=>t?.toMillis?.()??null;
 const epochKey=t=>t==null?'none':Number.isInteger(t.seconds)&&Number.isInteger(t.nanoseconds)?t.seconds+':'+t.nanoseconds:String(millis(t));
@@ -28,28 +28,35 @@ function author(d){
 }
 function el(tag,text){const e=document.createElement(tag);e.textContent=text;return e;}
 function paint(){
- if(rootTutor)rootTutor.hidden=!context;
+ if(rootTutor){
+  rootTutor.hidden=!tutorUid||auth.currentUser?.uid!==tutorUid;
+  rootTutor.dataset.dormant=String(!current(context));
+  rootTutor.title=current(context)?'':'Assistance disponible uniquement pendant la phase 3 : recherche documentaire.';
+ }
  if(rootStudent)rootStudent.hidden=!context;
- if(!context)return;
- if(rootStudent){
+ if(rootStudent&&context){
   const t=context.team,d=records.get(t),ready=verified.has(t),open=pending(d,context),b=$('helpRequest');
   b.disabled=!ready||jobs.has(t);b.textContent=open?'Annuler la demande d’aide':'Demander l’aide du tuteur';
   $('helpStudentStatus').textContent=notice||(jobs.has(t)?'Enregistrement…':!ready?'Vérification de la connexion…':open?'Demande transmise au tuteur.':d?.state==='closed'&&sameEpoch(d.epoch,context.epoch)?'Demande terminée.':'');
- }else if(rootTutor){
-  const host=$('helpTeams'),count=ids.filter(t=>verified.has(t)&&pending(records.get(t),context)).length;
-  $('helpCount').textContent=verified.size===3?count+' en attente':'Vérification…';
-  // Keep the controls stable while the elapsed time changes.
+ }else if(rootTutor&&!rootTutor.hidden){
+  const live=current(context),host=$('helpTeams'),count=live?ids.filter(t=>verified.has(t)&&pending(records.get(t),context)).length:0;
+  $('helpCount').textContent=!live?'En veille':verified.size===3?count+' en attente':'Vérification…';
+  // Keep the three cards in place during the whole session, but never expose
+  // an obsolete request or an actionable control outside research.
   for(const t of ids){
    let box=host.querySelector('[data-help-team="'+t+'"]');
    if(!box){box=el('div','');box.dataset.helpTeam=t;box.className='helpCard';box.append(el('strong','Équipe '+t),el('p',''),el('button','Traitée'));box.lastChild.type='button';box.lastChild.setAttribute('aria-label','Marquer la demande de l’équipe '+t+' comme traitée');box.lastChild.onclick=()=>void change(t,'closed');host.append(box);}
-   const ready=verified.has(t),d=records.get(t),open=ready&&pending(d,context);
-   box.classList.toggle('pending',open);box.children[1].textContent=!ready?'État non confirmé':open?author(d)+' · '+formatHelpTime(d.requestedAt,false)+' · '+duration(d):'Aucune demande';
+   const ready=live&&verified.has(t),d=records.get(t),open=ready&&pending(d,context);
+   box.classList.toggle('pending',open);
+   const message=!live?'En veille':!ready?'État non confirmé':open?author(d)+' · '+formatHelpTime(d.requestedAt,false)+' · '+duration(d):'Aucune demande';
+   box.children[1].textContent=message;box.children[1].title=message;
    box.lastChild.hidden=!open;box.lastChild.disabled=jobs.has(t)||!open;
   }
-  $('helpTutorStatus').textContent=notice;$('helpTutorStatus').hidden=!notice;
+  $('helpTutorStatus').textContent=live?notice:'';$('helpTutorStatus').hidden=!live||!notice;
  }
 }
 export function syncAssistance(uid,c,member=null,tutor=false){
+ tutorUid=tutor&&uid?uid:null;
  const team=tutor?null:member?.team;
  const valid=!!uid&&helpActive(c)&&(tutor||ids.includes(team));
  const key=valid?[uid,c.session,epochKey(epoch(c)),team,tutor].join('/'):'';

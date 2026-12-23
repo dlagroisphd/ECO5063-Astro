@@ -1,7 +1,7 @@
-import {syncQuestionReview} from './question-review.js?v=351';
+import {syncQuestionReview} from './question-review.js?v=3521';
 import {syncPublishedMaps} from './published-maps.js?v=352';
 import './student-pilot.js?v=34212';
-import {syncAssistance} from './assistance.js?v=34211';
+import {syncAssistance} from './assistance.js?v=3521';
 let presenceModule=null, presenceLoading=null, desiredPresence=null;
 function syncStudentPresence(uid){
  desiredPresence=uid||null;
@@ -10,10 +10,10 @@ function syncStudentPresence(uid){
  if(!presenceLoading)presenceLoading=import('./portal-presence.js?v=34172').then(m=>{presenceModule=m;syncStudentPresence(desiredPresence);}).catch(e=>console.warn('Présence portail indisponible :',e)).finally(()=>{presenceLoading=null;});
 }
 async function stopStudentPresence(){desiredPresence=null;try{await presenceModule?.stopStudentPresence();}catch(e){console.warn('Présence portail :',e);}}
-import {syncSummary} from './shared-summary.js?v=351';
+import {syncSummary} from './shared-summary.js?v=3521';
 import {syncStudentTurn} from "./diagram-turn.js?v=352";
 import {assignment,validAssignment,locked,panel,label,ids} from './assignments.js?v=66bis-revised2';
-import {syncCollaborative,flushCollaborative} from './collaborative.js?v=352';
+import {syncCollaborative,flushCollaborative} from './collaborative.js?v=3521';
 import {renderPhases,archiveAccess,archiveMessage} from './phases.js?v=352';
 import {syncTeachingDocuments} from './teaching-student.js?v=66quinquies4fix8';
 import {auth,db,$,status,fail} from './common.js';

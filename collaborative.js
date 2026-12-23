@@ -1,5 +1,5 @@
 import {resolveWorkbookMap,openWorkbookPdf} from './pdf-workbook-map.js?v=352';
-import {makeReviewBadge} from './question-review.js?v=351';
+import {makeReviewBadge} from './question-review.js?v=3521';
 import {panelQuestions} from './workbook-questions.js?v=350';
 import {assignment,validAssignment,locked,panel,label,ids} from './assignments.js?v=66bis-revised2';
 import {attachPresence} from './presence-student.js?v=34172';

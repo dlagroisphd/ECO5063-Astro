@@ -1,8 +1,8 @@
 // Display modes do not change the classroom phase. Private checklist persists independently.
 import {auth,$} from './common.js';
 import {locked,panel,ids} from './assignments.js?v=66bis-revised2';
-import {setSummaryTeam} from './shared-summary.js?v=351';
-import {bindGuideReaderPanel} from './tutor-guide-reader.js?v=351';
+import {setSummaryTeam} from './shared-summary.js?v=3521';
+import {bindGuideReaderPanel} from './tutor-guide-reader.js?v=3521';
 
 
 const workspace=$('discussionWorkspace'), toggle=$('discussionToggle'), body=$('discussionBody'), controls=$('discussionModes'), teamRow=$('discussionTeamRow'),

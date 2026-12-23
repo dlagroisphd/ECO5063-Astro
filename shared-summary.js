@@ -1,4 +1,4 @@
-import {makeReviewBadge} from './question-review.js?v=351';
+import {makeReviewBadge} from './question-review.js?v=3521';
 import {questionFields,panelQuestions} from './workbook-questions.js?v=350';
 import {locked,panel,label,ids} from './assignments.js?v=66bis-revised2';
 import {sessions} from './session-map.js?v=65bis';

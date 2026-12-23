@@ -6,7 +6,7 @@ import {showRich} from './rich-editor.js?v=57quater';
 import {doc,onSnapshot,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
 // A single confirmed server model for the pilot, summary, document and guided controls.
-let active=null,config=null,stops=[],busy=false,notice='';
+let active=null,config=null,stops=[],busy=false,notice='',pilotUid=null;
 const rows=new Map();
 const answerRef=(n,t,f)=>doc(db,'teams',t,'workbooks','s'+n,'shared',f);
 const reviewRef=(n,f)=>doc(db,'questionReviews','s'+n,'entries',f);
@@ -48,15 +48,25 @@ function paintControl(el){
 }
 function paintPilot(){
  const root=$('questionPilot');if(!root)return;
- root.hidden=!(current(active)&&active.tutor&&config.phase===6);
+ // The tutor's three cards occupy the same space in every phase.
+ root.hidden=!pilotUid||auth.currentUser?.uid!==pilotUid;
  if(root.hidden){root.replaceChildren();return;}
- // Three compact bars, ordered by the actual panel, kept visible in compact mode.
+ const live=current(active)&&active.tutor&&config.phase===6;
+ root.dataset.dormant=String(!live);
+ root.setAttribute('aria-label',live?'Questions renseignées par panneau':'Questions par panneau — en veille hors recherche documentaire');
+ const n=[1,2,3].includes(Number(config?.session))?Number(config.session):1;
+ const questions=sessionQuestions(n);
  root.replaceChildren();
- for(const t of [...ids].sort((a,b)=>panel(config,a)-panel(config,b))){
-  const list=[...rows.values()].filter(r=>r.team===t),ready=list.every(r=>r.answerReady),filled=list.filter(r=>r.answerReady&&r.filled).length;
+ for(const p of [3*n-2,3*n-1,3*n]){
+  const t=ids.find(t=>panel(config,t,n)===p);
+  const total=questions.filter(q=>q.panel===p).length;
+  const list=live?[...rows.values()].filter(r=>r.team===t):[],ready=live&&list.length===total&&list.every(r=>r.answerReady),filled=live?list.filter(r=>r.answerReady&&r.filled).length:0;
   const card=element('div','questionPilotTeam'),head=element('div','questionPilotHead');
-  head.append(element('span','','Panneau '+panel(config,t)+' · Équipe '+t),element('strong','',(ready?filled+' / '+list.length:'— / '+list.length)+' réponses'));
-  const track=element('progress','questionPilotTrack');track.max=list.length||1;track.value=filled;track.setAttribute('aria-label','Équipe '+t+' : '+(ready?filled+' réponses renseignées sur '+list.length:'progression non confirmée'));
+  const name='Panneau '+p+' · Équipe '+(t||'—');
+  const label=element('span','',name);label.title=name;
+  head.append(label,element('strong','',(ready?filled:'—')+' / '+total+' réponses'));
+  const track=element('progress','questionPilotTrack');track.max=total||1;track.value=filled;
+  track.setAttribute('aria-label',name+' : '+(!live?'en veille hors recherche documentaire':ready?filled+' réponses renseignées sur '+total:'progression non confirmée'));
   card.append(head,track);root.append(card);
  }
 }
@@ -77,7 +87,7 @@ function stop(){
  for(const f of stops)f();stops=[];rows.clear();active=null;busy=false;notice='';
 }
 export function syncQuestionReview(uid,c,tutor=false){
- config=c;const n=Number(c?.session),phase=c?.phase;
+ config=c;pilotUid=tutor&&uid?uid:null;const n=Number(c?.session),phase=c?.phase;
  const allowed=!!uid&&locked(c,n)&&c.phaseSession===n&&Number.isInteger(phase)&&phase>=6&&phase<=9&&(tutor||phase>=7||c.summaryReleased?.['s'+n]===true);
  const key=allowed?uid+'/'+n+'/'+(tutor?'t':'s')+'/'+ids.map(t=>panel(c,t,n)).join(','):'';
  if(key===active?.key){paint();return;}

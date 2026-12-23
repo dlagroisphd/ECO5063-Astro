@@ -1,10 +1,10 @@
 import {setNavigationContext} from './diagram-navigation.js?v=342321';
 import {stopReader,updateReader,readerEmpty} from './diagram-reader.js?v=3424';
 import {checkpoint,checkpointCollection,mapRef,mapPhase,mapCheckpointOwner,checkpointLabel,restoreInTransaction} from './diagram-checkpoints.js?v=3424';
-import {syncDiagramPdf} from './diagram-pdf.js?v=3424';
+import {syncDiagramPdf} from './diagram-pdf.js?v=34241';
 import {compositeMap} from './diagram-overlay.js?v=3424';
 import {auth,db} from './common.js';
-import {diagramSession,diagramPermission,diagramAutoOpen,diagramFinish,diagramOpenNow,diagramHasDraft,clearDiagrams} from './diagram-admin.js?v=3424';
+import {diagramSession,diagramPermission,diagramAutoOpen,diagramFinish,diagramOpenNow,diagramHasDraft,clearDiagrams} from './diagram-admin.js?v=34241';
 import {locked,ids} from './assignments.js?v=66bis-revised2';
 import {doc,onSnapshot,runTransaction} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 const $=id=>document.getElementById(id), settings=doc(db,'settings','current');
@@ -22,7 +22,7 @@ export function syncTutorTurn(c,m){
  $('diagramSetup').hidden=!(c.phase===8&&c.phaseSession===c.session);
  setNavigationContext(t?c.session:0);syncDiagramPdf(t?c.session:0);watchLog(t?c.session:0);renderLog();
  diagramPermission(edit||annotate,t?.token,false,annotate);$('diagramHost').hidden=!(edit||annotate);
- $('diagramHint').textContent=annotate?'Mode annotations seulement : le capitaine conserve la main. Les concepts et liens sont verrouillés. Glissez un repère depuis « Annoter la carte ». Actualisez après sauvegarde pour voir les derniers changements du capitaine.':'Glissez les concepts, les liens et les annotations depuis la palette. Suppr pour retirer manuellement un repère. Aucun PDF tant qu’il reste des annotations. Validez la saisie avant de céder la main.';
+ $('diagramHint').textContent=annotate?'Mode annotations seulement : le capitaine conserve la main. Les concepts et liens sont verrouillés. Glissez un repère depuis « Annoter la carte ». Suivi automatique des sauvegardes du capitaine. Pendant une annotation, validez la saisie puis cliquez hors de la carte pour reprendre automatiquement le suivi.':'Glissez les concepts, les liens et les annotations depuis la palette. Suppr pour retirer manuellement un repère. Aucun PDF tant qu’il reste des annotations. Validez la saisie avant de céder la main.';
  viewer(c.session,!!t&&!edit&&!annotate);
  if((edit||annotate)&&!busy)diagramAutoOpen();
  $('turnTake').disabled=busy||!t||edit;$('turnTake').classList.toggle('turnActive',edit);$('turnTake').setAttribute('aria-pressed',String(edit));

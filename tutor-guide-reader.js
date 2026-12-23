@@ -1,3 +1,6 @@
+import {questionById} from './workbook-questions.js?v=350';
+import {splitPanelGuide} from './guide-question-layout.js?v=350';
+import {focusSummaryQuestion} from './shared-summary.js?v=350';
 import {$} from './common.js';
 import {appendGuideInline,appendGuideLatex} from './tutor-guide-latex.js?v=34204';
 import {makeProgressCheck,updateProgressGuide,resetProgressGuides} from './tutor-progress.js?v=342041';
@@ -53,31 +56,39 @@ function addDetails(target,label,blocks){
  const body=element('div','guideDeepBody');for(const b of blocks)appendGuideLatex(body,b.latex);
  box.append(summary,body);target.append(box);
 }
-function addAnswer(target,b){
+function addAnswer(target,b,relances=[]){
  const card=element('article','guideAnswer');card.dataset.guideQuestion=b.id;card.tabIndex=-1;
  const h=element('h4','guideAnswerTitle'),id=element('span','guideQuestionId',b.id);
- h.append(id);const t=element('span','guideQuestionTitle');appendGuideInline(t,b.titleLatex);h.append(t);h.append(makeProgressCheck('a:'+b.id,selectedSession(),records.get(selectedSession()).record));
+ h.append(id);const t=element('span','guideQuestionTitle');const q=questionById(selectedSession(),b.id);if(q)t.textContent=q.text;else appendGuideInline(t,b.titleLatex);h.append(t);h.append(makeProgressCheck('a:'+b.id,selectedSession(),records.get(selectedSession()).record));
  const body=element('div','guideAnswerBody');appendGuideLatex(body,b.latex);
- card.append(h,body);target.append(card);
-}
-// Preserve the authored order and headings, including text before the first Q,
-// instead of guessing which answer an intervening scientific explanation belongs to.
-function renderPanel(p){
- const groups=[];let g={heading:null,items:[]};groups.push(g);
- for(const b of p.blocks){
-  if(b.type==='heading'){g={heading:b,items:[]};groups.push(g);}
-  else g.items.push(b);
+ card.append(h,body);
+ if(relances.length){
+  const follow=element('div','guideRelances'),heading=element('h5','',relances.length===1?'Relance facultative':'Relances facultatives');
+  follow.append(heading);
+  for(const g of relances){const part=element('div','guideRelanceBody');for(const b of g.text)appendGuideLatex(part,b.latex);follow.append(part);}
+  card.append(follow);
  }
- for(const {heading,items} of groups){
-  if(!items.length){if(heading)addHeading(content,heading.titleLatex);continue;}
-  const hasAnswer=items.some(b=>b.type==='answer');
-  if(!hasAnswer){addDetails(content,heading?.titleLatex||'Contexte et approfondissement',items);continue;}
-  // Avoid duplicate heading when a guide uses identical titles for the answer and subsection.
-  if(heading&&!items.some(b=>b.type==='answer'&&b.titleLatex.trim()===heading.titleLatex.trim()))addHeading(content,heading.titleLatex);
-  let pending=[];
-  const flush=()=>{if(pending.length){addDetails(content,'Approfondissement',pending);pending=[];}};
-  for(const b of items){if(b.type==='answer'){flush();addAnswer(content,b);}else pending.push(b);}
-  flush();
+ target.append(card);
+}
+// Main view: Q1 ... Qn in numeric order with the original answers
+// and corresponding relances expanded. Retain every other text block
+// in a separate, collapsed context panel (no solution content lost).
+function renderPanel(p){
+ const {answers,byQuestion,context,unassigned}=splitPanelGuide(p);
+ for(const a of answers)addAnswer(content,a,byQuestion.get(a.id));
+ for(const g of unassigned){
+  const box=element('div','guideUnassignedRelance');addHeading(box,'Relance du panneau');
+  for(const b of g.text)appendGuideLatex(box,b.latex);
+  content.append(box);
+ }
+ if(context.length){
+  const box=element('details','guideDeep'),summary=element('summary','','Contexte et approfondissements du panneau');
+  const details=element('div','guideDeepBody');
+  for(const g of context){
+   if(g.heading)addHeading(details,g.heading);
+   for(const b of g.text)appendGuideLatex(details,b.latex);
+  }
+  box.append(summary,details);content.append(box);
  }
 }
 function goQuestion(id){
@@ -86,7 +97,7 @@ function goQuestion(id){
  for(const b of questions.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.textContent===id));
  card.focus({preventScroll:true});
  const y=content.scrollTop+card.getBoundingClientRect().top-content.getBoundingClientRect().top-6;
- content.scrollTo({top:Math.max(0,y),behavior:'auto'});
+ content.scrollTo({top:Math.max(0,y),behavior:'auto'});focusSummaryQuestion(id);
 }
 function renderGuideReader(){
  if(!bound||!uid){clearView();return;}

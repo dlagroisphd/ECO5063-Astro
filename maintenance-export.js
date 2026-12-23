@@ -1,3 +1,4 @@
+import {allWorkbookFields,sessionQuestions,panelQuestions,legacyFields} from './workbook-questions.js?v=350';
 // Tutor-only archive of the saved collective answers for all three sessions.
 // It deliberately does not export private guides, names, or contribution history.
 import {auth,db,$} from './common.js';
@@ -6,7 +7,6 @@ import {sessions} from './session-map.js?v=65bis';
 import {doc,getDocFromServer} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
 const button=$('maintenanceJson'),status=$('maintenanceExportStatus');
-const fields=['facts','hypotheses','results'];
 const settingsRef=doc(db,'settings','current');
 let busy=false;
 function message(text){status.textContent=text;status.hidden=!text;}
@@ -31,18 +31,22 @@ button.onclick=async()=>{
    const panels=[];
    for(const team of [...ids].sort((a,b)=>(panel(before,a,session)||0)-(panel(before,b,session)||0))){
     if(!valid(uid))throw Error('Connexion modifiée.');
-    const responses=Object.fromEntries(await Promise.all(fields.map(async field=>{
+    const saved=Object.fromEntries(await Promise.all(allWorkbookFields(session).map(async field=>{
      const answer=await getDocFromServer(doc(db,'teams',team,'workbooks','s'+session,'shared',field));
-     return [field,answer.data()?.text||''];
+     return [field,answer.exists()?answer.data():null];
     })));
-    panels.push({team,panel:panel(before,team,session),title:label(before,team,session,sessions),responses});
+    const assigned=panel(before,team,session),questions=panelQuestions(session,assigned);
+    const responses=Object.fromEntries(questions.map(q=>[q.field,saved[q.field]?.text||'']));
+    const legacyResponses=Object.fromEntries(Object.keys(legacyFields).filter(f=>saved[f]).map(f=>[f,saved[f]]));
+    const unassignedResponses=Object.fromEntries(sessionQuestions(session).filter(q=>q.panel!==assigned&&saved[q.field]).map(q=>[q.field,saved[q.field]]));
+    panels.push({team,panel:assigned,title:label(before,team,session,sessions),questions,responses,legacyResponses,unassignedResponses});
    }
    exported.push({session,panels});
   }
   const after=(await getDocFromServer(settingsRef)).data();assertReady(after);
   if(!valid(uid))throw Error('Connexion modifiée.');
   if(settingsKey(before)!==settingsKey(after))throw Error('La configuration a changé pendant l’export. Réessayer.');
-  downloadJson({schema:'ECO5063-collective-export-1',exportedAt:new Date().toISOString(),sessions:exported});
+  downloadJson({schema:'ECO5063-collective-export-2',exportedAt:new Date().toISOString(),sessions:exported});
   message('Fichier JSON préparé — réponses collectives enregistrées des trois séances.');
  }catch(e){message('Export interrompu : '+(e.message||e));}
  finally{busy=false;button.disabled=false;}

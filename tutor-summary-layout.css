@@ -20,3 +20,20 @@
 }
 
 #summaryGrid[data-panel-layout] .summaryMath {display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle}
+
+/* V3.5.0 — the panels have unequal numbers of questions. Independent
+   stacked columns avoid stretching every answer to the height of its neighbours. */
+#summaryGrid[data-panel-layout],#liveGrid{align-items:start}
+#summaryGrid[data-panel-layout] .summaryTeam,#liveGrid .liveTeam{
+ display:flex;flex-direction:column;gap:10px;min-width:0
+}
+#summaryGrid[data-panel-layout] .summaryTeam[hidden]{display:none!important}
+#summaryGrid[data-panel-layout] .summaryCell h4{min-height:0;line-height:1.45}
+#summaryGrid[data-panel-layout] .summaryAnswer{min-height:68px;padding:12px 10px}
+#liveGrid .liveCell h4{min-height:0;line-height:1.45}
+@media(max-width:950px){
+ #summaryGrid[data-panel-layout] .summaryTeam,#liveGrid .liveTeam{gap:8px}
+ #summaryGrid[data-panel-layout] .summaryCell{margin:0}
+}
+#liveGrid .liveTeam{padding:0;margin:0;border:0;background:transparent}
+#liveGrid .liveCell{margin:0}

@@ -1,3 +1,4 @@
+import {questionFields,panelQuestions,sessionQuestions,legacyFields} from './workbook-questions.js?v=350';
 import {pngFromDrawio} from './diagram-pdf-render.js?v=34233';
 import {compositeMap,sameMarkup} from './diagram-overlay.js?v=3424';
 import {requireCleanMap} from './diagram-pdf-validation.js?v=342331';
@@ -16,7 +17,6 @@ let ctx=null,busy=false,epoch=0;
 const eligible=c=>locked(c)&&c.phase===9&&c.phaseSession===c.session;
 const status=s=>{message.textContent=s;message.hidden=!s;};
 const get=async(...parts)=>(await getDocFromServer(doc(db,...parts))).data()||null;
-const fields={facts:'Faits, observations et termes à clarifier',hypotheses:'Hypothèses et questions de recherche',results:'Résultats — réponse au défi du comité'};
 export function syncSessionArchive(uid,c){
  const key=uid&&eligible(c)?uid+'/'+c.session:'';
  if(key!==(ctx?.key||'')){epoch++;ctx=key?{uid,n:c.session,key}:null;status('');}
@@ -50,11 +50,11 @@ button.onclick=async()=>{
   const c=await get('settings','current');check();if(!eligible(c)||c.session!==n)throw Error('La séance doit être terminée.');
   const ordinary=[],confidential=[],history=[];
   addText(confidential,'Confidentiel — réservé au tuteur. Attribution estimée d’après les sauvegardes, pas les frappes. Les passages sans attribution connue sont signalés.');
-  const panels=[],names=[...ids].sort((a,b)=>panel(c,a,n)-panel(c,b,n));
+  const panels=[],legacyArchive=[],names=[...ids].sort((a,b)=>panel(c,a,n)-panel(c,b,n));
   for(const t of names){
    check();const heading=label(c,t,n,sessions)+' · Équipe '+t;
    addText(ordinary,heading,true);addText(confidential,heading,true);const responses={};
-   for(const [f,title] of Object.entries(fields)){
+   for(const [f,title] of Object.entries(questionFields(n,panel(c,t,n)))){
     status('Lecture des contributions : équipe '+t+'…');
     const d=await get('teams',t,'workbooks','s'+n,'shared',f);check();
     const text=plain(d?.text||'');responses[f]={text,raw:d?.text||'',revision:d?.revision||0};
@@ -70,13 +70,28 @@ button.onclick=async()=>{
      const details=host.querySelector('details');if(details)history.push(heading+' — '+title+'\n'+[...details.children].map(row=>[...row.children].map(n=>n.textContent).join('\n')||row.textContent).join('\n\n'));
     }
    }
-   panels.push({team:t,panel:panel(c,t,n),title:heading,responses});
+   // Preserve archived generic fields and any orphaned question fields
+   // separately; do not misrepresent them as an answer to a specific Q.
+   const assigned=panel(c,t,n),legacyResponses={},unassignedResponses={};
+   const archivedFields={...legacyFields,...Object.fromEntries(sessionQuestions(n).filter(q=>q.panel!==assigned).map(q=>[q.field,q.label]))};
+   for(const [f,title] of Object.entries(archivedFields)){
+    const old=await get('teams',t,'workbooks','s'+n,'shared',f);check();
+    if(!old)continue;
+    (Object.hasOwn(legacyFields,f)?legacyResponses:unassignedResponses)[f]={raw:old.text||'',revision:old.revision||0};
+    legacyArchive.push('Équipe '+t+' — '+title+'\n'+plain(old.text||''));
+    if(old.revision||old.text){
+     const host=document.createElement('div');await inspect(t,n,f,old.text||'',old.revision||0,host,valid,true);check();
+     const details=host.querySelector('details');if(details)history.push('Ancien champ — Équipe '+t+' — '+title+'\n'+[...details.children].map(row=>[...row.children].map(el=>el.textContent).join('\n')||row.textContent).join('\n\n'));
+    }
+   }
+   panels.push({team:t,panel:assigned,title:heading,questions:panelQuestions(n,assigned),responses,legacyResponses,unassignedResponses});
   }
   status('Préparation des PDF de synthèse…');
   await addPdf('01_Synthese_collective.pdf','Synthèse collective',ordinary);
   await addPdf('02_Contributions_confidentielles.pdf','Contributions individuelles',confidential);
   add('01_Synthese_collective.txt',flatten(ordinary));add('02_Contributions_confidentielles.txt',flatten(confidential));add('02_Historique_sauvegardes_confidentiel.txt',history.join('\n\n'));
-  add('01_Reponses_source.json',JSON.stringify({session:n,exportedAt:stamp.toISOString(),panels},null,2));
+  add('01_Reponses_source.json',JSON.stringify({schema:'ECO5063-collective-export-2',session:n,exportedAt:stamp.toISOString(),panels},null,2));
+  if(legacyArchive.length)add('Anciennes_reponses_confidentielles.txt',legacyArchive.join('\n\n'));
   const [notes,guide,progress,map,journal]=await Promise.all([get('tutorNotes','s'+n),get('tutorGuides','s'+n),get('tutorProgress','s'+n),get('conceptMaps','s'+n),readHelpJournal(n)]);check();
   const summary=progressReport(guide,progress);
   add('04_Questions_abordees.txt',summary);await addPdf('04_Questions_abordees.pdf','Questions abordées',[{text:summary}]);

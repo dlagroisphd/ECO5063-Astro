@@ -1,11 +1,29 @@
 # ECO5063 — Astrophysique
 
-**Version actuelle : V3.4.24.3**
+**Version actuelle : V3.5.0**
 
 Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l'Université du Québec en Outaouais : trois séances, trois équipes, neuf panneaux de recherche et une carte conceptuelle cumulative. Le site est hébergé sur GitHub Pages et utilise Firebase pour l'authentification, les documents, les échanges collaboratifs et les présences.
 
 - [Portail étudiant](https://dlagroisphd.github.io/ECO5063-Astro/)
 - [Portail tuteur](https://dlagroisphd.github.io/ECO5063-Astro/admin.html)
+
+## V3.5.0 — Questions structurées et mise en commun guidée
+
+- Le document interactif affiche une zone de rédaction enrichie et une sauvegarde automatique par question plutôt que les trois champs génériques. Séance 1 : Q1–Q12 ; séance 2 : Q1–Q11 ; séance 3 : Q1–Q13. La numérotation recommence à chaque séance. Seules les questions du panneau historiquement attribué à l’équipe sont modifiables ; les autres sont en lecture seule. Le PDF pédagogique original et ses repères de navigation restent inchangés.
+- Le suivi en direct et la synthèse collective des deux portails sont organisés par panneau et par question, dans le même ordre. Les contributions individuelles demeurent réservées au tuteur. En mise en commun guidée, les boutons Q naviguent dans les deux colonnes : réponses de l’équipe à gauche, solution du guide privé et relances pertinentes à droite. Les approfondissements sont repliés par défaut. Les guides LaTeX restent privés et leurs réponses ne figurent pas dans le code public.
+- Les PDF et le ZIP d’archivage suivent la même structure. L’export JSON de Maintenance couvre les trois séances. Les anciens champs (faits, hypothèses, résultats) restent dans Firestore, en lecture seule, sans migration automatique. Le JSON les conserve dans `legacyResponses` et les archives les distinguent clairement des nouvelles réponses. Les données éventuellement hors panneau attribué sont conservées séparément dans `unassignedResponses`. Aucun effacement n’est effectué lors de cette mise à jour.
+- Les règles des deux bases évoluent : Firestore vérifie les questions autorisées par le panneau verrouillé ; Realtime Database accepte les nouveaux identifiants de présence par séance. Les contributions et leurs révisions restent liées aux transactions de sauvegarde.
+
+**Installation depuis V3.4.24.3 (hors séance) :**
+
+1. Sauvegarder le travail en cours, faire au besoin un export JSON de Maintenance avant la mise à jour, fermer les portails et les onglets étudiants.
+2. Dans Firebase → Firestore Database → Règles, remplacer les règles par le contenu de `firestore.rules` et publier.
+3. Dans Firebase → Realtime Database → Règles, remplacer les règles par le contenu de `database.rules.json` et publier. Ne pas modifier les données, comptes ou paramètres d’authentification.
+4. Extraire le ZIP de mise à jour et ajouter/remplacer tous ses fichiers à la racine de GitHub, sans effacer les autres fichiers du dépôt. Commit : `V3.5.0 - Questions structurees et mise en commun guidee`.
+5. Attendre le déploiement de GitHub Pages, puis actualiser les deux portails (Ctrl+F5). Les anciens clients ne peuvent plus enregistrer les champs génériques : ne pas les laisser ouverts. Les PDFs pédagogiques n’ont pas à être réimportés. Les guides LaTeX déjà importés restent compatibles s’ils possèdent la numérotation attendue ; en cas de message d’incompatibilité, réimporter le guide correspondant.
+
+**Test en classe simulée :** séance 1, phase 6, équipe et panneaux verrouillés. Avec un compte étudiant, modifier une réponse de son panneau, attendre cinq secondes sans modification et vérifier le statut confirmé. Vérifier les autres panneaux (lecture seule), le suivi tuteur et les noms des membres. En phase 7, vérifier la synthèse dans les deux portails, la mise en commun guidée, les boutons Q, les relances, les contributions et le PDF. Répéter sur les séances 2 et 3, puis vérifier l’export JSON, l’archivage et la présence en direct. Les contrôles locaux portent sur les guides réels, les 36 identifiants, les 18 permutations d’attribution, la sauvegarde et les exports avec Firebase simulé. Le rendu navigateur et les règles et services Firebase déployés doivent être vérifiés sur le portail réel.
+
 
 ## 1. Déploiement et mises à jour
 

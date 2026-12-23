@@ -1,3 +1,4 @@
+import {panelQuestions} from './workbook-questions.js?v=350';
 // Generic converter for the tutor's LaTeX guides. No solution content is bundled.
 export const GUIDE_SCHEMA = 1;
 export const MAX_GUIDE_BYTES = 200000;
@@ -101,6 +102,15 @@ export function parseTutorGuide(source,session) {
     const m=markers[i],title=m.args[0];
     add(title,sectionKind(title),body.slice(m.end,markers[i+1]?.start??body.length));
   }
+  // The first LaTeX guide also used a subsection for its references.
+  if(!sections.some(section=>section.kind==='references')){
+    const synth=sections.find(section=>section.kind==='synthesis');
+    const index=synth?.blocks.findIndex(block=>block.type==='heading'&&sectionKind(block.titleLatex)==='references')??-1;
+    if(index>=0){
+      const [heading,...referenceBlocks]=synth.blocks.splice(index);
+      sections.splice(sections.indexOf(synth)+1,0,{kind:'references',titleLatex:heading.titleLatex,blocks:referenceBlocks});
+    }
+  }
   const guide={schemaVersion:GUIDE_SCHEMA,session,preambleLatex:cleaned.slice(0,a).trim(),sections,closingQuestions:closureQuestions(sections)};
   const counts=validateGuide(guide,session);
   const declaration=body.slice(0,markers[0]?.start??body.length).match(/blocs\s+Q1\s+à\s+Q(\d+)/i);
@@ -125,7 +135,10 @@ export function validateGuide(g,session) {
       else ensure(block.type==='text'&&typeof block.latex==='string','Bloc invalide.');
     }
   }
-  ensure(panels.every(p=>p.blocks.some(b=>b.type==='answer')),'Chaque panneau doit contenir des réponses.');
+  ensure(panels.every(p=>{
+  const expected=panelQuestions(session,p.panel).map(q=>q.id),actual=p.blocks.filter(b=>b.type==='answer').map(b=>b.id);
+  return expected.length===actual.length&&expected.every(id=>actual.includes(id));
+ }), 'La numérotation des réponses ne correspond pas aux questions étudiantes de ce panneau (V3.5.0).');
   ensure(ids.length>0&&ids.length<=100&&Array.from({length:ids.length},(_,i)=>'Q'+(i+1)).every(id=>ids.includes(id)),'Numérotation Q1…Qn incomplète.');
   for(const q of g.closingQuestions)ensure(typeof q.latex==='string'&&Array.isArray(q.refs)&&q.refs.every(id=>ids.includes(id)),'Référence de fermeture inconnue.');
   ensure(g.closingQuestions.length>0,'Questions de fermeture non repérées.');

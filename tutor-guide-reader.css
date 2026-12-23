@@ -30,3 +30,11 @@
 .guideRaw{white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:650px){#guideReaderContent{max-height:65vh;padding-right:4px}.guideAnswer{padding:10px}}
 @media print{#guideReaderSetup{display:none!important}}
+
+/* Q-by-Q guided discussion; follow-up prompts remain immediately visible. */
+.guideRelances{margin-top:14px;padding:10px 12px;background:#fff9e2;border-top:1px solid #d1b76d;border-radius:6px;color:#302719}
+.guideRelances h5{margin:0 0 8px;font-size:.94rem;color:#77561a}
+.guideRelanceBody{line-height:1.5;font-size:.95rem}
+.guideRelanceBody+.guideRelanceBody{border-top:1px solid #dfc985;margin-top:9px;padding-top:9px}
+.guideRelanceBody p:last-child{margin-bottom:0}
+.guideUnassignedRelance{padding:12px;background:#203247;border:1px solid #42566e;border-radius:7px}

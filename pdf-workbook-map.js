@@ -3,6 +3,7 @@
 // carry named destinations; unmarked revisions can be recognized by their
 // exact, unique full headings, never by guessed page numbers.
 import {sessions} from './session-map.js?v=3162';
+import {locateWorkbookAnnotations} from './pdf-workbook-geometry.js?v=3522';
 const headingNames=[
  "Panneau 1 -- D'où vient la matière qui nous constitue ?","Panneau 2 -- Comment construire une planète ?","Panneau 3 -- Pourquoi la Terre plutôt que Vénus ou Mars ?",
  'Panneau 4 -- Une Terre méconnaissable',"Panneau 5 -- Une planète sous l'influence de la Lune",'Panneau 6 -- Quand la matière devient vivante',
@@ -23,10 +24,6 @@ async function pointForDestination(pdf,dest){
  const p={page:index+1,x:px/v.width,y:py/v.height};
  if(!validPoint(p))throw Error('Destination PDF hors page.');
  return {...p,x:clamp(p.x),y:clamp(p.y)};
-}
-function makeMarker(point,base,topMargin=.017){
- const x=clamp(Math.min(point.x,.89)), y=clamp(point.y-topMargin);
- return {...base,page:point.page,rect:[x,y,Math.min(.97,x+.28),Math.min(1,Math.max(y+.012,point.y+.009))]};
 }
 function checkOrder(starts,end,marks){
  if(starts.some(p=>!validPoint(p))||!validPoint(end)||starts.some((p,i)=>compare(p,starts[i+1]||end)>=0))throw Error('Les trois panneaux et la fin du dossier ne sont pas dans l’ordre attendu.');
@@ -95,10 +92,11 @@ export async function resolveWorkbookMap(pdf,session,hash,guard=()=>{}){
  try{
   const found=await namedMap(pdf,session,base,guard)||await headingMap(pdf,session,base,guard);
   guard();
-  const questions=base.questions.map((q,i)=>makeMarker(found.marks[i],q));
+  const annotations=await locateWorkbookAnnotations(pdf,session,found,guard);guard();
+  const questions=base.questions.map((q,i)=>{const regions=annotations.challenges[i];return regions.length?{...q,...regions[0],regions}:{...q,page:found.marks[i].page,rect:null,regions:[]};});
   const anchors=found.starts.map((p,i)=>[p.page,Math.max(0,p.y-.017),questions[i].id]);
   anchors.push([found.end.page,Math.max(0,found.end.y-.017),null]);
-  return {questions,anchors,triggers:[],pages:pdf.numPages,mode:found.mode};
+  return {questions,anchors,triggers:annotations.triggers,pages:pdf.numPages,mode:found.mode,annotationWarnings:annotations.warnings};
  }catch(e){guard();throw Error('Cartographie de la séance '+session+' non vérifiée. '+(e.message||e)+' Utilisez le PDF étudiant de la bonne séance, compilé à partir du fichier TeX révisé.');}
 }
 export async function openWorkbookPdf(bytes){

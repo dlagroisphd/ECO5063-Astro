@@ -1,11 +1,17 @@
 # ECO5063 — Astrophysique
 
-**Version actuelle : V3.5.2.1**
+**Version actuelle : V3.5.2.2**
 
 Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l'Université du Québec en Outaouais : trois séances, trois équipes, neuf panneaux de recherche et une carte conceptuelle cumulative. Le site est hébergé sur GitHub Pages et utilise Firebase pour l'authentification, les documents, les échanges collaboratifs et les présences.
 
 - [Portail étudiant](https://dlagroisphd.github.io/ECO5063-Astro/)
 - [Portail tuteur](https://dlagroisphd.github.io/ECO5063-Astro/admin.html)
+
+## V3.5.2.2 — Encadrés et mots clés dynamiques dans le PDF
+
+Les neuf défis du comité sont de nouveau encadrés intégralement, avec une zone cliquable sur chaque page si un défi se poursuit sur une autre page. Les mots clés historiques sont retrouvés par leur texte au sein du panneau concerné, y compris lorsqu'ils sont coupés en fin de ligne. Le positionnement utilise les coordonnées du PDF courant et les métriques des glyphes, lorsque disponibles. Les PDF exacts d'origine conservent leurs annotations historiques. En cas de modification du texte scientifique, les repères absents/ambigus sont signalés plutôt que placés arbitrairement ; la navigation par panneau et les réponses restent disponibles. La cartographie des trois panneaux et l'intégrité du PDF restent vérifiées.
+
+**Installation depuis V3.5.2.1 :** ajouter/remplacer les fichiers du ZIP à la racine du dépôt GitHub, attendre le déploiement et actualiser les deux portails (Ctrl+F5). Commit : `V3.5.2.2 - Encadres et mots cles PDF dynamiques`. Aucun PDF à réimporter, aucune recompilation LaTeX ni modification Firebase. Tests locaux PDF.js : trois PDF d'origine, insertion d'une page dans les trois PDF d'origine, trois PDF LaTeX recompilés avec illustrations substitutives et repagination supplémentaire. Le positionnement réel dans le portail déployé reste à confirmer.
 
 ## V3.5.2.1 — Indicateurs du tuteur en veille
 

@@ -13,7 +13,7 @@ async function stopStudentPresence(){desiredPresence=null;try{await presenceModu
 import {syncSummary} from './shared-summary.js?v=3521';
 import {syncStudentTurn} from "./diagram-turn.js?v=352";
 import {assignment,validAssignment,locked,panel,label,ids} from './assignments.js?v=66bis-revised2';
-import {syncCollaborative,flushCollaborative} from './collaborative.js?v=3521';
+import {syncCollaborative,flushCollaborative} from './collaborative.js?v=3522';
 import {renderPhases,archiveAccess,archiveMessage} from './phases.js?v=352';
 import {syncTeachingDocuments} from './teaching-student.js?v=66quinquies4fix8';
 import {auth,db,$,status,fail} from './common.js';

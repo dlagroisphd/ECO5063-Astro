@@ -176,13 +176,13 @@ service cloud.firestore {
     let m=d.reason=='start'?getAfter(mapPath(session)).data:get(mapPath(session)).data;
     return session in ['s1','s2','s3']
       && d.keys().hasAll(['session','xml','revision','sourceAt','at','reason','fromOwner','toOwner','uid'])
-      && d.keys().hasOnly(['session','xml','revision','sourceAt','at','reason','fromOwner','toOwner','uid'])
+      && d.keys().hasOnly(['session','xml','revision','sourceAt','at','reason','fromOwner','toOwner','uid','markup'])
       && d.session is int && session=='s'+string(d.session)
       && d.reason in ['start','transfer','end','close','manual','beforeRestore']
       && (phaseEight(c) || (d.reason=='start' && phaseEight(after)))
       && d.fromOwner in ['','tutor','1','2','3','closed']
       && d.toOwner in ['','tutor','1','2','3','closed']
-      && d.xml is string && d.xml.size() <= 800000 && d.xml==m.xml
+      && d.xml is string && d.xml.size() <= 800000 && d.xml==m.xml && d.get('markup',null)==m.get('markup',null)
       && d.revision is int && d.revision>0 && d.revision==m.revision
       && d.sourceAt==m.get('at',null) && d.uid==request.auth.uid && d.at==request.time;
    }
@@ -243,6 +243,7 @@ service cloud.firestore {
       && d.keys().hasOnly(['session','version','sourceRevision','sourceAt','publishedAt','size','chunkCount','sha256'])
       && d.session is int && d.version is int && d.version>0
       && d.sourceRevision==m.revision && d.sourceAt==m.at && d.publishedAt==request.time
+      && m.get('markup',{'count':0}).count==0
       && d.size is int && d.size>0 && d.size<=4800000
       && d.chunkCount is int && d.chunkCount>=1 && d.chunkCount<=6
       && d.size>(d.chunkCount-1)*800000 && d.size<=d.chunkCount*800000
@@ -269,9 +270,33 @@ service cloud.firestore {
   match /conceptMaps/{session} {
    allow delete: if admin() && session in ['s1','s2','s3'];
    allow get: if admin() || (registeredStudent() && (mapVisible(session) || previousMapForCaptain(session)));
-   function validMap(){return mapWriter(session) && session in ['s1','s2','s3'] && request.resource.data.keys().hasOnly(['xml','revision','at']) && request.resource.data.xml is string && request.resource.data.xml.size() <= 800000 && request.resource.data.revision is int && request.resource.data.at == request.time && matchingLog(session,request.resource.data.revision) && get(/databases/$(database)/documents/settings/current).data.get('resetting',false)==false;}
-   allow create: if validMap() && request.resource.data.revision == 1;
-   allow update: if validMap() && request.resource.data.revision == resource.data.revision + 1;
+   // V3.4.24: separate, tutor-owned markup field. Scientific XML still
+   // obeys exactly the single-writer turn and logarithmic revision checks.
+   function validMarkup(m){
+    return m is map && m.keys().hasAll(['xml','revision','count']) && m.keys().hasOnly(['xml','revision','count'])
+      && m.xml is string && m.xml.size()<=120000 && m.count is int && m.count>=0 && m.count<=1000
+      && m.revision is int && m.revision>0 && ((m.count==0 && m.xml=='') || (m.count>0 && m.xml.size()>0));
+   }
+   function nextMarkup(){
+    let old=resource.data.get('markup',{'revision':0});
+    let m=request.resource.data.get('markup',null);
+    return validMarkup(m) && m.revision==old.revision+1;
+   }
+   function validMap(){
+    let d=request.resource.data;
+    return mapWriter(session) && session in ['s1','s2','s3'] && d.keys().hasOnly(['xml','revision','at','markup'])
+      && d.keys().hasAll(['xml','revision','at']) && d.xml is string && d.xml.size()<=800000
+      && d.revision is int && d.at==request.time && matchingLog(session,d.revision);
+   }
+   allow create: if validMap() && admin() && request.resource.data.revision==1
+     && (!('markup' in request.resource.data) || (validMarkup(request.resource.data.markup) && request.resource.data.markup.revision==1));
+   allow update: if validMap() && request.resource.data.revision==resource.data.revision+1
+     && (request.resource.data.get('markup',null)==resource.data.get('markup',null) || (admin() && nextMarkup()));
+   // Even with an active captain, only the tutor can update markup, and
+   // this branch cannot change xml, map revision, timestamp or history.
+   allow update: if admin() && session in ['s1','s2','s3'] && mapVisible(session)
+     && get(/databases/$(database)/documents/settings/current).data.diagramTurn.owner in ['1','2','3']
+     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['markup']) && nextMarkup();
   }
   match /admins/{uid}{allow get: if signed() && request.auth.uid==uid;}
   match /allowed/{uid}{allow get: if signed() && request.auth.uid==uid;}

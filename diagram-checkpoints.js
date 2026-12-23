@@ -1,4 +1,5 @@
 // Durable, private copies of the committed collective map. No reference-map data.
+import {compositeMap,partitionMap,markupOf,markupRevision,sameMarkup} from './diagram-overlay.js?v=3424';
 import {db} from './common.js';
 import {doc,collection,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 export const checkpointCollection=n=>collection(db,'conceptMapBackups','s'+n,'points');
@@ -11,7 +12,7 @@ export function checkpoint(tx,n,map,reason,fromOwner,toOwner,uid){
  if(typeof map.xml!=='string'||!Number.isInteger(map.revision)||map.revision<1)
   throw Error('Carte enregistrée invalide : point de restauration impossible.');
  const ref=doc(checkpointCollection(n));
- tx.set(ref,{session:n,xml:map.xml,revision:map.revision,sourceAt:map.at??null,at:serverTimestamp(),
+ tx.set(ref,{session:n,xml:map.xml,revision:map.revision,...(map.markup?{markup:map.markup}:{}),sourceAt:map.at??null,at:serverTimestamp(),
   reason,fromOwner:fromOwner||'',toOwner:toOwner||'',uid});
  return true;
 }
@@ -40,11 +41,12 @@ export async function restoreInTransaction(tx,n,pointId,turnToken,uid,newToken){
  if(!p||p.session!==n||!validRestoreXml(p.xml))throw Error('Point de restauration absent ou XML invalide.');
  if(!old||!validRestoreXml(old.xml)||!Number.isInteger(old.revision)||old.revision<1)
   throw Error('Carte actuelle invalide : restauration interrompue.');
- if(old.xml===p.xml)return {unchanged:true,turn:t,revision:old.revision};
+ if(old.xml===p.xml&&sameMarkup(old,p))return {unchanged:true,turn:t,revision:old.revision};
  if(future.some(s=>s.exists()))throw Error('Une carte cumulative d’une séance suivante existe déjà. Restaurer cette ancienne séance seule romprait la continuité.');
  checkpoint(tx,n,old,'beforeRestore','tutor','tutor',uid);
  const revision=old.revision+1,turn={...t,token:newToken,released:false};
- tx.set(map,{xml:p.xml,revision,at:serverTimestamp()});
+ const parts=await partitionMap(await compositeMap(p));
+ tx.set(map,{xml:parts.base,markup:markupOf(parts,markupRevision(old)+1),revision,at:serverTimestamp()});
  tx.set(doc(db,'conceptMapLogs','s'+n),{['r'+(revision%4)]:{revision,at:serverTimestamp(),uid,tutor:true}},{merge:true});
  tx.update(settings,{diagramTurn:turn});
  return {unchanged:false,turn,revision};

@@ -28,8 +28,8 @@ export function conceptPaletteConfig(tutor=false) {
     title:r('Construction de la carte'),
     desc:r('Glisser-déposer des concepts et des relations.'),
     libs:[
-     {title:r('Ajouter concept'),expand:true,data:CONCEPTS.map(item=>({...item}))},
-     {title:r('Ajouter flèche'),expand:true,data:ARROWS.map(item=>({...item}))},
+     ...(tutor==='annotations'?[]:[{title:r('Ajouter concept'),expand:true,data:CONCEPTS.map(item=>({...item}))},
+     {title:r('Ajouter flèche'),expand:true,data:ARROWS.map(item=>({...item}))}]),
      ...(tutor?[{title:r('Annoter la carte'),expand:true,data:ANNOTATIONS.map(item=>({...item}))}]:[])
     ]
    }]

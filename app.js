@@ -1,4 +1,4 @@
-import {syncPublishedMaps} from './published-maps.js?v=342331';
+import {syncPublishedMaps} from './published-maps.js?v=3424';
 import './student-pilot.js?v=34212';
 import {syncAssistance} from './assistance.js?v=34211';
 let presenceModule=null, presenceLoading=null, desiredPresence=null;
@@ -10,7 +10,7 @@ function syncStudentPresence(uid){
 }
 async function stopStudentPresence(){desiredPresence=null;try{await presenceModule?.stopStudentPresence();}catch(e){console.warn('Présence portail :',e);}}
 import {syncSummary} from './shared-summary.js?v=342334';
-import {syncStudentTurn} from "./diagram-turn.js?v=342331";
+import {syncStudentTurn} from "./diagram-turn.js?v=3424";
 import {assignment,validAssignment,locked,panel,label,ids} from './assignments.js?v=66bis-revised2';
 import {syncCollaborative,flushCollaborative} from './collaborative.js?v=342335';
 import {renderPhases,archiveAccess,archiveMessage} from './phases.js?v=342242';

@@ -1,9 +1,10 @@
 import {setNavigationContext} from './diagram-navigation.js?v=342321';
-import {stopReader,updateReader,readerEmpty} from './diagram-reader.js?v=342321';
-import {checkpoint,checkpointCollection,mapRef,mapPhase,mapCheckpointOwner,checkpointLabel,restoreInTransaction} from './diagram-checkpoints.js?v=34223';
-import {syncDiagramPdf} from './diagram-pdf.js?v=342331';
+import {stopReader,updateReader,readerEmpty} from './diagram-reader.js?v=3424';
+import {checkpoint,checkpointCollection,mapRef,mapPhase,mapCheckpointOwner,checkpointLabel,restoreInTransaction} from './diagram-checkpoints.js?v=3424';
+import {syncDiagramPdf} from './diagram-pdf.js?v=3424';
+import {compositeMap} from './diagram-overlay.js?v=3424';
 import {auth,db} from './common.js';
-import {diagramSession,diagramPermission,diagramAutoOpen,diagramFinish,diagramOpenNow,diagramHasDraft,clearDiagrams} from './diagram-admin.js?v=342331';
+import {diagramSession,diagramPermission,diagramAutoOpen,diagramFinish,diagramOpenNow,diagramHasDraft,clearDiagrams} from './diagram-admin.js?v=3424';
 import {locked,ids} from './assignments.js?v=66bis-revised2';
 import {doc,onSnapshot,runTransaction} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 const $=id=>document.getElementById(id), settings=doc(db,'settings','current');
@@ -16,12 +17,14 @@ function describe(c,t){if(!t)return 'Carte non ouverte.';if(t.owner==='closed')r
 export function stopTutorTurn(){syncDiagramPdf(0);watchLog(0);watchCheckpoints(0);setNavigationContext(0);viewer(0,false);cfg=null;roster=[];startAttempt="";}
 export function syncTutorTurn(c,m){
  if(!$('turnTake'))return;cfg=c;roster=m;const t=active(c), sequence=ready(c)?order(c):[], edit=t?.owner==='tutor'&&!t.released;
+ const annotate=!!t&&ids.includes(t.owner);
  const valid=ready(c)&&ids.every(x=>m.some(y=>y.uid===c.captains[x]&&y.team===x));
  $('diagramSetup').hidden=!(c.phase===8&&c.phaseSession===c.session);
  setNavigationContext(t?c.session:0);syncDiagramPdf(t?c.session:0);watchLog(t?c.session:0);renderLog();
- diagramPermission(edit,t?.token);$('diagramHost').hidden=!edit;
- viewer(c.session,!!t&&!edit);
- if(edit&&!busy)diagramAutoOpen();
+ diagramPermission(edit||annotate,t?.token,false,annotate);$('diagramHost').hidden=!(edit||annotate);
+ $('diagramHint').textContent=annotate?'Mode annotations seulement : le capitaine conserve la main. Les concepts et liens sont verrouillés. Glissez un repère depuis « Annoter la carte ». Actualisez après sauvegarde pour voir les derniers changements du capitaine.':'Glissez les concepts, les liens et les annotations depuis la palette. Suppr pour retirer manuellement un repère. Aucun PDF tant qu’il reste des annotations. Validez la saisie avant de céder la main.';
+ viewer(c.session,!!t&&!edit&&!annotate);
+ if((edit||annotate)&&!busy)diagramAutoOpen();
  $('turnTake').disabled=busy||!t||edit;$('turnTake').classList.toggle('turnActive',edit);$('turnTake').setAttribute('aria-pressed',String(edit));
  sequence.concat(['','','']).slice(0,3).forEach((team,i)=>{const b=$('turnTeam'+i), name=m.find(y=>y.uid===c.captains?.[team])?.name||'Capitaine non trouvé';b.textContent=team?'Équipe '+team+' · '+name:'Équipe';b.title=b.textContent;const selected=t?.owner===team&&!t.released;b.classList.toggle('turnActive',selected);b.setAttribute('aria-pressed',String(selected));b.disabled=busy||!team||!t||t.owner==='closed'||selected||!valid;});
  $('turnEnd').disabled=busy||!t||t.owner==='closed'||(t.owner!=='tutor'&&!t.released);
@@ -43,16 +46,16 @@ async function change(kind,team){if(busy||!cfg)return;busy=true;const old=active
  if(kind!=='start'&&map.exists()){checkpoint(tx,session,map.data(),kind==='end'?'close':'transfer',mapCheckpointOwner(t),owner,auth.currentUser.uid);}tx.update(settings,{diagramTurn:{session,owner,index,token:crypto.randomUUID(),released:false,resumeTeam}});});$('turnNotice').textContent='';
  }catch(e){$('turnNotice').textContent=e.message;}finally{busy=false;if(cfg)syncTutorTurn(cfg,roster);}}
 if($('turnTake')){ $('turnRetry').onclick=()=>{startAttempt=String(cfg.session);change('start');};for(const [id,k] of [['turnTake','take'],['turnEnd','end']])$(id).onclick=()=>change(k);for(let i=0;i<3;i++)$('turnTeam'+i).onclick=()=>{if(cfg&&ready(cfg))change('give',order(cfg)[i]);};}
-let viewStop=null,viewKey='',viewGeneration=0;
+let viewStop=null,viewKey='',viewGeneration=0,viewSequence=0;
 function viewer(n,enabled){
  const key=enabled?String(n):'';
  if(key===viewKey)return;
  viewKey=key;viewStop?.();viewStop=null;
  const g=++viewGeneration;stopReader();
  if(!enabled)return;
- viewStop=onSnapshot(doc(db,'conceptMaps','s'+n),s=>{
-  if(g!==viewGeneration)return;
-  if(s.exists())updateReader(n,s.data().xml);
+ viewStop=onSnapshot(doc(db,'conceptMaps','s'+n),async s=>{
+  if(g!==viewGeneration)return;const seq=++viewSequence;
+  if(s.exists()){try{const xml=await compositeMap(s.data());if(g===viewGeneration&&seq===viewSequence)updateReader(n,xml);}catch(e){if(g===viewGeneration&&seq===viewSequence)readerEmpty(n,e.message);}}
   else readerEmpty(n,'En attente de la première sauvegarde du tuteur.');
  },e=>{if(g===viewGeneration)readerEmpty(n,'Visualisation indisponible : '+e.message);});
 }
@@ -121,9 +124,10 @@ if(pointsRoot){
   }catch(e){if(epoch===pointEpoch)pointStatus('Échec : '+e.message);}
   finally{busy=false;if(cfg)syncTutorTurn(cfg,roster);renderPoints();}
  };
- $('mapCheckpointDownload').onclick=()=>{
+ $('mapCheckpointDownload').onclick=async()=>{
   const p=selectedPoint();if(!pointContext()||busy||!pointsVerified||!p)return;
-  const url=URL.createObjectURL(new Blob([p.xml],{type:'application/xml'})),a=document.createElement('a');
+  let xml;try{xml=await compositeMap(p);}catch(e){pointStatus('Téléchargement interrompu : '+e.message);return;}
+  const url=URL.createObjectURL(new Blob([xml],{type:'application/xml'})),a=document.createElement('a');
   a.href=url;a.download='ECO5063-seance'+pointSession+'-revision'+p.revision+'-'+p.reason+'.drawio';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
  };
  $('mapCheckpointRestore').onclick=async()=>{

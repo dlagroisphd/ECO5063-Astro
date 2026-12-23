@@ -1,11 +1,13 @@
 // Official files are independent of the collaborative XML and its revisions.
+import {compositeMap,sameMarkup} from './diagram-overlay.js?v=3424';
+import {requireCleanMap} from './diagram-pdf-validation.js?v=342331';
 import {auth,db} from './common.js';
 import {doc,getDocFromServer,runTransaction,serverTimestamp,Bytes} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 export const CHUNK=800000, MAX=CHUNK*6;
 export const publishedRef=n=>doc(db,'publishedConceptMaps','s'+n);
 const chunkRef=(n,v,i)=>doc(db,'publishedConceptMaps','s'+n,'chunks','v'+v+'-'+i);
 export const samePublication=(a,b)=>!!a&&!!b&&a.version===b.version&&a.sha256===b.sha256&&a.publishedAt?.isEqual(b.publishedAt);
-export const sameSource=(a,b)=>!!a&&!!b&&a.revision===b.revision&&a.xml===b.xml&&a.at?.isEqual(b.at);
+export const sameSource=(a,b)=>!!a&&!!b&&a.revision===b.revision&&a.xml===b.xml&&sameMarkup(a,b)&&a.at?.isEqual(b.at);
 export function canPublish(c,n){
  if(!c||c.resetting||!c.teamsLocked||![1,2,3].includes(n)||c.session!==n||c.phaseSession!==n)return false;
  const t=c.diagramTurn;
@@ -24,7 +26,8 @@ export async function publishPdf(n,source,blob,expected,uid,context,check){
  await runTransaction(db,async tx=>{
   const [cfg,snap,header]=await Promise.all([tx.get(doc(db,'settings','current')),tx.get(doc(db,'conceptMaps','s'+n)),tx.get(publishedRef(n))]);
   if(!check()||auth.currentUser?.uid!==uid||!canPublish(cfg.data(),n)||publicationContext(cfg.data())!==context)throw Error('La séance ou la main a changé.');
-  if(!sameSource(source,snap.data()))throw Error('Le brouillon a changé. Vérifiez la carte et relancez la publication.');
+  if(!sameSource(source,snap.data()))throw Error('Le brouillon ou les annotations ont changé. Vérifiez la carte et relancez la publication.');
+  await requireCleanMap(await compositeMap(snap.data()));
   if(expected?!samePublication(expected,header.data()):header.exists())throw Error('Une autre publication existe. Réessayez.');
   tx.set(publishedRef(n),{session:n,version,sourceRevision:source.revision,sourceAt:source.at,publishedAt:serverTimestamp(),size:data.length,chunkCount,sha256});
   for(let i=0;i<chunkCount;i++)tx.set(chunkRef(n,version,i),{version,index:i,data:Bytes.fromUint8Array(data.slice(i*CHUNK,(i+1)*CHUNK))});

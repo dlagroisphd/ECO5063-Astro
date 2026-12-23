@@ -1,4 +1,5 @@
 import {pngFromDrawio} from './diagram-pdf-render.js?v=34233';
+import {compositeMap,sameMarkup} from './diagram-overlay.js?v=3424';
 import {requireCleanMap} from './diagram-pdf-validation.js?v=342331';
 // End-of-session export: all reads come from Firebase server, no write and no guide payload exported.
 import {auth,db,$} from './common.js';
@@ -8,7 +9,7 @@ import {doc,getDocFromServer,collection,getDocsFromServer} from 'https://www.gst
 import {inspect,plain} from './contributions.js?v=3418';
 import {makeZip,textPdf,mapPdf} from './archive-formats.js?v=3421';
 import {flushTutorNotes,notesHaveDraft} from './tutor-notes.js?v=342337';
-import {diagramHasDraft} from './diagram-admin.js?v=34233';
+import {diagramHasDraft} from './diagram-admin.js?v=3424';
 import {readHelpJournal,formatHelpEntry} from './help-journal.js?v=34211';
 const root=$('sessionArchiveSetup'),button=$('sessionArchiveDownload'),message=$('sessionArchiveStatus');
 let ctx=null,busy=false,epoch=0;
@@ -92,12 +93,13 @@ button.onclick=async()=>{
    ].join('\n')).join('\n\n'):'Aucune remarque enregistrée.');
   }catch(e){check();warnings.push('Remarques de la carte non archivées : '+e.message);}
   if(map?.xml){
-   add('03_Carte_conceptuelle.drawio',map.xml);
-   try{status('Conversion de la carte cumulative en PDF…');const png=await pngFromDrawio(await requireCleanMap(map.xml),valid);check();const pdf=await mapPdf(png);add('03_Carte_conceptuelle.pdf',new Uint8Array(await pdf.arrayBuffer()));}
+   const xml=await compositeMap(map);check();
+   add('03_Carte_conceptuelle.drawio',xml);
+   try{status('Conversion de la carte cumulative en PDF…');const png=await pngFromDrawio(await requireCleanMap(xml),valid);check();const pdf=await mapPdf(png);add('03_Carte_conceptuelle.pdf',new Uint8Array(await pdf.arrayBuffer()));}
    catch(e){check();warnings.push('PDF de la carte indisponible : '+e.message+' Le fichier Draw.io enregistré est inclus.');}
   }else warnings.push('Aucune carte conceptuelle enregistrée pour cette séance : fichiers carte absents.');
   const [after,afterNotes,afterMap,afterGuide,afterProgress]=await Promise.all([get('settings','current'),get('tutorNotes','s'+n),get('conceptMaps','s'+n),get('tutorGuides','s'+n),get('tutorProgress','s'+n)]);check();
-  if(notesHaveDraft()||!eligible(after)||keyConfig(c)!==keyConfig(after)||(notes?.revision||0)!==(afterNotes?.revision||0)||(map?.revision||0)!==(afterMap?.revision||0)||(guide?.revision||0)!==(afterGuide?.revision||0)||JSON.stringify(progress)!==JSON.stringify(afterProgress))throw Error('Les données ont changé pendant l’export. Réessayez.');
+  if(notesHaveDraft()||!eligible(after)||keyConfig(c)!==keyConfig(after)||(notes?.revision||0)!==(afterNotes?.revision||0)||(map?.revision||0)!==(afterMap?.revision||0)||!sameMarkup(map,afterMap)||(guide?.revision||0)!==(afterGuide?.revision||0)||JSON.stringify(progress)!==JSON.stringify(afterProgress))throw Error('Les données ont changé pendant l’export. Réessayez.');
   add('LISEZ-MOI.txt',['ECO5063 — Astrophysique','Archive CONFIDENTIELLE du tuteur, séance '+n,stamp.toISOString(),'Réponses enregistrées sur Firebase ; PDF de synthèse en pages image, texte et données source également fournis. Les équations conservent leur notation source. Le brouillon Draw.io conserve les repères du tuteur ; le PDF de la carte est inclus seulement si aucun repère du tuteur ne subsiste. La carte correspond à la révision '+(map?.revision||'absente')+'.','Les solutions du guide ne sont pas incluses. Les titres des questions et les coches sont privés. Ne pas communiquer cette archive aux étudiants.',...warnings].join('\n\n'));
   check();download(makeZip(files,stamp),'ECO5063_Seance'+n+'_Archive_confidentielle_'+stamp.toISOString().slice(0,10)+'.zip');
   status(warnings.length?'Archive préparée avec réserve : '+warnings.join(' '):'Archive préparée — '+files.length+' fichiers. Vérifiez le téléchargement.');

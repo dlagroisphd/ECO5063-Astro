@@ -1,6 +1,6 @@
 // Read-only embedded Draw.io: never accepts save/autosave or writes to Firebase.
 // Uses the original viewer as a fallback if embed mode fails to initialise.
-import {conceptPaletteConfig,editorUrl} from './diagram-palette.js?v=342321';
+import {conceptPaletteConfig,editorUrl} from './diagram-palette.js?v=3424';
 import {diagramOrigin,sessionRegions,navigationLoadOptions,attachNavigation,detachNavigation,navigationUnavailable,navigationReply} from './diagram-navigation.js?v=342321';
 const host=document.getElementById('mapViewer');
 let n=0,frame=null,epoch=0,timer=null,ready=false,loading=false,latest='',shown='',fallback=false,loadOptions=null,paletteRequested=false,loadJob=null,firstView=true;

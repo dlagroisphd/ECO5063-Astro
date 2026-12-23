@@ -1,5 +1,5 @@
 import {graph} from './diagram-continuity.js?v=66protect2';
-import {isTutorMark} from './diagram-markup.js?v=342322';
+import {isTutorMark,stripTutorMarks as stripForAnnotations} from './diagram-markup.js?v=342322';
 const cell=e=>e?.localName==='mxCell'?e:e?.querySelector('mxCell');
 const id=e=>e.getAttribute('id')||cell(e)?.getAttribute('id');
 const entries=m=>[...m.querySelector('root').children];
@@ -55,4 +55,26 @@ export async function validateProtected(xml,p){
   if(isTutorMark(e)&&!p.annotationIds?.has(k))throw Error('Seul le tuteur peut ajouter une annotation dédiée. Annulez cet ajout (Ctrl+Z).');
  }
  return p.locked.size?serial(model):xml;
+}
+
+// In annotation-only mode every ordinary cell is protected, not the marks.
+// Validate the scientific content against the exact starting snapshot; only
+// the extracted marks are ever committed by this editor.
+export async function annotationProtection(current){
+ const model=await graph(current),base=await graph(await stripForAnnotations(current)),all=index(model),baseline=index(base);
+ const locked=new Set([...baseline].filter(([,e])=>content(e)).map(([k])=>k));
+ for(const k of locked){const c=cell(all.get(k)),s=styleMap(c.getAttribute('style')||'');for(const key of keys)s.set(key,key==='locked'?'1':'0');c.setAttribute('style',styleString(s));}
+ return {baseline,locked,xml:serial(model),annotationOnly:true};
+}
+export async function validateAnnotationOnly(xml,p){
+ const model=await graph(xml),all=index(model);
+ for(const k of p.locked){
+  const e=all.get(k);if(!e)throw Error('Concept supprimé : annulez cette modification (Ctrl+Z).');
+  const c=cell(e),o=cell(p.baseline.get(k)),s=styleMap(c.getAttribute('style')||''),before=styleMap(o.getAttribute('style')||'');
+  for(const key of keys){if(before.has(key))s.set(key,before.get(key));else s.delete(key);}
+  if(s.size||o.hasAttribute('style'))c.setAttribute('style',s.size?styleString(s):'');else c.removeAttribute('style');
+ }
+ const base=index(await graph(await stripForAnnotations(serial(model))));
+ if(base.size!==p.baseline.size||[...p.baseline].some(([k,e])=>!base.has(k)||canonical(e)!==canonical(base.get(k))))throw Error('Mode annotations : seuls les repères du tuteur sont modifiables. Annulez les changements aux concepts ou flèches (Ctrl+Z).');
+ return serial(model);
 }

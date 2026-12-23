@@ -1,10 +1,10 @@
 import {auth,db,$} from './common.js';
 import {onSnapshot,doc,getDocFromServer} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
-import {publishedRef,canPublish,publicationContext,validHeader,samePublication,sameSource,publishPdf,readPublishedPdf} from './map-publication.js?v=3424';
-import {diagramSaveForPublication,diagramHasPendingChanges} from './diagram-admin.js?v=34243';
+import {publishedRef,canPublish,publicationContext,validHeader,samePublication,sameSource,publishPdf,readPublishedPdf} from './map-publication.js?v=352';
+import {diagramSaveForPublication,diagramHasPendingChanges} from './diagram-admin.js?v=352';
 import {graph} from './diagram-continuity.js?v=342323';
 import {compositeMap} from './diagram-overlay.js?v=3424';
-import {requireCleanMap} from './diagram-pdf-validation.js?v=342331';
+import {requireCleanMap} from './diagram-pdf-validation.js?v=352';
 import {pngFromDrawio} from './diagram-pdf-render.js?v=34233';
 import {mapPdf} from './archive-formats.js?v=3421';
 const root=$('publishedMaps'), publish=$('publishMap'), links=$('publishedMapLinks'), status=$('publishedMapStatus'), hint=$('publishedMapHint');

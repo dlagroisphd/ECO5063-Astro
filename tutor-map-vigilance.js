@@ -63,7 +63,7 @@ async function write(key,value){
    const [g,c,p]=await Promise.all([tx.get(doc(db,'tutorGuides','s'+ctx.n)),tx.get(doc(db,'settings','current')),tx.get(path(ctx.n))]);
    const d=g.data(),conf=c.data();
    if(!current(ctx)||identity(record())!==identity(r)||!d||d.revision!==r.revision||d.sourceSha256!==r.sourceSha256)throw Error('Le guide a changé.');
-   if(!conf||conf.session!==ctx.n||conf.phaseSession!==ctx.n||conf.phase!==8||conf.resetting===true)throw Error('La phase 8 n’est plus active.');
+   if(!conf||conf.session!==ctx.n||conf.phaseSession!==ctx.n||conf.phase!==8||conf.resetting===true)throw Error('La phase de construction de la carte n’est plus active.');
    const checked=key===null?new Set():new Set(same(p.data(),r)&&Array.isArray(p.data().checked)?p.data().checked.filter(k=>allowed.has(k)):[]);
    if(key!==null){if(value)checked.add(key);else checked.delete(key);}
    tx.set(path(ctx.n),{session:ctx.n,guideRevision:r.revision,guideSha256:r.sourceSha256,checklistVersion,checked:[...checked].sort(),updatedAt:serverTimestamp(),updatedBy:ctx.uid});

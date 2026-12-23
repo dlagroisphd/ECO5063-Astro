@@ -1,11 +1,33 @@
 # ECO5063 — Astrophysique
 
-**Version actuelle : V3.5.1**
+**Version actuelle : V3.5.2**
 
 Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l'Université du Québec en Outaouais : trois séances, trois équipes, neuf panneaux de recherche et une carte conceptuelle cumulative. Le site est hébergé sur GitHub Pages et utilise Firebase pour l'authentification, les documents, les échanges collaboratifs et les présences.
 
 - [Portail étudiant](https://dlagroisphd.github.io/ECO5063-Astro/)
 - [Portail tuteur](https://dlagroisphd.github.io/ECO5063-Astro/admin.html)
+
+## V3.5.2 — Nouveau déroulement et cartographie dynamique des PDF
+
+L'horaire de chacune des trois séances est désormais identique :
+
+| Phase | Horaire | Durée |
+| --- | --- | --- |
+| 1. Lecture individuelle | 12h30–12h45 | 15 min |
+| 2. Discussion exploratoire | 12h45–13h05 | 20 min |
+| 3. Recherche documentaire en équipes | 13h05–13h55 | 50 min |
+| 4. Pause | 13h55–14h05 | 10 min |
+| 5. Mise en commun | 14h05–14h40 | 35 min |
+| 6. Construction et correction de la carte | 14h40–15h30 | 50 min |
+
+- Les anciennes phases d'identification des termes, de formulation d'hypothèses et de définition des objectifs sont regroupées. La recherche précède désormais la pause. Les identifiants internes des activités restent inchangés pour préserver les règles et données Firebase : 1, 2, 6, 5, 7, 8. Ils ne correspondent pas aux nouveaux numéros affichés.
+- Demandes d'aide, suivi de la progression, chronomètre des archives et rédaction fonctionnent lors de la recherche (phase 3 affichée). La pause suspend la rédaction et les nouvelles révélations : confirmer les sauvegardes avant d'y passer. Le document se rouvre lors de la mise en commun s'il était déverrouillé avant la pause. Les validations pédagogiques interviennent en phase 5 affichée et la carte en phase 6 affichée ; la carte cumulative, ses annotations, ses points de restauration et sa publication conservent leur logique.
+- Les PDF du document de travail ne sont plus liés à une pagination ou à une empreinte SHA-256 codée en dur. Les anciens PDF reconnus gardent leurs repères d'origine. Les nouvelles sources LaTeX contiennent des destinations nommées pour chaque titre de panneau, défi et fin du dossier. Sans destinations nommées, une reconnaissance des titres exacts et uniques est possible ; en cas d'ambiguïté sur les défis, le titre du panneau sert de repère. Le PDF est vérifié avant remplacement et sa propre empreinte est encore contrôlée lors des lectures. Les anciennes zones de surlignage sur coordonnées fixes ne sont pas appliquées aux PDF repaginés ; le repère cliquable du défi et le suivi de la lecture restent disponibles.
+- Les six sources LaTeX révisées sont livrées séparément (elles ne doivent pas être téléversées dans le dépôt GitHub public). Recompiler avec les figures originales du projet Overleaf. Importer d'abord les nouveaux PDF étudiants dans les bonnes séances, puis les rendre disponibles ; importer les guides TeX par le panneau privé du tuteur. Comme auparavant, remplacer un fichier met la nouvelle version en privé et verrouille le document interactif de la séance active. Une nouvelle révision du guide peut nécessiter de refaire les coches de vigilance propres à la référence de carte. Les réponses scientifiques et questions restent identiques.
+
+**Installation depuis V3.5.1 :** hors séance, fermer les onglets après sauvegarde, puis ajouter/remplacer tous les fichiers du ZIP du portail à la racine du dépôt GitHub. Commit : `V3.5.2 - Reorganisation des six phases et cartographie PDF dynamique`. Attendre le déploiement et faire Ctrl+F5 sur les deux portails AVANT d'importer les nouveaux PDF. Si une séance était en cours de test, utiliser Réinitialiser la phase (pas la réinitialisation pédagogique complète) puis démarrer la séance avec le nouvel horaire. Aucune modification des règles Firebase, aucun effacement des données, comptes ou réponses. Ne pas laisser un onglet de l'ancienne version ouvert pendant les essais.
+
+**Test de réception :** vérifier la navigation entre les six phases, les demandes d'aide, les archives scientifiques après dix minutes de recherche effective et les ajustements du chrono ; sauvegarder une réponse, faire la pause, passer à la mise en commun et vérifier sa disponibilité ; valider une réponse et poursuivre vers la carte. Tester les trois PDF recompilés, le menu des panneaux, le suivi automatique de la lecture et le refus d'un PDF d'une autre séance. Les tests locaux couvrent les transitions simulées, la logique de validation et le repérage PDF.js des trois fichiers recompilés (illustrations substitutives), y compris un essai de repagination. Le fonctionnement sur le service Firebase déployé et les PDF finaux avec illustrations doit encore être confirmé.
 
 ## V3.5.1 — Accompagnement et validation pédagogiques
 

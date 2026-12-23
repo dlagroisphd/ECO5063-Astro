@@ -2,7 +2,7 @@ import {effectiveReview,reviewLabels,reviewChanged} from './question-review-stat
 import {questionFields,panelQuestions,sessionQuestions,legacyFields} from './workbook-questions.js?v=350';
 import {pngFromDrawio} from './diagram-pdf-render.js?v=34233';
 import {compositeMap,sameMarkup} from './diagram-overlay.js?v=3424';
-import {requireCleanMap} from './diagram-pdf-validation.js?v=342331';
+import {requireCleanMap} from './diagram-pdf-validation.js?v=352';
 // End-of-session export: all reads come from Firebase server, no write and no guide payload exported.
 import {auth,db,$} from './common.js';
 import {locked,ids,label,panel} from './assignments.js?v=66bis-revised2';
@@ -11,7 +11,7 @@ import {doc,getDocFromServer,collection,getDocsFromServer} from 'https://www.gst
 import {inspect,plain} from './contributions.js?v=3418';
 import {makeZip,textPdf,mapPdf} from './archive-formats.js?v=3421';
 import {flushTutorNotes,notesHaveDraft} from './tutor-notes.js?v=342337';
-import {diagramHasDraft} from './diagram-admin.js?v=34243';
+import {diagramHasDraft} from './diagram-admin.js?v=352';
 import {readHelpJournal,formatHelpEntry} from './help-journal.js?v=34211';
 const root=$('sessionArchiveSetup'),button=$('sessionArchiveDownload'),message=$('sessionArchiveStatus');
 let ctx=null,busy=false,epoch=0;

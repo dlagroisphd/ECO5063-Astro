@@ -18,7 +18,7 @@ export function checkpoint(tx,n,map,reason,fromOwner,toOwner,uid){
 }
 export function checkpointLabel(p){
  const name=x=>x==='tutor'?'Tuteur':x==='closed'?'Carte terminée':/^[123]$/.test(x)?'Équipe '+x:'—';
- const why={start:'Début de phase 8',transfer:name(p.fromOwner)+' → '+name(p.toOwner),end:'Fin de séance',close:'Carte terminée',manual:'Point manuel',beforeRestore:'Avant restauration'};
+ const why={start:'Début de la carte conceptuelle',transfer:name(p.fromOwner)+' → '+name(p.toOwner),end:'Fin de séance',close:'Carte terminée',manual:'Point manuel',beforeRestore:'Avant restauration'};
  return (why[p.reason]||'Point de restauration')+' · rév. '+p.revision;
 }
 export function validRestoreXml(xml){

@@ -1,21 +1,21 @@
 import {syncQuestionReview} from './question-review.js?v=351';
 import {allWorkbookFields,sessionQuestions} from './workbook-questions.js?v=350';
 import {syncSummaryRoster,rosterNames,summaryRosterRef} from './summary-roster-admin.js?v=342334';
-import {syncPublishedMaps} from './published-maps.js?v=34243';
+import {syncPublishedMaps} from './published-maps.js?v=352';
 import {syncAssistance} from './assistance.js?v=34211';
 import {syncSessionMode} from './session-mode.js?v=3421';
 import {syncTutorNotes,clearTutorNotes,notesHaveDraft,flushActiveTutorNotes} from './tutor-notes.js?v=342337';
-import {syncSessionArchive} from './session-archive.js?v=351';
+import {syncSessionArchive} from './session-archive.js?v=352';
 import './maintenance-export.js?v=350';
 import {syncTutorDiscussion} from './discussion-tutor.js?v=351';
-import {startTutorGuides,stopTutorGuides} from './tutor-guide-import.js?v=351';
-import {syncTutorMap} from './tutor-map-reference.js?v=34222';
+import {startTutorGuides,stopTutorGuides} from './tutor-guide-import.js?v=352';
+import {syncTutorMap} from './tutor-map-reference.js?v=352';
 import {watchPortalPresence} from './portal-presence.js?v=3417';
 import {syncSummary} from './shared-summary.js?v=351';
-import {syncTutorTurn,stopTutorTurn} from "./diagram-turn.js?v=34243";
-import {diagramSession,clearDiagrams,diagramHasDraft} from './diagram-admin.js?v=34243';
+import {syncTutorTurn,stopTutorTurn} from "./diagram-turn.js?v=352";
+import {diagramSession,clearDiagrams,diagramHasDraft} from './diagram-admin.js?v=352';
 import {assignment,validAssignment,locked,panel,label,ids} from './assignments.js?v=66bis-revised2';
-import {renderPhases,initPhaseControls,archiveAccess,archiveMessage} from './phases-admin.js?v=34243';
+import {renderPhases,initPhaseControls,archiveAccess,archiveMessage} from './phases-admin.js?v=352';
 import {auth,db,$,status,fail} from './common.js';
 import {signInWithEmailAndPassword,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import {doc,collection,getDoc,getDocFromServer,onSnapshot,runTransaction,updateDoc,getDocs,getDocsFromServer,writeBatch,deleteField} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
@@ -72,7 +72,7 @@ function refreshArchiveState(){
  $('toggleArchives').textContent=config.archiveMode==='auto'?'Verrouiller les révélations':'Réactiver le déverrouillage automatique';
 }
 setInterval(refreshArchiveState,250);
-$('toggleArchives').onclick=async()=>{try{await runTransaction(db,async tx=>{const ref=doc(db,'settings','current'),snap=await tx.get(ref),c=snap.data();if(!locked(c)||c.phase!==6||c.phaseSession!==c.session||c.teamsLocked!==true)throw Error('Phase 6 et équipes verrouillées requises.');tx.update(ref,{archivesOpen:false,archiveMode:c.archiveMode==='auto'?'locked':'auto'});});}catch(e){fail(e)}};
+$('toggleArchives').onclick=async()=>{try{await runTransaction(db,async tx=>{const ref=doc(db,'settings','current'),snap=await tx.get(ref),c=snap.data();if(!locked(c)||c.phase!==6||c.phaseSession!==c.session||c.teamsLocked!==true)throw Error('Recherche documentaire et équipes verrouillées requises.');tx.update(ref,{archivesOpen:false,archiveMode:c.archiveMode==='auto'?'locked':'auto'});});}catch(e){fail(e)}};
 $('resetArchives').onclick=async()=>{if(!confirm('Effacer toutes les révélations et leur historique, et rendre 3 crédits à chaque équipe ? Les inscriptions seront conservées.'))return;const b=$('resetArchives'),t=$('toggleArchives');b.disabled=t.disabled=true;try{
  await updateDoc(doc(db,'settings','current'),{archivesOpen:false,archiveMode:'locked'});
  const batch=writeBatch(db);
@@ -87,7 +87,7 @@ async function revokePresence(){await rtUpdate(rtRef(getDatabase(app,'https://ec
 $('resetCourse').onclick=async()=>{if(resetBusy||rosterBusy)return;if(prompt('Cette opération efface les équipes, capitaines, attributions, réponses, cartes (y compris les PDF corrigés publiés), remarques, points de restauration, journaux, validations, notes pédagogiques, demandes d’assistance et révélations des trois séances. Les PDF pédagogiques sont dépubliés mais conservés. Les comptes et gabarits restent intacts. Fermez les portails étudiants et exportez le travail avant de continuer. Tapez REINITIALISER pour confirmer.')!=='REINITIALISER')return;clearDiagrams();clearTutorNotes();resetBusy=true;$('resetCourseStatus').textContent='Réinitialisation en cours…';renderRoster();renderCaptains();try{const r=doc(db,'settings','current');await updateDoc(r,{diagramTurn:null,summaryReleased:{},resetting:true,teamsLocked:true,phase:0,phaseSession:1,session:1,timer:null,helpEpoch:null,workbookOpen:false,archivesOpen:false,archiveMode:'locked'});await revokePresence();$('presenceStatus').textContent='Permissions révoquées.';const rows=await getDocsFromServer(collection(db,'members'));const pdfs=(await Promise.all([1,2,3].map(n=>getDocFromServer(doc(db,'teachingFiles',`s${n}-pdf`))))).filter(d=>d.exists());const deletes=[1,2,3].flatMap(n=>[doc(db,'conceptMaps','s'+n),doc(db,'publishedConceptMaps','s'+n),doc(db,'conceptMapLogs','s'+n),doc(db,'tutorProgress','s'+n),...sessionQuestions(n).map(q=>doc(db,'questionReviews','s'+n,'entries',q.field)),doc(db,'tutorMapProgress','s'+n),doc(db,'tutorNotes','s'+n),...ids.map(t=>doc(db,'helpRequests','s'+n+'-t'+t))]);deletes.push(summaryRosterRef());for(const t of ids){for(const d of (await getDocsFromServer(collection(db,'teams',t,'history'))).docs)deletes.push(d.ref);for(const n of [1,2,3])for(const sub of ['shared','notes','contributions'])for(const d of (await getDocsFromServer(collection(db,'teams',t,'workbooks','s'+n,sub))).docs)deletes.push(d.ref);}for(const n of [1,2,3])for(const d of (await getDocsFromServer(collection(db,'helpJournal','s'+n,'entries'))).docs)deletes.push(d.ref);for(const n of [1,2,3])for(const d of (await getDocsFromServer(collection(db,'conceptMapBackups','s'+n,'points'))).docs)deletes.push(d.ref);for(const n of [1,2,3])for(const d of (await getDocsFromServer(collection(db,'conceptMapAnnotations','s'+n,'entries'))).docs)deletes.push(d.ref);for(const n of [1,2,3]){const chunks=(await getDocsFromServer(collection(db,'publishedConceptMaps','s'+n,'chunks'))).docs;for(let i=0;i<chunks.length;i+=5){const cleanup=writeBatch(db);for(const d of chunks.slice(i,i+5))cleanup.delete(d.ref);await cleanup.commit();}}const isJournal=d=>d.parent.id==='contributions'||d.parent.id==='entries'||d.parent.id==='points';const logs=deletes.filter(isJournal);for(let i=0;i<logs.length;i+=400){const cleanup=writeBatch(db);for(const d of logs.slice(i,i+400))cleanup.delete(d);await cleanup.commit();}for(let i=deletes.length-1;i>=0;i--)if(isJournal(deletes[i]))deletes.splice(i,1);if(deletes.length+rows.size+pdfs.length+4>500)throw Error('Trop de documents pour une réinitialisation atomique. Contactez le support.');const batch=writeBatch(db);for(const d of deletes)batch.delete(d);for(const d of pdfs)batch.update(d.ref,{published:false});for(const d of rows.docs)batch.update(d.ref,{team:''});for(const t of ids)batch.update(doc(db,'teams',t),{count:0,credits:3,revealed:[],lastEvent:deleteField()});batch.update(r,{resetting:false,diagramTurn:null,teamsLocked:false,panelAssignments:{},captains:{},total:rows.size,session:1,phase:0,phaseSession:1,timer:null,workbookOpen:false,archivesOpen:false,archiveMode:'locked'});await batch.commit();config=(await getDocFromServer(r)).data();rosterDraft={};rosterSignature='';$('rosterStatus').textContent='Réinitialisation terminée. Inscriptions et ressources conservées.';$('resetCourseStatus').textContent='Réinitialisation terminée : équipes, réponses, cartes, remarques, notes, demandes et crédits remis à zéro. PDF pédagogiques conservés, non publiés. Cartes corrigées effacées.';}catch(e){$('rosterStatus').textContent='Échec : '+e.message+' — si la maintenance est active, relancez la réinitialisation.';$('resetCourseStatus').textContent=$('rosterStatus').textContent;}finally{resetBusy=false;render();}};
 $('importCatalogue').onclick=async()=>{try{const file=$('catalogue').files[0];if(!file)throw Error('Choisir le catalogue JSON privé');const data=JSON.parse(await file.text());const batch=writeBatch(db);for(let p=1;p<=9;p++)for(let a=1;a<=3;a++){const k=`p${p}a${a}`,m=data.archiveMetadata[k],r=data.archiveResources[k];if(!m?.label||!m.description||!r?.title||!r.source||!r.reading||new URL(r.url).protocol!=='https:')throw Error('Archive invalide : '+k);batch.set(doc(db,'archiveMetadata',k),m);batch.set(doc(db,'archiveResources',k),r);}await batch.commit();status('27 archives importées.');}catch(e){fail(e)}};
 
-import './teaching-import.js?v=342041';
+import './teaching-import.js?v=352';
 
 initPhaseControls();
 
@@ -96,11 +96,11 @@ function renderWorkbook(){
  const opened=config.workbookOpen===true;
  const published=pdfStates[config.session];
  $('workbookPdfState').textContent=published===true?`PDF de la séance ${config.session} : disponible.`:published===false?`PDF de la séance ${config.session} indisponible. Rendez-le disponible dans Documents pédagogiques avant de déverrouiller.`:'Disponibilité du PDF en cours de vérification ou non confirmée.';
- $('workbookState').textContent=opened?'Document interactif : déverrouillé.':'Document interactif : verrouillé (déverrouillage à partir de la phase 6).';
+ $('workbookState').textContent=config.phase===5&&config.phaseSession===config.session?'Document interactif : suspendu pendant la pause'+(opened?' (réouverture automatique à la mise en commun).':'.'):opened?'Document interactif : déverrouillé.':'Document interactif : verrouillé (déverrouillage à partir de la recherche documentaire).';
  $('toggleWorkbook').disabled=workbookBusy||(!opened&&(!enabled||published!==true));
  $('toggleWorkbook').textContent=opened?'Verrouiller le document interactif':'Déverrouiller le document interactif';
 }
-$('toggleWorkbook').onclick=async()=>{if(workbookBusy)return;$('workbookLocal').textContent='';const expectedSession=config.session,expectedOpen=config.workbookOpen===true;if(expectedOpen&&!confirm('Verrouiller le document ? Les contributions non enregistrées risquent d’être perdues.'))return;workbookBusy=true;renderWorkbook();try{if(!expectedOpen&&!(await syncPresence(true,true)))throw Error('Permissions collaboratives non confirmées : synchronisez-les dans Constitution des équipes.');await runTransaction(db,async tx=>{const ref=doc(db,'settings','current'),s=await tx.get(ref),c=s.data();if(c.session!==expectedSession||(c.workbookOpen===true)!==expectedOpen)throw Error('Configuration modifiée : réessayez.');if(!expectedOpen){if(!locked(c)||![1,2,3].includes(c.session)||c.phaseSession!==c.session||c.phase<6||c.phase>8)throw Error('Phase 6 à 8 de la séance active requise.');const pdf=await tx.get(doc(db,'teachingFiles',`s${c.session}-pdf`));if(pdf.data()?.published!==true)throw Error('Rendez d’abord le PDF de la séance active disponible dans Documents pédagogiques.');}tx.update(ref,{workbookOpen:!expectedOpen});});}catch(e){$('workbookLocal').textContent=e.message||String(e);fail(e)}finally{workbookBusy=false;renderWorkbook();renderPilot();}};
+$('toggleWorkbook').onclick=async()=>{if(workbookBusy)return;$('workbookLocal').textContent='';const expectedSession=config.session,expectedOpen=config.workbookOpen===true;if(expectedOpen&&!confirm('Verrouiller le document ? Les contributions non enregistrées risquent d’être perdues.'))return;workbookBusy=true;renderWorkbook();try{if(!expectedOpen&&!(await syncPresence(true,true)))throw Error('Permissions collaboratives non confirmées : synchronisez-les dans Constitution des équipes.');await runTransaction(db,async tx=>{const ref=doc(db,'settings','current'),s=await tx.get(ref),c=s.data();if(c.session!==expectedSession||(c.workbookOpen===true)!==expectedOpen)throw Error('Configuration modifiée : réessayez.');if(!expectedOpen){if(!locked(c)||![1,2,3].includes(c.session)||c.phaseSession!==c.session||c.phase<6||c.phase>8)throw Error('Le document ne peut être déverrouillé que pendant la recherche, la mise en commun ou la construction de la carte.');const pdf=await tx.get(doc(db,'teachingFiles',`s${c.session}-pdf`));if(pdf.data()?.published!==true)throw Error('Rendez d’abord le PDF de la séance active disponible dans Documents pédagogiques.');}tx.update(ref,{workbookOpen:!expectedOpen});});}catch(e){$('workbookLocal').textContent=e.message||String(e);fail(e)}finally{workbookBusy=false;renderWorkbook();renderPilot();}};
 
 import {execute as syncPresence} from './presence-admin.js?v=66ter-fix1';
 
@@ -132,12 +132,12 @@ $('pilotCompact').onclick=()=>{const compact=pilot.classList.toggle('compact');$
 new ResizeObserver(()=>document.documentElement.style.setProperty('--pilot-offset',`${pilot.offsetHeight+12}px`)).observe(pilot);
 function renderPilot(){
  if($('dashboard').hidden)return;
- const n=config.phaseSession===config.session?config.phase:0, a=assignment(config,config.session);
+ const n=(config.phaseSession===config.session?(config.phase===3||config.phase===4?2:config.phase):0), a=assignment(config,config.session);
  const presence=$('presenceStatus').textContent||'';
  const ready=[['Équipes verrouillées',config.teamsLocked===true,'teamSetup'],['Permissions collaboratives confirmées',/inscriptions synchronisées et vérifiées/.test(presence)?true:undefined,'teamSetup'],['Attributions de la séance verrouillées',a?.locked===true&&validAssignment(a,config.session),'panelSetup'],['Capitaines désignés',captainsValid(config.captains),'captainSetup'],['PDF publié',pdfStates[config.session],'teachingFiles']];
  const root=$('readyItems');root.replaceChildren();for(const [label,ok,id] of ready){const link=document.createElement('a');link.href='#'+id;link.textContent=(ok===true?'✓ ':ok===false?'⚠ ':'? ')+label+(ok===true?'':ok===false?' — action requise':' — non confirmé');root.append(link);}
  const ctx=$('pilotContext');ctx.replaceChildren();const links=n===6?[[config.workbookOpen?'Document interactif ouvert':'Document interactif verrouillé','workbookSetup'],['Archives','archiveSetup'],['Suivi en direct','liveSetup'],['Carnet','notesSetup']]:n===7?[['Synthèse collective','discussionWorkspace'],['Carnet','notesSetup']]:n===8?[['Carte conceptuelle intégrée','diagramSetup'],['Carnet','notesSetup']]:n===9?[['Archivage de fin de séance','sessionArchiveSetup'],['Carnet','notesSetup']]:[['Préparation de la séance','readiness'],['Documents pédagogiques','teachingFiles']];for(const [label,id] of links){const link=document.createElement('a');link.href='#'+id;link.textContent=label;link.onclick=()=>{if($('preparationGroup').contains($(id)))$('preparationGroup').open=true;};ctx.append(link);}
- if(n===5&&!locked(config)){const msg=document.createElement('span');msg.textContent='⚠ Avant la phase 6 : verrouiller les équipes et les panneaux.';ctx.append(msg);}
+ if(n===2&&!locked(config)){const msg=document.createElement('span');msg.textContent='⚠ Avant la recherche documentaire : verrouiller les équipes et les panneaux.';ctx.append(msg);}
 }
 new MutationObserver(renderPilot).observe($('presenceStatus'),{childList:true,characterData:true,subtree:true});
 

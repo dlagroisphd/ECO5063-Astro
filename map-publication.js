@@ -1,6 +1,6 @@
 // Official files are independent of the collaborative XML and its revisions.
 import {compositeMap,sameMarkup} from './diagram-overlay.js?v=3424';
-import {requireCleanMap} from './diagram-pdf-validation.js?v=342331';
+import {requireCleanMap} from './diagram-pdf-validation.js?v=352';
 import {auth,db} from './common.js';
 import {doc,getDocFromServer,runTransaction,serverTimestamp,Bytes} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 export const CHUNK=800000, MAX=CHUNK*6;

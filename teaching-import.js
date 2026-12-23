@@ -1,3 +1,4 @@
+import {resolveWorkbookMap,openWorkbookPdf} from './pdf-workbook-map.js?v=352';
 import {auth,db,$} from './common.js';
 import {doc,getDocFromServer,writeBatch,serverTimestamp,runTransaction,onSnapshot} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 const SIZE=500000, MAX=20000000;
@@ -36,10 +37,17 @@ for(let session=1;session<=3;session++) {
   const bytes=new Uint8Array(await file.arrayBuffer());
   if(kind==='pdf'&&new TextDecoder().decode(bytes.slice(0,5))!=='%PDF-')throw Error('PDF invalide');
   if(kind==='drawio'){const xml=new DOMParser().parseFromString(new TextDecoder().decode(bytes),'application/xml');if(xml.querySelector('parsererror')||!['mxfile','mxGraphModel'].includes(xml.documentElement.localName))throw Error('Fichier Draw.io invalide');}
+  const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+  msg.textContent='Vérification des trois panneaux du PDF…';
+  const pdfTask=await openWorkbookPdf(bytes);
+  let mapping;
+  try{mapping=await resolveWorkbookMap(await pdfTask.promise,session,digest,()=>{if(auth.currentUser?.uid!==uid)throw Error('Connexion modifiée');});}
+  finally{await pdfTask.destroy();}
+  if(auth.currentUser?.uid!==uid)throw Error('Connexion modifiée');
   const ref=doc(db,'teachingFiles',id), old=await getDocFromServer(ref);
   if(old.exists()&&!confirm('Remplacer ce fichier ? La nouvelle version restera privée. Si ce PDF est celui de la séance active, le document interactif sera verrouillé et les contributions non enregistrées pourraient être perdues.'))return;
   const version=crypto.randomUUID(), count=Math.ceil(bytes.length/SIZE), vr=doc(ref,'versions',version);
-  const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+
   for(let i=0;i<count;i++){
    if(auth.currentUser?.uid!==uid)throw Error('Connexion modifiée');
    const part=bytes.subarray(i*SIZE,(i+1)*SIZE);let binary='';for(let j=0;j<part.length;j+=8192)binary+=String.fromCharCode(...part.subarray(j,j+8192));
@@ -51,7 +59,7 @@ for(let session=1;session<=3;session++) {
   for(let i=0;i<count;i++){const snap=await getDocFromServer(doc(vr,'chunks',String(i).padStart(4,'0')));const part=atob(snap.data().data);for(let j=0;j<part.length;j++)reconstructed[offset++]=part.charCodeAt(j);}
   const check=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',reconstructed)),b=>b.toString(16).padStart(2,'0')).join('');if(offset!==bytes.length||check!==digest)throw Error('Vérification du fichier échouée');
   await runTransaction(db,async tx=>{const current=await tx.get(ref);if(current.data()?.version!==old.data()?.version)throw Error('Fichier modifié par un autre tuteur');const settings=doc(db,'settings','current');const c=kind==='pdf'?(await tx.get(settings)).data():null;if(c?.session===session&&c.workbookOpen===true)tx.update(settings,{workbookOpen:false});tx.set(vr,{...meta,uploadedAt:serverTimestamp()});tx.set(ref,{...meta,published:false,uploadedAt:serverTimestamp()});});
-  show(slot,{...meta,published:false});msg.textContent='Importation vérifiée (SHA-256).';input.value='';
+  show(slot,{...meta,published:false});msg.textContent='Importation vérifiée : intégrité et cartographie des trois panneaux ('+mapping.pages+' pages).';input.value='';
  }catch(e){msg.textContent=e.message||String(e);}finally{setBusy(false);}};
 }
 }

@@ -2,7 +2,7 @@
 // tutor guide import subscription. No reads/writes to the collective diagram.
 import {auth,$} from './common.js';
 import {parseReferenceMap,mergeReferenceMaps,createReferenceSvg} from './tutor-map-tikz.js?v=342212';
-import {syncMapVigilance,updateVigilanceGuide,resetVigilanceGuides} from './tutor-map-vigilance.js?v=34222';
+import {syncMapVigilance,updateVigilanceGuide,resetVigilanceGuides} from './tutor-map-vigilance.js?v=352';
 const root=$('diagramSetup'),modes=$('mapModes'),collective=$('mapCollectivePane'),reference=$('mapReferencePane'),
  canvas=$('mapReferenceCanvas'),status=$('mapReferenceStatus'),description=$('mapReferenceDescription'),
  zoomTools=$('mapReferenceZoom'),zoomIn=$('mapZoomIn'),zoomOut=$('mapZoomOut'),zoomFit=$('mapZoomFit'),jump=$('mapJumpActive'),

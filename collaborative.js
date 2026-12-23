@@ -1,3 +1,4 @@
+import {makeReviewBadge} from './question-review.js?v=351';
 import {panelQuestions} from './workbook-questions.js?v=350';
 import {assignment,validAssignment,locked,panel,label,ids} from './assignments.js?v=66bis-revised2';
 import {attachPresence} from './presence-student.js?v=34172';
@@ -92,7 +93,7 @@ open.onclick=async()=>{if(!context||!sessions[context.session]||active)return;ac
  status.textContent='';
  }catch(e){if(token===generation){close();status.textContent=e.code==='permission-denied'?'Accès au document refusé. Vérifiez auprès du tuteur que le PDF de la séance est disponible et que le document interactif est déverrouillé.':e.message;}}};
 function add(q,f,c,parent,label,own){
- const box=document.createElement('section'),h=document.createElement('h3'),msg=document.createElement('p'),preview=document.createElement('div');h.textContent=label;msg.setAttribute('role','status');preview.className='richPreview';box.append(h);parent.append(box);
+ const box=document.createElement('section'),h=document.createElement('h3'),msg=document.createElement('p'),preview=document.createElement('div');h.textContent=label;h.append(makeReviewBadge(c.session,q.team,f));msg.setAttribute('role','status');preview.className='richPreview';box.append(h);parent.append(box);
  const ref=doc(db,'teams',q.team,'workbooks',`s${c.session}`,'shared',f);
  const draftKey=`${c.uid}/${q.team}/s${c.session}/${f}`;
  if(!own){box.append(preview,msg);msg.textContent='Chargement…';sections.set(q.id+'_'+f,{ref,receive(data){showRich(preview,data.text);typeset(preview);msg.textContent=data.text?'Lecture seule — réponse collective':'Aucune réponse enregistrée.';},error(e){preview.replaceChildren();msg.textContent='Lecture indisponible : '+e;}});return;}

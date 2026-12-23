@@ -1,3 +1,4 @@
+import {syncQuestionReview} from './question-review.js?v=351';
 import {syncPublishedMaps} from './published-maps.js?v=34243';
 import './student-pilot.js?v=34212';
 import {syncAssistance} from './assistance.js?v=34211';
@@ -9,10 +10,10 @@ function syncStudentPresence(uid){
  if(!presenceLoading)presenceLoading=import('./portal-presence.js?v=34172').then(m=>{presenceModule=m;syncStudentPresence(desiredPresence);}).catch(e=>console.warn('Présence portail indisponible :',e)).finally(()=>{presenceLoading=null;});
 }
 async function stopStudentPresence(){desiredPresence=null;try{await presenceModule?.stopStudentPresence();}catch(e){console.warn('Présence portail :',e);}}
-import {syncSummary} from './shared-summary.js?v=350';
+import {syncSummary} from './shared-summary.js?v=351';
 import {syncStudentTurn} from "./diagram-turn.js?v=34243";
 import {assignment,validAssignment,locked,panel,label,ids} from './assignments.js?v=66bis-revised2';
-import {syncCollaborative,flushCollaborative} from './collaborative.js?v=350';
+import {syncCollaborative,flushCollaborative} from './collaborative.js?v=351';
 import {renderPhases,archiveAccess,archiveMessage} from './phases.js?v=342242';
 import {syncTeachingDocuments} from './teaching-student.js?v=66quinquies4fix8';
 import {auth,db,$,status,fail} from './common.js';
@@ -21,7 +22,7 @@ import {doc,onSnapshot,runTransaction,getDoc,serverTimestamp} from 'https://www.
 let busy=false;
 let metadata={}; let loadedResources={};
 let stops=[],member=null,config=null,team=null,allowed=false;
-function render(){ syncPublishedMaps(allowed&&member?auth.currentUser?.uid:null,config);syncPasswordControls(); syncAssistance(allowed&&member?auth.currentUser?.uid:null,config,member,false); syncStudentPresence(allowed?auth.currentUser?.uid:null); syncSummary(allowed&&member?auth.currentUser?.uid:null,config); try{syncStudentTurn(allowed&&member?auth.currentUser?.uid:null,member,config);}catch(e){console.error("Carte conceptuelle :",e);$("studentDiagram").hidden=true;status("Carte conceptuelle indisponible : "+e.message);} syncCollaborative(allowed && member ? auth.currentUser?.uid : null,member,config); renderPhases(config,!!(allowed && member)); syncTeachingDocuments(allowed && member ? auth.currentUser?.uid : null); $('registration').hidden=!allowed||!!member; $('joinForm').querySelector('button').disabled=config?.teamsLocked===true; $('dashboard').hidden=!allowed||!member; $('archives').hidden=!allowed||!member; if(member){$('identityName').textContent=member.name;$('identityCrown').hidden=!(allowed&&config?.teamsLocked===true&&!config?.resetting&&ids.includes(member.team)&&auth.currentUser?.uid&&config?.captains?.[member.team]===auth.currentUser.uid);$('assignment').textContent=!ids.includes(member.team)?"En attente de répartition par le tuteur":`Équipe ${member.team} — ${panel(config,member.team)?"Panneau "+panel(config,member.team):"Panneau en attente d’attribution"}`;$('budget').textContent=`Crédits documentaires : ${team?.credits??'…'}/3`;renderArchives();}}
+function render(){ syncPublishedMaps(allowed&&member?auth.currentUser?.uid:null,config);syncPasswordControls(); syncAssistance(allowed&&member?auth.currentUser?.uid:null,config,member,false); syncStudentPresence(allowed?auth.currentUser?.uid:null); syncQuestionReview(allowed&&member?auth.currentUser?.uid:null,config);syncSummary(allowed&&member?auth.currentUser?.uid:null,config); try{syncStudentTurn(allowed&&member?auth.currentUser?.uid:null,member,config);}catch(e){console.error("Carte conceptuelle :",e);$("studentDiagram").hidden=true;status("Carte conceptuelle indisponible : "+e.message);} syncCollaborative(allowed && member ? auth.currentUser?.uid : null,member,config); renderPhases(config,!!(allowed && member)); syncTeachingDocuments(allowed && member ? auth.currentUser?.uid : null); $('registration').hidden=!allowed||!!member; $('joinForm').querySelector('button').disabled=config?.teamsLocked===true; $('dashboard').hidden=!allowed||!member; $('archives').hidden=!allowed||!member; if(member){$('identityName').textContent=member.name;$('identityCrown').hidden=!(allowed&&config?.teamsLocked===true&&!config?.resetting&&ids.includes(member.team)&&auth.currentUser?.uid&&config?.captains?.[member.team]===auth.currentUser.uid);$('assignment').textContent=!ids.includes(member.team)?"En attente de répartition par le tuteur":`Équipe ${member.team} — ${panel(config,member.team)?"Panneau "+panel(config,member.team):"Panneau en attente d’attribution"}`;$('budget').textContent=`Crédits documentaires : ${team?.credits??'…'}/3`;renderArchives();}}
 // Account assistance does not send email or disclose whether a login exists.
 const passwordHelp=$('passwordHelp'), passwordHelpStatus=$('passwordHelpStatus');
 passwordHelp.onclick=()=>{

@@ -1,10 +1,9 @@
 // Display modes do not change the classroom phase. Private checklist persists independently.
 import {auth,$} from './common.js';
 import {locked,panel,ids} from './assignments.js?v=66bis-revised2';
-import {setSummaryTeam} from './shared-summary.js?v=350';
-import {bindGuideReaderPanel} from './tutor-guide-reader.js?v=350';
+import {setSummaryTeam} from './shared-summary.js?v=351';
+import {bindGuideReaderPanel} from './tutor-guide-reader.js?v=351';
 
-import {syncTutorProgress} from './tutor-progress.js?v=342041';
 
 const workspace=$('discussionWorkspace'), toggle=$('discussionToggle'), body=$('discussionBody'), controls=$('discussionModes'), teamRow=$('discussionTeamRow'),
  teamButtons=$('discussionTeams'), resize=$('discussionResize'), width=$('discussionWidth'),
@@ -97,7 +96,6 @@ function render(){
  controls.hidden=!enabled;
  workspace.dataset.mode=enabled?mode:'collective';
  for(const b of controls.querySelectorAll('[data-discussion-mode]'))b.setAttribute('aria-pressed',String(b.dataset.discussionMode===mode));
- syncTutorProgress(enabled?user:null,enabled?Number(config.session):null);
  const focused=enabled&&(mode==='guided'||mode==='solution');
  reader.hidden=!focused;teamRow.hidden=!focused;resize.hidden=!enabled||mode!=='guided';
  if(focused){

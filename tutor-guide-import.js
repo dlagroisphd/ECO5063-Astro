@@ -1,5 +1,5 @@
 import {auth,db,$} from './common.js';
-import {beginGuideReader,resetGuideReader,updateGuideReader} from './tutor-guide-reader.js?v=350';
+import {beginGuideReader,resetGuideReader,updateGuideReader} from './tutor-guide-reader.js?v=351';
 import {beginReferenceGuides,resetReferenceGuides,updateReferenceGuide} from './tutor-map-reference.js?v=34222';
 import {doc,onSnapshot,getDocFromServer,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 import {parseTutorGuide,validateGuide,GUIDE_SCHEMA,MAX_GUIDE_BYTES} from './tutor-guide-parser.js?v=350';

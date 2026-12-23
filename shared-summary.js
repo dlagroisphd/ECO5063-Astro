@@ -1,3 +1,4 @@
+import {makeReviewBadge} from './question-review.js?v=351';
 import {questionFields,panelQuestions} from './workbook-questions.js?v=350';
 import {locked,panel,label,ids} from './assignments.js?v=66bis-revised2';
 import {sessions} from './session-map.js?v=65bis';
@@ -95,7 +96,7 @@ function buildColumns(teams,c,session,valid){
   for(const [i,[field,title]] of Object.entries(questionFields(session,panel(c,team,session))).entries()){
    const cell=element('article');cell.className='summaryCell';cell.dataset.field=field;cell.dataset.summaryTeam=team;
    cell.style.gridColumn=String(index+1);cell.style.gridRow=String(i+2);
-   const h=element('h4',title),answer=element('div');answer.className='summaryAnswer';
+   const h=element('h4',title),answer=element('div');h.append(makeReviewBadge(session,team,field));answer.className='summaryAnswer';
    const content=element('div','Chargement…');content.className='summaryText';
    const trace=isTutor?element('div'):null;
    answer.append(content);if(trace){trace.className='summaryTrace';trace.hidden=true;answer.append(trace);}cell.append(h,answer);group.append(cell);

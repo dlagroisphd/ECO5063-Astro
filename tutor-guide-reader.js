@@ -1,9 +1,9 @@
 import {questionById} from './workbook-questions.js?v=350';
 import {splitPanelGuide} from './guide-question-layout.js?v=350';
-import {focusSummaryQuestion} from './shared-summary.js?v=350';
+import {focusSummaryQuestion} from './shared-summary.js?v=351';
 import {$} from './common.js';
 import {appendGuideInline,appendGuideLatex} from './tutor-guide-latex.js?v=34204';
-import {makeProgressCheck,updateProgressGuide,resetProgressGuides} from './tutor-progress.js?v=342041';
+import {makeReviewControl} from './question-review.js?v=351';
 import {typeset} from './rich-editor.js?v=57quater';
 
 // Only server-verified guides passed by the admin-only import module are held here.
@@ -20,7 +20,7 @@ function clearView(){
  tools.hidden=true;status.textContent='';
 }
 export function resetGuideReader(){
- resetProgressGuides();uid=null;records.clear();bound=null;clearView();
+ uid=null;records.clear();bound=null;clearView();
 }
 export function beginGuideReader(userId){resetGuideReader();uid=userId;}
 export function updateGuideReader(n,record,problem=''){
@@ -29,7 +29,7 @@ export function updateGuideReader(n,record,problem=''){
  // Do not rerender the reader after unrelated snapshots or identical metadata changes.
  if(record&&old?.record?.revision===record.revision&&old.record.payload===record.payload&&old.record.sourceSha256===record.sourceSha256)return;
  if(!record&&old&&!old.record&&old.problem===problem)return;
- records.set(n,{record,problem});updateProgressGuide(n,record);
+ records.set(n,{record,problem});
  if(n===selectedSession()){renderGuideReader();}
 }
 export function bindGuideReaderPanel(session,panel){
@@ -59,7 +59,7 @@ function addDetails(target,label,blocks){
 function addAnswer(target,b,relances=[]){
  const card=element('article','guideAnswer');card.dataset.guideQuestion=b.id;card.tabIndex=-1;
  const h=element('h4','guideAnswerTitle'),id=element('span','guideQuestionId',b.id);
- h.append(id);const t=element('span','guideQuestionTitle');const q=questionById(selectedSession(),b.id);if(q)t.textContent=q.text;else appendGuideInline(t,b.titleLatex);h.append(t);h.append(makeProgressCheck('a:'+b.id,selectedSession(),records.get(selectedSession()).record));
+ h.append(id);const t=element('span','guideQuestionTitle');const q=questionById(selectedSession(),b.id);if(q)t.textContent=q.text;else appendGuideInline(t,b.titleLatex);h.append(t);h.append(makeReviewControl(selectedSession(),b.id.toLowerCase()));
  const body=element('div','guideAnswerBody');appendGuideLatex(body,b.latex);
  card.append(h,body);
  if(relances.length){

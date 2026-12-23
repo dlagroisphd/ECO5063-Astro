@@ -1,0 +1,24 @@
+/* Compact phase 6 progress, no new dashboard section. */
+#questionPilot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 12px;margin:8px 0}
+#questionPilot[hidden]{display:none!important}
+.questionPilotTeam{min-width:0;background:#142337;border:1px solid #46596f;border-radius:6px;padding:6px 9px}
+.questionPilotHead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.83rem;color:#e6edf5}
+.questionPilotHead strong{color:#e4c68b;white-space:nowrap;font-variant-numeric:tabular-nums}
+.questionPilotTrack{display:block;width:100%;height:6px;margin-top:6px;accent-color:#e4c68b;border:0;border-radius:3px;background:#34475b}
+.questionPilotTrack::-webkit-progress-bar{background:#34475b;border-radius:3px}
+.questionPilotTrack::-webkit-progress-value{background:#e4c68b;border-radius:3px}
+.questionPilotTrack::-moz-progress-bar{background:#e4c68b;border-radius:3px}
+.questionReviewBadge{display:inline-block;vertical-align:middle;margin:4px 0 3px 8px;border-radius:5px;padding:2px 6px;font:500 .78rem/1.3 system-ui,sans-serif;white-space:nowrap;background:#3a4b5d;color:#e2eaf3}
+.questionReviewBadge[hidden],.questionReviewControl[hidden]{display:none!important}
+.questionReviewBadge[data-state=valid]{background:#235b43;color:#dcf8e7}
+.questionReviewBadge[data-state=revise]{background:#704a22;color:#fff1c9}
+.questionReviewControl{margin:0 0 0 auto;width:auto;max-width:100%;font-size:.8rem;line-height:1.25;padding:5px 7px;align-self:flex-start;background:#e8eaf0;color:#203047;border:1px solid #a0aab5;border-radius:5px}
+.questionReviewControl[data-state=valid]{background:#daefdf;color:#215a38;border-color:#609c72}
+.questionReviewControl[data-state=revise]{background:#f8e6c8;color:#7a4917;border-color:#b18b4c}
+.guideAnswer:has(.questionReviewControl[data-state=valid]){border-left-color:#41834f}
+.guideAnswer:has(.questionReviewControl[data-state=revise]){border-left-color:#bd8435}
+@media(max-width:750px){#questionPilot{grid-template-columns:1fr}}
+
+.guideAnswerTitle{flex-wrap:wrap}
+.guideAnswerTitle .guideQuestionTitle{flex:1 1 55%}
+.guideAnswerTitle .questionReviewControl{flex:0 0 auto}

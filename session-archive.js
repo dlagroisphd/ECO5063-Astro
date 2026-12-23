@@ -1,3 +1,4 @@
+import {effectiveReview,reviewLabels,reviewChanged} from './question-review-state.js?v=351';
 import {questionFields,panelQuestions,sessionQuestions,legacyFields} from './workbook-questions.js?v=350';
 import {pngFromDrawio} from './diagram-pdf-render.js?v=34233';
 import {compositeMap,sameMarkup} from './diagram-overlay.js?v=3424';
@@ -26,11 +27,17 @@ export function syncSessionArchive(uid,c){
 function addText(blocks,text,heading=false,color){blocks.push({text,heading,color});}
 const flatten=blocks=>blocks.map(b=>b.text).join('\n\n')+'\n';
 const keyConfig=c=>JSON.stringify([c.session,c.phase,c.phaseSession,c.resetting||false,c.teamsLocked,c.panelAssignments]);
-function progressReport(guide,p){
- if(!guide)return 'Aucun solutionnaire importé. Aucun suivi disponible.';
- const data=JSON.parse(guide.payload),current=p&&p.guideRevision===guide.revision&&p.guideSha256===guide.sourceSha256;
- const checked=new Set(current&&Array.isArray(p.checked)?p.checked:[]),answers=data.sections.filter(s=>s.kind==='panel').flatMap(s=>s.blocks.filter(b=>b.type==='answer').map(b=>({panel:s.panel,id:b.id,title:b.titleLatex})));
- return 'Révision du guide : '+guide.revision+'\n'+answers.filter(b=>checked.has('a:'+b.id)).length+' / '+answers.length+' réponses abordées.\n'+(!current&&p?'Ancien suivi non associé à cette révision.\n':'')+'\n'+answers.map(b=>'Panneau '+b.panel+' · '+b.id+' — '+(checked.has('a:'+b.id)?'abordée':'non cochée')+' — '+b.title).join('\n');
+function progressReport(guide,old,panels,reviews){
+ const records=panels.flatMap(p=>p.questions.map(q=>{
+  const answer=p.responses[q.field],mark=reviews[q.field],source={text:answer?.raw,revision:answer?.revision};
+  const status=effectiveReview(mark,source,p.team);
+  return {status,line:'Panneau '+p.panel+' · Équipe '+p.team+' · '+q.id+' — '+reviewLabels[status]+(reviewChanged(mark,source,p.team)?' (réponse modifiée depuis validation)':'')+' — '+q.text};
+ }));
+ const legacy=old&&Array.isArray(old.checked)&&old.checked.length?'\nAncien suivi privé (coches V3.5.0, non converties en validations) : '+old.checked.join(', ')+'\n':'';
+ return (guide?'Révision du guide : '+guide.revision+'\n':'')+records.filter(r=>r.status!=='none').length+' / '+records.length+' réponses abordées · '+records.filter(r=>r.status==='valid').length+' validées.\n'+legacy+'\n'+records.map(r=>r.line).join('\n');
+}
+async function getReviews(n){
+ return Object.fromEntries(await Promise.all(sessionQuestions(n).map(async q=>[q.field,await get('questionReviews','s'+n,'entries',q.field)])));
 }
 function download(blob,name){
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);try{a.click();}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
@@ -92,8 +99,8 @@ button.onclick=async()=>{
   add('01_Synthese_collective.txt',flatten(ordinary));add('02_Contributions_confidentielles.txt',flatten(confidential));add('02_Historique_sauvegardes_confidentiel.txt',history.join('\n\n'));
   add('01_Reponses_source.json',JSON.stringify({schema:'ECO5063-collective-export-2',session:n,exportedAt:stamp.toISOString(),panels},null,2));
   if(legacyArchive.length)add('Anciennes_reponses_confidentielles.txt',legacyArchive.join('\n\n'));
-  const [notes,guide,progress,map,journal]=await Promise.all([get('tutorNotes','s'+n),get('tutorGuides','s'+n),get('tutorProgress','s'+n),get('conceptMaps','s'+n),readHelpJournal(n)]);check();
-  const summary=progressReport(guide,progress);
+  const [notes,guide,progress,map,journal,reviews]=await Promise.all([get('tutorNotes','s'+n),get('tutorGuides','s'+n),get('tutorProgress','s'+n),get('conceptMaps','s'+n),readHelpJournal(n),getReviews(n)]);check();
+  const summary=progressReport(guide,progress,panels,reviews);
   add('04_Questions_abordees.txt',summary);await addPdf('04_Questions_abordees.pdf','Questions abordées',[{text:summary}]);
   const noteBlocks=[];for(const [k,title] of Object.entries({general:'Notes générales',team1:'Équipe 1',team2:'Équipe 2',team3:'Équipe 3'})){addText(noteBlocks,title,true);addText(noteBlocks,notes?.[k]||'Aucune note.');}
   addText(noteBlocks,'Journal des demandes d’assistance',true);addText(noteBlocks,journal.length?journal.map(formatHelpEntry).join('\n'):'Aucune demande enregistrée.');
@@ -113,9 +120,9 @@ button.onclick=async()=>{
    try{status('Conversion de la carte cumulative en PDF…');const png=await pngFromDrawio(await requireCleanMap(xml),valid);check();const pdf=await mapPdf(png);add('03_Carte_conceptuelle.pdf',new Uint8Array(await pdf.arrayBuffer()));}
    catch(e){check();warnings.push('PDF de la carte indisponible : '+e.message+' Le fichier Draw.io enregistré est inclus.');}
   }else warnings.push('Aucune carte conceptuelle enregistrée pour cette séance : fichiers carte absents.');
-  const [after,afterNotes,afterMap,afterGuide,afterProgress]=await Promise.all([get('settings','current'),get('tutorNotes','s'+n),get('conceptMaps','s'+n),get('tutorGuides','s'+n),get('tutorProgress','s'+n)]);check();
-  if(notesHaveDraft()||!eligible(after)||keyConfig(c)!==keyConfig(after)||(notes?.revision||0)!==(afterNotes?.revision||0)||(map?.revision||0)!==(afterMap?.revision||0)||!sameMarkup(map,afterMap)||(guide?.revision||0)!==(afterGuide?.revision||0)||JSON.stringify(progress)!==JSON.stringify(afterProgress))throw Error('Les données ont changé pendant l’export. Réessayez.');
-  add('LISEZ-MOI.txt',['ECO5063 — Astrophysique','Archive CONFIDENTIELLE du tuteur, séance '+n,stamp.toISOString(),'Réponses enregistrées sur Firebase ; PDF de synthèse en pages image, texte et données source également fournis. Les équations conservent leur notation source. Le brouillon Draw.io conserve les repères du tuteur ; le PDF de la carte est inclus seulement si aucun repère du tuteur ne subsiste. La carte correspond à la révision '+(map?.revision||'absente')+'.','Les solutions du guide ne sont pas incluses. Les titres des questions et les coches sont privés. Ne pas communiquer cette archive aux étudiants.',...warnings].join('\n\n'));
+  const [after,afterNotes,afterMap,afterGuide,afterProgress,afterReviews]=await Promise.all([get('settings','current'),get('tutorNotes','s'+n),get('conceptMaps','s'+n),get('tutorGuides','s'+n),get('tutorProgress','s'+n),getReviews(n)]);check();
+  if(notesHaveDraft()||!eligible(after)||keyConfig(c)!==keyConfig(after)||(notes?.revision||0)!==(afterNotes?.revision||0)||(map?.revision||0)!==(afterMap?.revision||0)||!sameMarkup(map,afterMap)||(guide?.revision||0)!==(afterGuide?.revision||0)||JSON.stringify(progress)!==JSON.stringify(afterProgress)||JSON.stringify(reviews)!==JSON.stringify(afterReviews))throw Error('Les données ont changé pendant l’export. Réessayez.');
+  add('LISEZ-MOI.txt',['ECO5063 — Astrophysique','Archive CONFIDENTIELLE du tuteur, séance '+n,stamp.toISOString(),'Réponses enregistrées sur Firebase ; PDF de synthèse en pages image, texte et données source également fournis. Les équations conservent leur notation source. Le brouillon Draw.io conserve les repères du tuteur ; le PDF de la carte est inclus seulement si aucun repère du tuteur ne subsiste. La carte correspond à la révision '+(map?.revision||'absente')+'.','Les solutions du guide ne sont pas incluses. L’archive contient les statuts de validation ainsi que l’ancien suivi privé, s’il existe. Ne pas communiquer cette archive aux étudiants.',...warnings].join('\n\n'));
   check();download(makeZip(files,stamp),'ECO5063_Seance'+n+'_Archive_confidentielle_'+stamp.toISOString().slice(0,10)+'.zip');
   status(warnings.length?'Archive préparée avec réserve : '+warnings.join(' '):'Archive préparée — '+files.length+' fichiers. Vérifiez le téléchargement.');
  }catch(e){if(valid())status('Archivage interrompu : '+(e.message||e));}

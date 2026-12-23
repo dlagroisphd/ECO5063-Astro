@@ -397,6 +397,30 @@ service cloud.firestore {
      && ((session=='s1' && p in [1,2,3]) || (session=='s2' && p in [4,5,6]) || (session=='s3' && p in [7,8,9]))
      && panelQuestion(p,field);
   }
+  // V3.5.1 — public pedagogical status, separate from private tutor guides.
+  match /questionReviews/{slot}/entries/{field} {
+   function validSlot(){return slot in ['s1','s2','s3'];}
+   function studentAccess(){
+    let c=get(/databases/$(database)/documents/settings/current).data;
+    return validSlot() && registeredStudent() && c.get('teamsLocked',false)==true && c.get('resetting',false)==false
+      && (assignedQuestion(c,'1',slot,field)||assignedQuestion(c,'2',slot,field)||assignedQuestion(c,'3',slot,field))
+      && (c.get('summaryReleased',{}).get(slot,false)==true || (slot=='s'+string(c.session) && c.phaseSession==c.session && c.phase>=7));
+   }
+   function validReview(){
+    let c=get(/databases/$(database)/documents/settings/current).data;
+    let d=request.resource.data;
+    let p=responsePath(d.team,slot,field);
+    return validSlot() && d.keys().hasAll(['team','status','revision','at']) && d.keys().hasOnly(['team','status','revision','at'])
+      && c.session in [1,2,3] && slot=='s'+string(c.session) && c.phaseSession==c.session && c.phase==7
+      && assignmentLocked(c) && c.get('resetting',false)==false && assignedQuestion(c,d.team,slot,field)
+      && d.status in ['valid','revise'] && d.revision is int && d.revision>=0 && d.at==request.time
+      && d.revision==(exists(p)?get(p).data.revision:0)
+      && (d.status=='revise'||(exists(p)&&get(p).data.text is string&&get(p).data.text.size()>0));
+   }
+   allow get: if (admin() && validSlot()) || studentAccess();
+   allow list, delete: if admin() && validSlot();
+   allow create, update: if admin() && validReview();
+  }
   function responsePath(id,session,field){return /databases/$(database)/documents/teams/$(id)/workbooks/$(session)/shared/$(field);}
   function contributionPath(id,session,field,rev){return /databases/$(database)/documents/teams/$(id)/workbooks/$(session)/contributions/$(field+'_'+string(rev));}
   function matchingContribution(id,session,field,rev,before,after){

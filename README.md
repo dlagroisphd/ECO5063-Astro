@@ -1,11 +1,22 @@
 # ECO5063 — Astrophysique
 
-**Version actuelle : V3.5.0**
+**Version actuelle : V3.5.1**
 
 Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l'Université du Québec en Outaouais : trois séances, trois équipes, neuf panneaux de recherche et une carte conceptuelle cumulative. Le site est hébergé sur GitHub Pages et utilise Firebase pour l'authentification, les documents, les échanges collaboratifs et les présences.
 
 - [Portail étudiant](https://dlagroisphd.github.io/ECO5063-Astro/)
 - [Portail tuteur](https://dlagroisphd.github.io/ECO5063-Astro/admin.html)
+
+## V3.5.1 — Accompagnement et validation pédagogiques
+
+- Phase 6 : trois indicateurs intégrés au déroulement de séance du tuteur, ordonnés par panneau attribué. Compte des questions comportant du texte effectivement enregistré (pas une mesure de qualité). Les indicateurs restent visibles en mode réduit, se mettent à jour automatiquement et disparaissent hors phase 6.
+- Phase 7 : le sélecteur Non abordée / À compléter / Validée remplace les anciennes coches dans le solutionnaire. Le tuteur peut valider une réponse non vide ou demander qu’elle soit complétée. La validation est liée à la révision de la réponse ; une modification ultérieure fait apparaître À compléter jusqu’à nouvelle validation. Les statuts sont visibles dans le document de travail et la synthèse collective étudiante dès que la mise en commun est accessible. Ils ne contiennent aucun corrigé privé. Le tuteur peut réinitialiser les seuls statuts de la séance active ; les réponses sont préservées. Les anciennes coches V3.5.0 sont conservées dans l’archive confidentielle sans interprétation automatique comme des validations. Le rapport existant Questions abordées du ZIP de fin de séance inclut les nouveaux statuts. Le PDF étudiant reste un export des réponses, sans statut.
+- Le document de travail précise désormais que les étudiants doivent justifier leurs réponses et citer leurs principales sources scientifiques. Il ne s’affiche qu’à partir de la phase 6, selon les conditions existantes (document publié et déverrouillé).
+- Aucun nouveau panneau de bilan de fin de séance. Aucun changement des cartes, du chronomètre ou des règles Realtime Database. Les validations sont effacées uniquement à la demande du tuteur via Réinitialiser les statuts ou la réinitialisation pédagogique existante.
+
+**Installation depuis V3.5.0 :** hors séance, fermer les onglets actifs après sauvegarde. Publier `firestore.rules` dans Firebase → Firestore Database → Règles, puis extraire le ZIP et ajouter/remplacer tous ses fichiers à la racine du dépôt GitHub. Commit : `V3.5.1 - Accompagnement et validation pedagogiques`. Attendre le déploiement et actualiser les deux portails (Ctrl+F5). Aucune modification Realtime Database, aucune réimportation ni réinitialisation.
+
+**Test de réception :** en phase 6, rédiger une réponse non vide, attendre la confirmation de sauvegarde et vérifier la progression du panneau attribué. En phase 7, choisir Validée ou À compléter dans la mise en commun guidée ; vérifier le statut des deux portails et modifier la réponse côté étudiant : une validation antérieure doit être signalée À compléter. Valider de nouveau si elle est correcte. Vérifier le compteur, les permutations de panneaux, le changement de séance, le PDF de synthèse et la présence des statuts dans le rapport existant du ZIP confidentiel. Les tests locaux simulent les snapshots et transactions et contrôlent la logique des règles ; le navigateur et le service Firebase déployé restent à vérifier.
 
 ## V3.5.0 — Questions structurées et mise en commun guidée
 

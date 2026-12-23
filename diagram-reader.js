@@ -3,15 +3,15 @@
 import {conceptPaletteConfig,editorUrl} from './diagram-palette.js?v=3424';
 import {diagramOrigin,sessionRegions,navigationLoadOptions,attachNavigation,detachNavigation,navigationUnavailable,navigationReply} from './diagram-navigation.js?v=342321';
 const host=document.getElementById('mapViewer');
-let n=0,frame=null,epoch=0,timer=null,ready=false,loading=false,latest='',shown='',fallback=false,loadOptions=null,paletteRequested=false,loadJob=null,firstView=true;
+let n=0,frame=null,epoch=0,timer=null,ready=false,loading=false,latest='',shown='',fallback=false,loadOptions=null,paletteRequested=false,loadJob=null,firstView=true,displayCallback=null;
 function clearTimer(){clearTimeout(timer);timer=null;}
 function removeFrame(){clearTimer();loadJob=null;firstView=true;paletteRequested=false;if(frame)detachNavigation(frame);frame?.remove();frame=null;ready=false;loading=false;shown='';}
 export function stopReader(){
- epoch++;removeFrame();n=0;latest='';fallback=false;host.replaceChildren();
+ epoch++;removeFrame();n=0;latest='';fallback=false;displayCallback=null;host.replaceChildren();
 }
 export function readerEmpty(session,text){
  if(n!==session){stopReader();n=session;}
- epoch++;removeFrame();latest='';fallback=false;host.textContent=text;navigationUnavailable(text);
+ epoch++;removeFrame();latest='';fallback=false;displayCallback=null;host.textContent=text;navigationUnavailable(text);
 }
 function send(message){frame?.contentWindow?.postMessage(JSON.stringify(message),diagramOrigin);}
 async function originalViewer(xml,g){
@@ -22,6 +22,7 @@ async function originalViewer(xml,g){
   for(const b of compressed)binary+=String.fromCharCode(b);
   if(g!==epoch||!fallback||latest!==xml)return;
   const f=document.createElement('iframe');f.className='diagramFrame';f.title='Carte conceptuelle en lecture seule';
+  f.addEventListener('load',()=>{if(g===epoch&&fallback&&latest===xml){shown=xml;displayCallback?.(true);}}, {once:true});
   f.src='https://viewer.diagrams.net/?nav=1&layers=1#R'+encodeURIComponent(btoa(binary));host.replaceChildren(f);
  }catch(e){if(g===epoch)host.textContent='Visualisation indisponible : '+e.message;}
 }
@@ -86,7 +87,7 @@ function finishLoad(job){
  if(!current(job))return;
  clearTimer();loadJob=null;loading=false;firstView=false;
  attachNavigation(n,frame,()=>shown,{loadOptions});
- if(latest!==shown)loadLatest();
+ if(latest!==shown)loadLatest();else displayCallback?.(false);
 }
 // If a second fit still reports 1%, bypass automatic fitting altogether:
 // use an explicit readable scale and model-space scroll position. No XML
@@ -120,10 +121,11 @@ async function reframe(job,small){
   send(action);
  }catch{if(current(job))switchToFallback();}
 }
-export function updateReader(session,xml){
+export function updateReader(session,xml,onDisplayed=null){
  if(![1,2,3].includes(session)||typeof xml!=='string'||!xml){readerEmpty(session,'En attente de la première sauvegarde du tuteur.');return;}
  if(n!==session){stopReader();n=session;}
- if(xml===latest)return;
+ displayCallback=typeof onDisplayed==='function'?onDisplayed:null;
+ if(xml===latest){if(shown===xml&&!loading)displayCallback?.(fallback);return;}
  latest=xml;
  if(fallback){originalViewer(xml,epoch);return;}
  if(!frame){
@@ -134,7 +136,7 @@ window.addEventListener('message',e=>{
  if(!frame||e.origin!==diagramOrigin||e.source!==frame.contentWindow)return;
  let m;try{m=typeof e.data==='string'?JSON.parse(e.data):e.data;}catch{return;}
  if(!m)return;
- if(m.event==='configure'&&paletteRequested&&!ready){send({action:'configure',config:conceptPaletteConfig(!!document.getElementById('turnTake'))});return;}
+ if(m.event==='configure'&&paletteRequested&&!ready){send({action:'configure',config:conceptPaletteConfig(false)});return;}
  if(m.event==='init'&&!ready){ready=true;loadLatest();}
  else if(m.event==='load'&&loading&&loadJob?.stage==='load'){
   const job=loadJob;clearTimer();

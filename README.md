@@ -1,11 +1,17 @@
 # ECO5063 — Astrophysique
 
-**Version actuelle : V3.5.2.2**
+**Version actuelle : V3.5.3**
 
 Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l'Université du Québec en Outaouais : trois séances, trois équipes, neuf panneaux de recherche et une carte conceptuelle cumulative. Le site est hébergé sur GitHub Pages et utilise Firebase pour l'authentification, les documents, les échanges collaboratifs et les présences.
 
 - [Portail étudiant](https://dlagroisphd.github.io/ECO5063-Astro/)
 - [Portail tuteur](https://dlagroisphd.github.io/ECO5063-Astro/admin.html)
+
+## V3.5.3 — Consignes APP communes et dossiers de séance allégés
+
+Le bouton **Consignes APP** est disponible en haut à droite du portail étudiant, y compris avant la connexion, pendant le défilement et dans les modes plein écran de la synthèse et de la carte. Le PDF s'ouvre dans un nouvel onglet et ne change pas l'état du travail en cours. Les trois dossiers étudiants conservent leur mise en situation, les trois panneaux avec les défis, les illustrations et l'objectif scientifique de leur carte ; les consignes communes et les anciennes annexes de gabarits imprimés ont été retirées. La carte interactive n'est pas modifiée.
+
+**Installation depuis V3.5.2.2 :** ajouter/remplacer les six fichiers du ZIP du portail à la racine du dépôt GitHub. Commit : `V3.5.3 - Consignes APP communes et dossiers de seance alleges`. Attendre le déploiement et actualiser le portail étudiant (Ctrl+F5). Le PDF commun est un fichier public statique ; ne pas l'importer comme dossier d'une séance. Les quatre sources LaTeX et les PDF recompilés sont livrés dans le ZIP documentaire séparé. Les PDF des séances ont été recompilés avec les illustrations extraites des anciens PDF ; si les originaux ont changé dans Overleaf, recompiler les dossiers avec ces nouveaux originaux. Réimporter les trois PDF de séance dans le portail tuteur et les rendre disponibles. Comme auparavant, le remplacement remet le fichier en privé et verrouille le document interactif de la séance active. Aucune modification de Firebase ni des guides privés du tuteur. Les destinations nommées et les textes déclencheurs d'origine sont préservés pour les repères PDF dynamiques de V3.5.2.2. Tests locaux : trois PDF allégés de cinq pages (9 défis complets et 79 fragments de mots clés, aucun avertissement de cartographie), avec destinations nommées et repli textuel ; refus d'une séance incorrecte ; conservation des repères historiques ; déplacement et restauration des contrôles en plein écran simulés. Le test sur le portail déployé reste à effectuer.
 
 ## V3.5.2.2 — Encadrés et mots clés dynamiques dans le PDF
 

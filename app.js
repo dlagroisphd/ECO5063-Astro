@@ -1,6 +1,6 @@
 import {syncQuestionReview} from './question-review.js?v=3521';
 import {syncPublishedMaps} from './published-maps.js?v=352';
-import './student-pilot.js?v=34212';
+import './student-pilot.js?v=353';
 import {syncAssistance} from './assistance.js?v=3521';
 let presenceModule=null, presenceLoading=null, desiredPresence=null;
 function syncStudentPresence(uid){

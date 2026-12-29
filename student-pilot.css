@@ -1,7 +1,7 @@
 /* Student-only compact pilot. The existing phase and help widgets stay live. */
 #phasePanel.studentPilot {
   position: sticky;
-  top: 0;
+  top: var(--app-instructions-height, 36px);
   z-index: 60;
   background: #19283b;
   border-color: #60748a;
@@ -83,4 +83,41 @@
   #phasePanel #helpRequest { font-size: .8rem; padding: 6px 8px; }
   #phasePanel #helpStudentStatus { display: block; margin: 3px 0 0; }
   #phasePanel .helpPrivacy { font-size: .67rem; }
+}
+
+
+/* Permanent link, independent of authentication and teaching phase. */
+:root { --app-instructions-height: 36px; }
+.appInstructionsBar {
+  position: sticky;
+  top: 0;
+  z-index: 61;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: var(--app-instructions-height);
+  min-height: var(--app-instructions-height);
+  background: #19283b;
+  border-radius: 8px;
+  padding: 0 5px;
+}
+.appInstructionsBar > a {
+  display: inline-block;
+  font: inherit;
+  font-size: .85rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  padding: 6px 12px;
+  border: 1px solid #bca36e;
+  border-radius: 6px;
+  background: #e4c68b;
+  color: #172233;
+  text-decoration: none;
+}
+.appInstructionsBar > a:hover { background: #f3dba6; }
+.appInstructionsBar > a:focus-visible { outline: 2px solid white; outline-offset: 1px; }
+#diagramHost:fullscreen > .appInstructionsBar,
+#summarySetup:fullscreen > .appInstructionsBar {
+  flex: 0 0 var(--app-instructions-height);
 }

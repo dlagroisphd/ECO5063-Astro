@@ -1,11 +1,17 @@
 # ECO5063 — Astrophysique
 
-**Version actuelle : V3.5.3**
+**Version actuelle : V3.5.3.1**
 
 Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l'Université du Québec en Outaouais : trois séances, trois équipes, neuf panneaux de recherche et une carte conceptuelle cumulative. Le site est hébergé sur GitHub Pages et utilise Firebase pour l'authentification, les documents, les échanges collaboratifs et les présences.
 
 - [Portail étudiant](https://dlagroisphd.github.io/ECO5063-Astro/)
 - [Portail tuteur](https://dlagroisphd.github.io/ECO5063-Astro/admin.html)
+
+## V3.5.3.1 — Bloc Consignes APP compact
+
+Le fond du bloc Consignes APP épouse la largeur du bouton, avec une petite marge latérale. Le bloc reste aligné à droite et conserve sa position fixe au défilement ainsi que son comportement en plein écran. Aucun changement du document PDF ni de la logique pédagogique.
+
+**Installation depuis V3.5.3 :** remplacer les trois fichiers du ZIP à la racine du dépôt GitHub (index.html, student-pilot.css et README.md), puis actualiser le portail étudiant (Ctrl+F5) après le déploiement. Commit : `V3.5.3.1 - Bloc Consignes APP compact`. Nul besoin de réimporter les PDF ni de modifier Firebase.
 
 ## V3.5.3 — Consignes APP communes et dossiers de séance allégés
 

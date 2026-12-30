@@ -1,5 +1,15 @@
-/* ECO5063 — identité cosmique, sans dépendance externe. */
-body { background-color:var(--aube-base); background-image:linear-gradient(var(--aube-veil),var(--aube-veil)),url("cosmos.webp?v=34165"); background-size:cover; background-position:center; background-attachment:fixed; background-repeat:no-repeat; }
+/* ECO5063 — fond cosmique sombre d’origine, panneaux Aube cosmique. */
+body { background-color:#101c2c; background-image:linear-gradient(rgba(10,16,30,.60),rgba(10,16,30,.60)),url("cosmos.webp?v=34165"); background-size:cover; background-position:center; background-attachment:fixed; background-repeat:no-repeat; }
 main > section, #dashboard > section, #archives > section, .workArchiveGrid > section { background-color:var(--aube-panel-glass); }
 @media (max-width:800px) { body { background-attachment:scroll; } }
-@media print { body { background:white !important; } }
+/* Les textes directement sur la nébuleuse reprennent le contraste du thème historique. */
+main > header { color:#e6edf5; border-bottom-color:#51647b; }
+main > header h1 { color:#e4c68b; }
+main > header #changePasswordResult, main > #status { color:#f2c68b; }
+main > a { color:#e4c68b; }
+main > a:focus-visible { outline-color:#e4c68b; }
+@media print {
+  body { background:white !important; }
+  main > header { color:var(--aube-ink); border-bottom-color:var(--aube-line); }
+  main > header h1, main > header #changePasswordResult, main > #status, main > a { color:var(--aube-accent); }
+}

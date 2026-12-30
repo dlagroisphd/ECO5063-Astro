@@ -1,11 +1,17 @@
 # ECO5063 — Astrophysique
 
-**Version actuelle : V3.5.3.4**
+**Version actuelle : V3.5.3.5**
 
 Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l'Université du Québec en Outaouais : trois séances, trois équipes, neuf panneaux de recherche et une carte conceptuelle cumulative. Le site est hébergé sur GitHub Pages et utilise Firebase pour l'authentification, les documents, les échanges collaboratifs et les présences.
 
 - [Portail étudiant](https://dlagroisphd.github.io/ECO5063-Astro/)
 - [Portail tuteur](https://dlagroisphd.github.io/ECO5063-Astro/admin.html)
+
+## V3.5.3.5 — Étiquettes de présence
+
+Dans les inscriptions et les cartes d’équipes du portail tuteur, les points de présence sont remplacés par de petits rectangles noirs : **EN LIGNE** en vert et **HORS LIGNE** en rouge. Lorsque Firebase n’a pas encore transmis un état fiable, l’étiquette **INCONNU** apparaît en gris, sans assimiler une présence inconnue à une déconnexion. L’actualisation en direct, les compteurs et les informations de dernière déconnexion sont conservés. L’identité et le sélecteur d’équipe peuvent se répartir sur deux lignes sur les écrans étroits.
+
+**Installation depuis V3.5.3.4 :** remplacer les trois fichiers du ZIP à la racine du dépôt GitHub. Commit : `V3.5.3.5 - Etiquettes de presence`. Attendre le déploiement et actualiser le portail tuteur (Ctrl+F5). Aucune modification des règles ou données Firebase ni du portail étudiant.
 
 ## V3.5.3.4 — En-têtes Aube cosmique
 

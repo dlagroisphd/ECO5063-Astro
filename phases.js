@@ -5,7 +5,7 @@ import {phases,phaseOf,phaseDefinition,phaseNumber,nextPhase,preserveWorkbook} f
 let latest=null,busy=false;
 const validTimer=c=>!!c?.timer&&c.timer.planVersion===2&&c.timer.session===c.session && c.timer.phase===phaseOf(c) && Number.isFinite(c.timer.remainingMs);
 const remaining=(t,now=Date.now())=>t.remainingMs-(t.running&&t.anchor?.toMillis?Math.max(0,now-t.anchor.toMillis()):0);
-function tick(){const n=phaseOf(latest),el=$('timerDisplay');if(!el)return;const active=!!latest&&!!phaseDefinition(n); $('timerBox').hidden=!active;if(!active)return;const t=validTimer(latest)?latest.timer:null;const ms=t?remaining(t):phaseDefinition(n).minutes*60000;const sec=Math.ceil(Math.abs(ms)/1000);el.textContent=(ms<0?'+':'')+`${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;el.style.color=ms<=0?'#ffadad':'#e4c68b';$('timerState').textContent=!t?'Chronomètre non démarré':(ms<=0?'Temps prévu écoulé — ':'')+(t.running?'En cours':'En pause');}
+function tick(){const n=phaseOf(latest),el=$('timerDisplay');if(!el)return;const active=!!latest&&!!phaseDefinition(n); $('timerBox').hidden=!active;if(!active)return;const t=validTimer(latest)?latest.timer:null;const ms=t?remaining(t):phaseDefinition(n).minutes*60000;const sec=Math.ceil(Math.abs(ms)/1000);el.textContent=(ms<0?'+':'')+`${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;el.style.color=ms<=0?'#a1393f':'#88495b';$('timerState').textContent=!t?'Chronomètre non démarré':(ms<=0?'Temps prévu écoulé — ':'')+(t.running?'En cours':'En pause');}
 setInterval(tick,250);
 export function archiveAccess(c,now=Date.now()){
  const t=c?.timer; const active=phaseOf(c)===6 && validTimer(c) && t?.session===c.session && t.phase===6 && Number.isFinite(t.researchMs);

@@ -1,6 +1,6 @@
 import {questionById} from './workbook-questions.js?v=350';
 import {splitPanelGuide} from './guide-question-layout.js?v=350';
-import {focusSummaryQuestion} from './shared-summary.js?v=3521';
+import {focusSummaryQuestion} from './shared-summary.js?v=3532';
 import {$} from './common.js';
 import {appendGuideInline,appendGuideLatex} from './tutor-guide-latex.js?v=34204';
 import {makeReviewControl} from './question-review.js?v=3521';

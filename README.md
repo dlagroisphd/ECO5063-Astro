@@ -1,11 +1,17 @@
 # ECO5063 — Astrophysique
 
-**Version actuelle : V3.5.3.1**
+**Version actuelle : V3.5.3.2**
 
 Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l'Université du Québec en Outaouais : trois séances, trois équipes, neuf panneaux de recherche et une carte conceptuelle cumulative. Le site est hébergé sur GitHub Pages et utilise Firebase pour l'authentification, les documents, les échanges collaboratifs et les présences.
 
 - [Portail étudiant](https://dlagroisphd.github.io/ECO5063-Astro/)
 - [Portail tuteur](https://dlagroisphd.github.io/ECO5063-Astro/admin.html)
+
+## V3.5.3.2 — Thème Aube cosmique
+
+Nouveau thème clair commun aux portails étudiant et tuteur : fond cosmique d’origine atténué par un voile pêche, surfaces ivoire rosé, texte anthracite et boutons bordeaux. Les couleurs des chronomètres, des présences et des contributions ont été assombries pour maintenir leur lisibilité sur fond clair. Les couleurs pédagogiques du solutionnaire et les annotations du PDF et de la carte restent distinctes ; le contenu des PDF, les cartes, les règles et les données Firebase ne changent pas. Le fond cosmique d’origine reste le même fichier.
+
+**Installation depuis V3.5.3.1 :** ajouter/remplacer tous les fichiers du ZIP à la racine du dépôt GitHub. Commit : `V3.5.3.2 - Theme Aube cosmique`. Attendre le déploiement puis actualiser les deux portails (Ctrl+F5). Aucun PDF à réimporter, aucune modification des règles Firebase. Les dépendances CSS et JavaScript concernées sont versionnées pour renouveler le cache.
 
 ## V3.5.3.1 — Bloc Consignes APP compact
 

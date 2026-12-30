@@ -12,7 +12,7 @@
   flex:1 1 28%;
   margin:0;
   padding:16px 18px;
-  background-color:rgba(27,43,60,.88);
+  background-color:var(--aube-panel-glass);
   overflow-wrap:anywhere;
 }
 .tutorCardRow > section > h2,

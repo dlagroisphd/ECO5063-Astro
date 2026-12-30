@@ -3,9 +3,9 @@
   position: sticky;
   top: var(--app-instructions-height, 36px);
   z-index: 60;
-  background: #19283b;
-  border-color: #60748a;
-  box-shadow: 0 4px 14px #080e1880;
+  background: var(--aube-panel);
+  border-color: var(--aube-control-line);
+  box-shadow: 0 4px 14px var(--aube-shadow);
   padding: 9px 16px;
   margin: 12px 0;
 }
@@ -19,7 +19,7 @@
   flex: 1 1 260px;
   min-width: 0;
   margin: 0;
-  color: #e4c68b;
+  color: var(--aube-accent);
   font-size: .95rem;
 }
 #phasePanel #timerBox {
@@ -27,7 +27,7 @@
   min-width: 98px;
   padding: 0 14px;
   text-align: center;
-  border-left: 1px solid #51647b;
+  border-left: 1px solid var(--aube-line);
 }
 #phasePanel #timerDisplay {
   font-size: 1.65rem;
@@ -44,7 +44,7 @@
   flex: 0 1 auto;
   min-width: 0;
   padding: 0 0 0 12px;
-  border-left: 1px solid #51647b;
+  border-left: 1px solid var(--aube-line);
 }
 #phasePanel #helpRequest {
   padding: 7px 10px;
@@ -61,12 +61,12 @@
 #phasePanel .helpPrivacy { margin-top: 3px; font-size: .7rem; }
 #phaseSchedule {
   margin: 10px 0 16px;
-  border: 1px solid #40536b;
+  border: 1px solid var(--aube-line);
   border-radius: 10px;
   padding: 10px 16px;
-  background: rgba(27,43,60,.88);
+  background: var(--aube-panel-glass);
 }
-#phaseSchedule > summary { color: #e4c68b; cursor: pointer; font-size: .9rem; }
+#phaseSchedule > summary { color: var(--aube-accent); cursor: pointer; font-size: .9rem; }
 #phaseSchedule p { margin: 8px 0; }
 #diagramHost:fullscreen > #phasePanel,
 #summarySetup:fullscreen > #phasePanel {
@@ -102,7 +102,7 @@
   box-sizing: border-box;
   height: var(--app-instructions-height);
   min-height: var(--app-instructions-height);
-  background: #19283b;
+  background: var(--aube-panel);
   border-radius: 8px;
   padding: 0 5px;
 }
@@ -114,14 +114,14 @@
   line-height: 1.2;
   white-space: nowrap;
   padding: 6px 12px;
-  border: 1px solid #bca36e;
+  border: 1px solid var(--aube-accent);
   border-radius: 6px;
-  background: #e4c68b;
-  color: #172233;
+  background: var(--aube-accent);
+  color: var(--aube-accent-ink);
   text-decoration: none;
 }
-.appInstructionsBar > a:hover { background: #f3dba6; }
-.appInstructionsBar > a:focus-visible { outline: 2px solid white; outline-offset: 1px; }
+.appInstructionsBar > a:hover { background: var(--aube-accent-hover); }
+.appInstructionsBar > a:focus-visible { outline: 2px solid var(--aube-accent); outline-offset: 1px; }
 #diagramHost:fullscreen > .appInstructionsBar,
 #summarySetup:fullscreen > .appInstructionsBar {
   flex: 0 0 var(--app-instructions-height);

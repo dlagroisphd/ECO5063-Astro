@@ -1,8 +1,8 @@
 import {auth,db,$} from './common.js';
 import {collection,getDocsFromServer} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
-import {diff,plain} from './contributions.js?v=3419';
+import {diff,plain} from './contributions.js?v=3532';
 const fields=['facts','hypotheses','results'], labels=['Faits','Hypothèses','Résultats'];
-const colors=['#79b9f2','#81cea1','#e4c68b','#c6a4e9','#f2a28b','#a8d8df'];
+const colors=['#164e91','#17633c','#805300','#713c91','#a43e29','#17636b'];
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
 const words=s=>(s.match(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu)||[]).length;
 let generation=0;

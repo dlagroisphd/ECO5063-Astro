@@ -5,17 +5,17 @@ import {syncPublishedMaps} from './published-maps.js?v=352';
 import {syncAssistance} from './assistance.js?v=3521';
 import {syncSessionMode} from './session-mode.js?v=3421';
 import {syncTutorNotes,clearTutorNotes,notesHaveDraft,flushActiveTutorNotes} from './tutor-notes.js?v=342337';
-import {syncSessionArchive} from './session-archive.js?v=352';
+import {syncSessionArchive} from './session-archive.js?v=3532';
 import './maintenance-export.js?v=350';
-import {syncTutorDiscussion} from './discussion-tutor.js?v=3521';
-import {startTutorGuides,stopTutorGuides} from './tutor-guide-import.js?v=3521';
+import {syncTutorDiscussion} from './discussion-tutor.js?v=3532';
+import {startTutorGuides,stopTutorGuides} from './tutor-guide-import.js?v=3532';
 import {syncTutorMap} from './tutor-map-reference.js?v=352';
 import {watchPortalPresence} from './portal-presence.js?v=3417';
-import {syncSummary} from './shared-summary.js?v=3521';
+import {syncSummary} from './shared-summary.js?v=3532';
 import {syncTutorTurn,stopTutorTurn} from "./diagram-turn.js?v=352";
 import {diagramSession,clearDiagrams,diagramHasDraft} from './diagram-admin.js?v=352';
 import {assignment,validAssignment,locked,panel,label,ids} from './assignments.js?v=66bis-revised2';
-import {renderPhases,initPhaseControls,archiveAccess,archiveMessage} from './phases-admin.js?v=352';
+import {renderPhases,initPhaseControls,archiveAccess,archiveMessage} from './phases-admin.js?v=3532';
 import {auth,db,$,status,fail} from './common.js';
 import {signInWithEmailAndPassword,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import {doc,collection,getDoc,getDocFromServer,onSnapshot,runTransaction,updateDoc,getDocs,getDocsFromServer,writeBatch,deleteField} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
@@ -109,7 +109,7 @@ const liveButton=$('liveToggle');
 liveButton.onclick=async()=>{
  liveButton.disabled=true;
  try{
-  await import('./tutor-live.js?v=350');
+  await import('./tutor-live.js?v=3532');
   liveButton.disabled=false;
   liveButton.onclick();
  }catch(error){

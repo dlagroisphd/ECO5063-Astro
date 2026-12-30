@@ -1,1 +1,33 @@
-*{box-sizing:border-box}body{margin:0;background:#101c2c;color:#e6edf5;font:16px system-ui,sans-serif}main{max-width:900px;margin:auto;padding:32px 20px}header{border-bottom:1px solid #51647b;padding-bottom:20px;margin-bottom:24px}h1{color:#e4c68b;font-size:32px}h2{font-size:21px}section{background:#1c2d42;border:1px solid #40536b;border-radius:12px;padding:20px;margin:16px 0}label{display:block;margin:12px 0 5px}input,select,button{font:inherit;padding:10px;border-radius:6px;border:1px solid #60748a}input,select{background:#101c2c;color:white;max-width:100%;width:100%}button{background:#e4c68b;color:#172233;cursor:pointer;margin:10px 5px 0 0}button:disabled{opacity:.5}a{color:#e4c68b}.muted{color:#b1c2d4}.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}#status{white-space:pre-wrap;color:#f2c68b} [hidden]{display:none!important}
+/* Aube cosmique — palette partagée (tuteur et étudiant). */
+:root{
+  --aube-base:#f8ecea;
+  --aube-panel:#fff8f3;
+  --aube-panel-glass:rgba(255,248,243,.95);
+  --aube-surface:#f3dfdc;
+  --aube-surface-soft:#f7e9e6;
+  --aube-field:#fffdfb;
+  --aube-ink:#3b2c32;
+  --aube-muted:#654e57;
+  --aube-dormant:#725f65;
+  --aube-accent:#88495b;
+  --aube-accent-hover:#733b4c;
+  --aube-accent-ink:#ffffff;
+  --aube-line:#dfc5c8;
+  --aube-control-line:#ac838c;
+  --aube-shadow:#3b2c3220;
+  --aube-track:#dfc5c8;
+  --aube-warning:#865014;
+  --aube-warning-bg:#fff0d6;
+  --aube-danger:#a1393f;
+  --aube-success:#23684a;
+  --aube-veil:rgba(255,236,230,.87);
+  color-scheme:light;
+}
+*{box-sizing:border-box}body{margin:0;background:var(--aube-base);color:var(--aube-ink);font:16px system-ui,sans-serif}main{max-width:900px;margin:auto;padding:32px 20px}header{border-bottom:1px solid var(--aube-line);padding-bottom:20px;margin-bottom:24px}h1{color:var(--aube-accent);font-size:32px}h2{font-size:21px}section{background:var(--aube-panel);border:1px solid var(--aube-line);border-radius:12px;padding:20px;margin:16px 0}label{display:block;margin:12px 0 5px}input,select,button{font:inherit;padding:10px;border-radius:6px;border:1px solid var(--aube-control-line)}input,select{background:var(--aube-field);color:var(--aube-ink);max-width:100%;width:100%}button{background:var(--aube-accent);color:var(--aube-accent-ink);cursor:pointer;margin:10px 5px 0 0}button:disabled{opacity:.5}a{color:var(--aube-accent)}.muted{color:var(--aube-muted)}.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}#status{white-space:pre-wrap;color:var(--aube-accent)} [hidden]{display:none!important}
+
+/* Couleur native des formulaires, sans changer leur disposition. */
+textarea{background:var(--aube-field);color:var(--aube-ink);border-color:var(--aube-control-line)}
+input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--aube-accent)}
+input::placeholder,textarea::placeholder{color:var(--aube-muted);opacity:1}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--aube-accent);outline-offset:2px}
+button:not(:disabled):hover{filter:brightness(.96)}

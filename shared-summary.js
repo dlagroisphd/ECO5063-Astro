@@ -59,7 +59,7 @@ function paintTrace(r){
  if(!latest.text&&!latest.revision){r.trace.textContent='Aucune réponse enregistrée.';return;}
  r.trace.textContent='Chargement des contributions…';
  (async()=>{try{
-  const m=await import('./contributions.js?v=342333');
+  const m=await import('./contributions.js?v=3532');
   if(!valid())return;
   contributionPalette=m.contributionPalette;paintRoster();
   await m.inspect(r.team,r.session,r.field,latest.text||'',latest.revision||0,r.trace,valid,false,false);
@@ -172,7 +172,7 @@ async function exportContributions(){
  try{
   const fresh=(await getDocFromServer(doc(db,'settings','current'))).data();
   if(!valid()||!available(fresh,n))throw Error('Séance modifiée');
-  const {inspect}=await import('./contributions.js?v=3418');
+  const {inspect}=await import('./contributions.js?v=3532');
   const d=popup.document;d.title='ECO5063_Seance'+n+'_Contributions_confidentielles';d.documentElement.lang='fr';
   const body=element('main');body.append(element('h1','ECO5063 — Séance '+n),element('h2','Document confidentiel — réservé au tuteur'),element('p','Export : '+new Date().toLocaleString('fr-CA',{timeZone:'America/Toronto'})+' (heure du Québec)'),element('p','Attribution reconstruite à partir des sauvegardes. Les passages sans attribution connue restent neutres. Les heures correspondent aux sauvegardes, non aux frappes.'));
   for(const team of [...ids].sort((a,b)=>panel(fresh,a,n)-panel(fresh,b,n))){

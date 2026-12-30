@@ -8,7 +8,7 @@ import {auth,db,$} from './common.js';
 import {locked,ids,label,panel} from './assignments.js?v=66bis-revised2';
 import {sessions} from './session-map.js?v=65bis';
 import {doc,getDocFromServer,collection,getDocsFromServer} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
-import {inspect,plain} from './contributions.js?v=3418';
+import {inspect,plain} from './contributions.js?v=3532';
 import {makeZip,textPdf,mapPdf} from './archive-formats.js?v=3421';
 import {flushTutorNotes,notesHaveDraft} from './tutor-notes.js?v=342337';
 import {diagramHasDraft} from './diagram-admin.js?v=352';

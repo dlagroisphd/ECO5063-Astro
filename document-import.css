@@ -4,14 +4,14 @@
  align-items:start;margin:16px 0;
 }
 .documentImportGrid>section{
- min-width:0;margin:0;padding:16px 18px;background-color:rgba(27,43,60,.88);
+ min-width:0;margin:0;padding:16px 18px;background-color:var(--aube-panel-glass);
  overflow-wrap:anywhere;
 }
 .documentImportGrid summary{
- cursor:pointer;color:#e4c68b;font-size:1rem;font-weight:650;
+ cursor:pointer;color:var(--aube-accent);font-size:1rem;font-weight:650;
 }
 .documentImportHint{
- font-size:.83rem;color:#b1c2d4;margin:6px 0 10px;
+ font-size:.83rem;color:var(--aube-muted);margin:6px 0 10px;
 }
 #fileSlots,#tutorGuideSlots{
  display:grid;gap:0;margin:0;
@@ -19,19 +19,19 @@
 .documentImportRow{
  display:grid;grid-template-columns:minmax(0,1fr) auto;
  align-items:center;gap:5px 10px;padding:9px 0;
- border-bottom:1px solid #40536b;min-width:0;
+ border-bottom:1px solid var(--aube-line);min-width:0;
 }
 .documentImportRow:last-child{border-bottom:0;padding-bottom:0}
 .documentImportSession{
- grid-column:1;grid-row:1;color:#e4c68b;font-size:.88rem;margin:0;
+ grid-column:1;grid-row:1;color:var(--aube-accent);font-size:.88rem;margin:0;
 }
 .documentImportRow .publish-check{
  grid-row:1;grid-column:2;display:flex;align-items:center;justify-content:flex-end;
- gap:5px;margin:0;color:#e6edf5;font-size:.8rem;white-space:nowrap;
+ gap:5px;margin:0;color:var(--aube-ink);font-size:.8rem;white-space:nowrap;
 }
 .documentImportRow input[type=checkbox]{
  appearance:auto;width:16px;height:16px;flex:none;margin:0;
- accent-color:#e4c68b;color-scheme:light;
+ accent-color:var(--aube-accent);color-scheme:light;
 }
 .documentImportRow input[type=file]{
  grid-column:1;grid-row:2;width:100%;min-width:0;margin:0;
@@ -43,9 +43,9 @@
 }
 .documentImportInfo{
  grid-column:1/-1;grid-row:3;min-width:0;
- margin:0;font-size:.78rem;color:#b1c2d4;overflow-wrap:anywhere;
+ margin:0;font-size:.78rem;color:var(--aube-muted);overflow-wrap:anywhere;
 }
-#fileStatus,#tutorGuideStatus{color:#e4c68b;font-size:.8rem;margin:8px 0 0}
+#fileStatus,#tutorGuideStatus{color:var(--aube-accent);font-size:.8rem;margin:8px 0 0}
 #fileStatus:empty,#tutorGuideStatus:empty{display:none}
 @media(max-width:900px){
  .documentImportGrid{grid-template-columns:minmax(0,1fr)}

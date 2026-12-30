@@ -1,21 +1,21 @@
 /* Disclosures preserve the existing global section, title and button styles. */
 #preparationGroup{margin:16px 0}
-#preparationGroup>summary{padding:14px 20px;background:rgba(27,43,60,.88);border:1px solid #40536b;border-radius:12px}
-#preparationGroup>section{background-color:rgba(27,43,60,.88)}
+#preparationGroup>summary{padding:14px 20px;background:var(--aube-panel-glass);border:1px solid var(--aube-line);border-radius:12px}
+#preparationGroup>section{background-color:var(--aube-panel-glass)}
 #preparationGroup>section:first-of-type{margin-top:10px}
 #preparationGroup[open]>summary{margin-bottom:8px}
 .helpTeams,.notesGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .notesGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .notesGrid label{margin:0}
-.notesGrid textarea{display:block;width:100%;font:inherit;color:inherit;background:#101c2c;border:1px solid #60748a;padding:10px;border-radius:6px;resize:vertical;margin-top:6px;min-height:100px}
+.notesGrid textarea{display:block;width:100%;font:inherit;color:inherit;background:var(--aube-field);border:1px solid var(--aube-control-line);padding:10px;border-radius:6px;resize:vertical;margin-top:6px;min-height:100px}
 #notesBody{margin-top:12px}
 #notesCompactStatus,#helpStudentStatus{margin-left:12px;font-size:.9rem}
-.helpCard{padding:12px;border:1px solid #40536b;border-radius:8px;background:#142337;min-width:0}
-.helpCard.pending{border-color:#e4c68b;background:#3c3425}
+.helpCard{padding:12px;border:1px solid var(--aube-line);border-radius:8px;background:var(--aube-surface);min-width:0}
+.helpCard.pending{border-color:var(--aube-accent);background:var(--aube-warning-bg)}
 .helpCard strong{display:block;margin-bottom:6px}
 .helpCard p{margin:5px 0}
 .helpCard button{padding:6px 10px;font-size:.9rem}
-.helpCount{font-size:.85rem;color:#e4c68b;margin-left:8px}
+.helpCount{font-size:.85rem;color:var(--aube-accent);margin-left:8px}
 #studentHelp{padding:10px 20px}
 #studentHelp button{margin-top:0}
 @media(max-width:700px){.helpTeams,.notesGrid{grid-template-columns:1fr}#helpStudentStatus{display:block;margin:8px 0 0}}
@@ -25,18 +25,18 @@
 .notesSessionLabel select{width:auto;padding:6px 10px}
 
 /* Tutor assistance stays in place, with active requests only during research. */
-#phasePanel #helpSetup{border-top:1px solid #40536b;margin-top:7px;padding-top:6px}
-#phasePanel #helpHeading{font-size:.92rem;margin:0 0 5px;color:#e4c68b}
+#phasePanel #helpSetup{border-top:1px solid var(--aube-line);margin-top:7px;padding-top:6px}
+#phasePanel #helpHeading{font-size:.92rem;margin:0 0 5px;color:var(--aube-accent)}
 #phasePanel .helpTeams{gap:6px}
 #phasePanel .helpCard{padding:6px 9px;border-radius:6px;font-size:.85rem;display:flex;flex-wrap:nowrap;align-items:center;gap:3px 7px;min-height:42px}
 #phasePanel .helpCard strong{margin:0;white-space:nowrap}
 #phasePanel .helpCard p{flex:1;min-width:0;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#phasePanel .helpCard.pending p{color:#ffe1a4;font-weight:500}
+#phasePanel .helpCard.pending p{color:var(--aube-warning);font-weight:500}
 #phasePanel .helpCard button{margin:0;padding:4px 7px;font-size:.78rem;white-space:nowrap;flex:0 0 auto}
-#phasePanel #helpSetup[data-dormant="true"] #helpHeading,#phasePanel #helpSetup[data-dormant="true"] .helpCount{color:#95a5b6}
-#phasePanel #helpSetup[data-dormant="true"] .helpCard{background:#192736;color:#95a5b6;border-color:#3d4d60}
+#phasePanel #helpSetup[data-dormant="true"] #helpHeading,#phasePanel #helpSetup[data-dormant="true"] .helpCount{color:var(--aube-dormant)}
+#phasePanel #helpSetup[data-dormant="true"] .helpCard{background:var(--aube-surface-soft);color:var(--aube-dormant);border-color:var(--aube-line)}
 #phasePanel #helpTutorStatus{font-size:.8rem;margin:4px 0 0}
-#notesHelpJournal{border-top:1px solid #40536b;margin-top:14px;padding-top:8px}
+#notesHelpJournal{border-top:1px solid var(--aube-line);margin-top:14px;padding-top:8px}
 #notesHelpJournal h3{margin:4px 0 8px;font-size:1.05rem}
 #notesHelpCount{font-size:.82rem;font-weight:400;margin-left:8px}
 #notesHelpRows{padding-left:1.4em;margin:6px 0;max-height:260px;overflow:auto}

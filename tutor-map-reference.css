@@ -1,24 +1,24 @@
 /* Phase 8: same muted navy and gold controls as the phase-7 workspace. */
 #mapPilot {
-  position:sticky; top:var(--pilot-offset,0px); z-index:35; background:#19283b;
-  border:1px solid #40536b; border-radius:10px; padding:9px 10px;
+  position:sticky; top:var(--pilot-offset,0px); z-index:35; background:var(--aube-panel);
+  border:1px solid var(--aube-line); border-radius:10px; padding:9px 10px;
 }
 #mapModes,.mapModeChoices,.mapReferenceHeader,.mapReferenceZoom {
   display:flex; flex-wrap:wrap; align-items:center; gap:6px;
 }
 #mapModes {gap:8px 14px; justify-content:space-between;margin-bottom:8px}
 #mapModes button,.mapReferenceZoom button {
-  background:#30445c; color:#e6edf5; border:1px solid #60748a;
+  background:var(--aube-surface); color:var(--aube-ink); border:1px solid var(--aube-control-line);
   margin:0; padding:8px 12px; font-size:.88rem;
 }
-#mapModes button[aria-pressed=true],.mapReferenceZoom button[aria-pressed=true] {background:#e4c68b;color:#172233;border-color:#b28a42}
+#mapModes button[aria-pressed=true],.mapReferenceZoom button[aria-pressed=true] {background:var(--aube-accent);color:var(--aube-accent-ink);border-color:var(--aube-accent)}
 #mapTutorFull {margin-left:auto!important}
 #mapSplitControl {
   display:flex; align-items:center; gap:7px; margin:0; font-size:.8rem;
-  color:#b1c2d4; white-space:nowrap;
+  color:var(--aube-muted); white-space:nowrap;
 }
-#mapSplit {width:92px;margin:0;padding:0;accent-color:#e4c68b}
-#mapFullStatus {font-size:.86rem;margin:4px 0;color:#ffca9d}
+#mapSplit {width:92px;margin:0;padding:0;accent-color:var(--aube-accent)}
+#mapFullStatus {font-size:.86rem;margin:4px 0;color:var(--aube-warning)}
 #mapPilot #turnControls .turnGrid button {margin-top:0}
 #mapPilot #turnNotice:empty {display:none}
 #mapWorkspace {
@@ -34,14 +34,14 @@
 #diagramSetup[data-map-mode=reference] #mapCollectivePane {visibility:hidden;pointer-events:none}
 #diagramSetup[data-map-mode=reference] #mapReferencePane {align-self:stretch}
 #mapReferencePane {
-  border:1px solid #60748a; border-radius:9px; background:#142337; padding:10px;
+  border:1px solid var(--aube-control-line); border-radius:9px; background:var(--aube-panel); padding:10px;
   overflow:hidden;
 }
 .mapReferenceHeader {justify-content:space-between;gap:8px}
-#mapReferenceTitle {margin:0;color:#e4c68b;font-size:1rem}
+#mapReferenceTitle {margin:0;color:var(--aube-accent);font-size:1rem}
 .mapReferenceZoom button {padding:5px 9px;font-size:.83rem}
-#mapReferenceStatus {font-size:.8rem;color:#b1c2d4;margin:8px 0;overflow-wrap:anywhere}
-#mapReferenceDescription {font-size:.83rem;margin:6px 0 10px;line-height:1.4;color:#e6edf5}
+#mapReferenceStatus {font-size:.8rem;color:var(--aube-muted);margin:8px 0;overflow-wrap:anywhere}
+#mapReferenceDescription {font-size:.83rem;margin:6px 0 10px;line-height:1.4;color:var(--aube-ink)}
 #mapReferenceCanvas {
   background:#fff; border-radius:5px; height:72vh; min-height:310px;
   overflow:auto; padding:10px; box-sizing:border-box; overscroll-behavior:contain;
@@ -49,7 +49,7 @@
 #mapReferenceCanvas:empty {display:none}
 #mapReferenceCanvas svg {display:block;height:auto;max-width:none;margin:0 auto}
 #diagramSetup:fullscreen {
-  margin:0;border:0;border-radius:0;padding:10px 14px;background:#142337;
+  margin:0;border:0;border-radius:0;padding:10px 14px;background:var(--aube-panel);
   width:100%;height:100%;overflow:auto;box-sizing:border-box;
 }
 #diagramSetup:fullscreen > h2 {margin:4px 0;font-size:1.1rem}
@@ -66,23 +66,23 @@
 @media print { #mapReferencePane {display:none!important} }
 
 /* Compact and private conceptual-map checklist; remains available in fullscreen. */
-#mapVigilance {margin-top:8px;border-top:1px solid #40536b;padding-top:7px}
-#mapVigilance summary {color:#e4c68b;font-size:.88rem;cursor:pointer}
-#mapVigilanceCount {margin-left:.55rem;color:#b1c2d4;font-size:.8rem;font-weight:normal}
+#mapVigilance {margin-top:8px;border-top:1px solid var(--aube-line);padding-top:7px}
+#mapVigilance summary {color:var(--aube-accent);font-size:.88rem;cursor:pointer}
+#mapVigilanceCount {margin-left:.55rem;color:var(--aube-muted);font-size:.8rem;font-weight:normal}
 #mapVigilanceBody {max-height:min(26vh,250px);overflow:auto;padding:7px 4px 3px;overscroll-behavior:contain}
 #mapVigilanceList {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:10px}
-.mapVigilanceGroup h4 {margin:3px 0 6px;color:#e4c68b;font-size:.82rem}
-.mapVigilanceCheck {display:flex;align-items:start;gap:7px;margin:0 0 6px;font-size:.84rem;line-height:1.35;color:#e6edf5}
-.mapVigilanceCheck input {width:auto;flex:none;margin:2px 0 0;accent-color:#e4c68b}
-.mapVigilanceCheck input:checked+span {color:#b1c2d4}
-#mapVigilanceStatus {font-size:.8rem;color:#ffca9d;margin:6px 0}
+.mapVigilanceGroup h4 {margin:3px 0 6px;color:var(--aube-accent);font-size:.82rem}
+.mapVigilanceCheck {display:flex;align-items:start;gap:7px;margin:0 0 6px;font-size:.84rem;line-height:1.35;color:var(--aube-ink)}
+.mapVigilanceCheck input {width:auto;flex:none;margin:2px 0 0;accent-color:var(--aube-accent)}
+.mapVigilanceCheck input:checked+span {color:var(--aube-muted)}
+#mapVigilanceStatus {font-size:.8rem;color:var(--aube-warning);margin:6px 0}
 #mapVigilanceReset {font-size:.77rem;padding:5px 8px;margin:4px 0 0}
 @media print {#mapVigilance {display:none!important}}
 
 /* Private restore history, collapsed by default in all map modes. */
-#mapCheckpoints {margin:10px 0;border:1px solid #40536b;border-radius:8px;padding:8px 12px;background:#162437}
-#mapCheckpoints summary {color:#e4c68b;font-size:.9rem;cursor:pointer;font-weight:600}
-#mapCheckpointCount {color:#b1c2d4;font-size:.8rem;font-weight:normal}
+#mapCheckpoints {margin:10px 0;border:1px solid var(--aube-line);border-radius:8px;padding:8px 12px;background:var(--aube-panel)}
+#mapCheckpoints summary {color:var(--aube-accent);font-size:.9rem;cursor:pointer;font-weight:600}
+#mapCheckpointCount {color:var(--aube-muted);font-size:.8rem;font-weight:normal}
 .mapCheckpointBody {margin-top:8px}
 .mapCheckpointBody label {font-size:.85rem;margin:6px 0 3px}
 .mapCheckpointBody select {width:100%;margin:0 0 6px;font-size:.85rem;padding:6px}
@@ -106,7 +106,7 @@
   border-width:1px;box-sizing:border-box;
 }
 #mapPilot #turnControls .turnGrid button.turnActive {
-  background:#e4c68b;color:#142337;border-color:#ffe0a0;font-weight:bold;opacity:1;
+  background:var(--aube-accent);color:var(--aube-accent-ink);border-color:var(--aube-accent);font-weight:bold;opacity:1;
 }
 #mapTutorFull {white-space:nowrap}
 #mapSplitControl:not([hidden]) {margin-top:6px}
@@ -118,9 +118,9 @@
 .mapHistoryRow {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start;margin:8px 0}
 #diagramLog,#mapCheckpoints {
   min-width:0;box-sizing:border-box;margin:0;padding:6px 9px;
-  border:1px solid #40536b;border-radius:8px;background:#162437;
+  border:1px solid var(--aube-line);border-radius:8px;background:var(--aube-panel);
 }
-#diagramLog > summary,#mapCheckpoints > summary {color:#e4c68b;font-size:.85rem;cursor:pointer;font-weight:600}
+#diagramLog > summary,#mapCheckpoints > summary {color:var(--aube-accent);font-size:.85rem;cursor:pointer;font-weight:600}
 #diagramLogRows {font-size:.85rem;margin-top:6px;overflow-wrap:anywhere}
 #diagramLogRows > div {grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) auto!important;gap:6px!important}
 @media(max-width:700px) {

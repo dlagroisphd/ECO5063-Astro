@@ -1,11 +1,17 @@
 # ECO5063 — Astrophysique
 
-**Version actuelle : V3.5.3.3**
+**Version actuelle : V3.5.3.4**
 
 Portail d'apprentissage par problèmes (APP / PROSIT) pour le cours ECO5063 à l'Université du Québec en Outaouais : trois séances, trois équipes, neuf panneaux de recherche et une carte conceptuelle cumulative. Le site est hébergé sur GitHub Pages et utilise Firebase pour l'authentification, les documents, les échanges collaboratifs et les présences.
 
 - [Portail étudiant](https://dlagroisphd.github.io/ECO5063-Astro/)
 - [Portail tuteur](https://dlagroisphd.github.io/ECO5063-Astro/admin.html)
+
+## V3.5.3.4 — En-têtes Aube cosmique
+
+Les titres des portails tuteur et étudiant, les messages et les liens affichés directement sur la nébuleuse adoptent un rose poudré clair, assorti à Aube cosmique. Les anciens accents dorés disparaissent de ces éléments. Le fond sombre, les panneaux clairs, les boutons bordeaux et les repères pédagogiques conservent leur apparence.
+
+**Installation depuis V3.5.3.3 :** remplacer les quatre fichiers du ZIP à la racine du dépôt GitHub. Commit : `V3.5.3.4 - Entetes Aube cosmique`. Attendre le déploiement puis actualiser les deux portails (Ctrl+F5). Aucun changement des modules JavaScript, des PDF, des images ou de Firebase.
 
 ## V3.5.3.3 — Aube cosmique sur fond sombre
 

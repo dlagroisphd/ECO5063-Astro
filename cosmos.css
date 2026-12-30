@@ -2,12 +2,14 @@
 body { background-color:#101c2c; background-image:linear-gradient(rgba(10,16,30,.60),rgba(10,16,30,.60)),url("cosmos.webp?v=34165"); background-size:cover; background-position:center; background-attachment:fixed; background-repeat:no-repeat; }
 main > section, #dashboard > section, #archives > section, .workArchiveGrid > section { background-color:var(--aube-panel-glass); }
 @media (max-width:800px) { body { background-attachment:scroll; } }
-/* Les textes directement sur la nébuleuse reprennent le contraste du thème historique. */
-main > header { color:#e6edf5; border-bottom-color:#51647b; }
-main > header h1 { color:#e4c68b; }
-main > header #changePasswordResult, main > #status { color:#f2c68b; }
-main > a { color:#e4c68b; }
-main > a:focus-visible { outline-color:#e4c68b; }
+/* Aube cosmique sur fond sombre : accents rosés clairs pour une bonne lisibilité. */
+:root { --aube-on-night:#f1ccd4; --aube-on-night-text:var(--aube-base); --aube-on-night-line:rgba(223,197,200,.42); }
+main > header { color:var(--aube-on-night-text); border-bottom-color:var(--aube-on-night-line); }
+main > header h1,
+main > header #changePasswordResult,
+main > #status,
+main > a { color:var(--aube-on-night); }
+main > a:focus-visible { outline-color:var(--aube-on-night); }
 @media print {
   body { background:white !important; }
   main > header { color:var(--aube-ink); border-bottom-color:var(--aube-line); }
